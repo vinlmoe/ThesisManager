@@ -104,16 +104,20 @@ class signaturefields {
     }
 
     /**
-     * Contrôle du bloc de signature (voir these_add_signature_fields()).
+     * Contrôle du bloc de signature (voir these_add_signature_fields()). La signature enregistrée
+     * n'est acceptée que là où le formulaire la propose : une case « reprendre ma signature » cochée
+     * par une requête forgée ne remplace pas le tracé.
      *
      * @param array $data
+     * @param bool $allowsaved Signature enregistrée permise (même valeur que pour add_signature_fields()).
      * @return array Erreurs, indexées par champ.
      */
-    public static function signature_errors(array $data) {
+    public static function signature_errors(array $data, $allowsaved = true) {
         global $USER;
 
         $errors = [];
-        $saved = !empty($data['usesavedsignature']) && signatureagent::get_saved_signature($USER->id) !== null;
+        $saved = $allowsaved && isloggedin() && !isguestuser() && !empty($data['usesavedsignature'])
+            && signatureagent::get_saved_signature($USER->id) !== null;
         if (!$saved && signatures::decode_signature_image($data['signaturedata'] ?? '') === null) {
             $errors['signername'] = get_string('signaturemissing', 'mod_these');
         } else if (trim((string) ($data['signername'] ?? '')) === '') {

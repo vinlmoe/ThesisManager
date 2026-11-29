@@ -409,8 +409,9 @@ $string['dossierclosed'] = 'Minutes uploaded: file closed.';
 
 // Registrar management.
 $string['editdossier'] = 'Edit the file';
-$string['editdossierhelp'] = "No effect on the status. If the date, room or jury change, regenerate the defence documents.";
+$string['editdossierhelp'] = "No effect on the status. Signatures of documents whose content changes (title, director, jury...) are cancelled and will have to be given again. If the date, room or jury change, regenerate the defence documents.";
 $string['dossiersaved'] = 'File saved.';
+$string['dossiersavedinvalidated'] = 'The change alters signed documents: these signatures were cancelled and will have to be given again: {$a}.';
 $string['canceldossier'] = 'Abandon the file';
 $string['cancelhelp'] = 'The file is kept as is and can be reopened later at the status it had reached.';
 $string['dossiercancelled'] = 'File abandoned.';
@@ -799,11 +800,16 @@ $string['agentsreminded'] = 'Reminder sent to the registrar signatories.';
 $string['signinperson'] = 'Sign in person';
 $string['signaturerequestsent'] = 'Signing link sent.';
 $string['signaturesrecorded'] = 'Signature recorded. Thank you.';
+$string['signaturesinvalidateddirector'] = 'Thesis director replaced';
+$string['signaturesinvalidateda6'] = 'Studies validation (DEFV, A6) changed';
+$string['signaturesinvalidatedpresident'] = 'Jury president replaced';
+$string['signaturealreadysigned'] = 'This document has just been signed for this signatory: nothing has been changed.';
 $string['signpagetitle'] = 'Signing thesis documents';
 $string['signinvalidtoken'] = 'This link is no longer valid: the documents have already been signed, a new invitation was sent, '
     . 'or the link has expired (60 days). Contact the registrar to receive a new one.';
 $string['signnothingpending'] = 'No document is waiting for a signature.';
 $string['signdocuments'] = 'Sign the documents';
+$string['signdocumentschanged'] = 'The documents to sign have changed since this page was displayed. Nothing has been signed: read the updated documents below, then sign again.';
 
 // Documents and signature slots.
 $string['docsubject'] = 'Thesis subject form';

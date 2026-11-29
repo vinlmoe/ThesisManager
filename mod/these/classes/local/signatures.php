@@ -20,6 +20,7 @@ use mod_these\event\document_signed;
 use mod_these\output;
 use coding_exception;
 use context;
+use moodle_exception;
 use stdClass;
 
 /**
@@ -247,6 +248,38 @@ class signatures {
     }
 
     /**
+     * Empreinte du document tel qu'il est présenté à un signataire : contenu couvert par son
+     * emplacement (voir document_hash()) et mise en forme (voir seals::document_template_hash()).
+     *
+     * @param stdClass $dossier
+     * @param string $doctype
+     * @param string $slot
+     * @return string
+     */
+    public static function presented_hash(stdClass $dossier, $doctype, $slot) {
+        $content = self::document_hash($dossier, $doctype, $slot);
+        return hash('sha256', $content . '|' . seals::document_template_hash($dossier, $doctype));
+    }
+
+    /**
+     * Empreinte de la liste des documents présentés à un signataire, dans l'ordre : portée par le
+     * formulaire de signature, elle permet de refuser une signature si un document a changé, est
+     * apparu ou a disparu entre l'affichage et l'envoi.
+     *
+     * @param stdClass $dossier
+     * @param string[] $doctypes
+     * @param string $slot
+     * @return string
+     */
+    public static function presented_documents_hash(stdClass $dossier, array $doctypes, $slot) {
+        $hashes = [];
+        foreach ($doctypes as $doctype) {
+            $hashes[$doctype] = self::presented_hash($dossier, $doctype, $slot);
+        }
+        return hash('sha256', json_encode($hashes));
+    }
+
+    /**
      * Indique si un document peut être produit pour un dossier (ses données ont été saisies).
      *
      * @param stdClass $dossier
@@ -424,7 +457,12 @@ class signatures {
      *   la DEVE, identité vérifiée), 'scan' (signature à la main, scan joint au dossier, sans image) ;
      * - delegated : signature par délégation (direction générale) ;
      * - verifiedby : compte DEVE qui a vérifié l'identité du signataire ou enregistré le scan ;
-     * - time : date de la signature (scan : date portée sur le document), maintenant par défaut.
+     * - time : date de la signature (scan : date portée sur le document), maintenant par défaut ;
+     * - expectedhash : empreinte du document présenté au signataire (voir presented_hash()) : la
+     *   signature est refusée (exception signdocumentschanged) si le document a changé depuis ;
+     * - unsigned : refuser (exception signaturealreadysigned) si l'emplacement est déjà signé, relu
+     *   sous le verrou du dossier (deux signataires au même instant : le second ne remplace pas le
+     *   premier).
      *
      * La signature est une opération sur le dossier (voir dossiers::dossier_operation()) : apposée depuis
      * « Mes signatures », un lien ou la DEVE, elle est refusée si le dossier a changé de statut
@@ -453,11 +491,38 @@ class signatures {
         $email = '',
         array $options = []
     ) {
-        $operation = function () use ($context, $dossier, $doctype, $slot, $userid, $name, $png, $email, $options) {
+        $method = in_array($options['method'] ?? '', ['inperson', 'scan'], true) ? $options['method'] : 'online';
+        // Seul un scan (signature à la main, jointe au dossier) n'a pas d'image : jamais d'emplacement
+        // signé sans image ni nom.
+        if ($method !== 'scan' && ((string) $png === '' || trim((string) $name) === '')) {
+            throw new moodle_exception('signaturemissing', 'mod_these');
+        }
+        // Contrôles sous le verrou, avant toute écriture : emplacement encore libre, document inchangé
+        // depuis qu'il a été présenté au signataire (dossier relu sous le verrou).
+        $precheck = function () use ($dossier, $doctype, $slot, $options) {
+            global $DB;
+
+            if (!empty($options['unsigned'])) {
+                $timesigned = $DB->get_field(
+                    'these_signature',
+                    'timesigned',
+                    ['dossierid' => $dossier->id, 'doctype' => $doctype, 'slot' => $slot]
+                );
+                if (!empty($timesigned)) {
+                    throw new moodle_exception('signaturealreadysigned', 'mod_these');
+                }
+            }
+            if (isset($options['expectedhash'])) {
+                $current = $DB->get_record('these_dossier', ['id' => $dossier->id], '*', MUST_EXIST);
+                if ($options['expectedhash'] !== self::presented_hash($current, $doctype, $slot)) {
+                    throw new moodle_exception('signdocumentschanged', 'mod_these');
+                }
+            }
+        };
+        $operation = function () use ($context, $dossier, $doctype, $slot, $userid, $name, $png, $email, $options, $method) {
             global $DB;
 
             $now = (int) ($options['time'] ?? 0) ?: time();
-            $method = in_array($options['method'] ?? '', ['inperson', 'scan'], true) ? $options['method'] : 'online';
             $signature = $DB->get_record('these_signature', ['dossierid' => $dossier->id, 'doctype' => $doctype, 'slot' => $slot]);
             $record = (object) [
                 'dossierid' => $dossier->id,
@@ -501,7 +566,7 @@ class signatures {
             ])->trigger();
             return $DB->get_record('these_signature', ['id' => $record->id]);
         };
-        return dossiers::dossier_operation($dossier, $operation);
+        return dossiers::dossier_operation($dossier, $operation, $precheck);
     }
 
     /**
@@ -635,7 +700,111 @@ class signatures {
      */
     public static function refresh_signatures(context $context, stdClass $dossier) {
         $invalidated = [];
+        $signatures = self::get_signatures($dossier->id);
+        foreach (self::stale_signatures($context, $dossier, $signatures) as $key) {
+            self::delete_signature($context, $signatures[$key]);
+            $invalidated[] = $key;
+        }
+        if ($invalidated) {
+            dossiers::log(
+                $dossier->id,
+                0,
+                'signaturesinvalidated',
+                $dossier->status,
+                $dossier->status,
+                implode(', ', self::signature_labels($invalidated))
+            );
+        }
+        return $invalidated;
+    }
+
+    /**
+     * Invalide les signatures non scellées de certains emplacements, quand le signataire attendu à
+     * ces emplacements change (président du jury, directeur de thèse remplacés) : la signature de
+     * l'ancien signataire ne vaut pas pour le nouveau, alors que l'empreinte du document, qui ne
+     * contient pas toujours son nom, n'a pas changé. Une invitation encore en attente, envoyée à
+     * l'ancien signataire, est annulée de même. Un document scellé n'est pas touché.
+     *
+     * @param context $context
+     * @param stdClass $dossier
+     * @param string[] $slots
+     * @param string $reason Motif inscrit à l'historique, avant la liste des signatures.
+     * @return string[] Clés « document:emplacement » des signatures supprimées, apposées ou demandées.
+     */
+    public static function invalidate_slots(context $context, stdClass $dossier, array $slots, $reason) {
+        return self::invalidate_unsealed($context, $dossier, function ($signature) use ($slots) {
+            return in_array($signature->slot, $slots, true);
+        }, $reason, true);
+    }
+
+    /**
+     * Invalide les signatures apposées, non scellées, de documents dont le contenu imprimé a changé
+     * sans que leur empreinte le couvre (validation des études de l'étudiant, par exemple).
+     *
+     * @param context $context
+     * @param stdClass $dossier
+     * @param array $documents Document => emplacements exclus (signataires que la donnée n'engage pas).
+     * @param string $reason Motif inscrit à l'historique.
+     * @return string[] Clés « document:emplacement » des signatures invalidées.
+     */
+    public static function invalidate_documents(context $context, stdClass $dossier, array $documents, $reason) {
+        return self::invalidate_unsealed($context, $dossier, function ($signature) use ($documents) {
+            return isset($documents[$signature->doctype]) && !in_array($signature->slot, $documents[$signature->doctype], true);
+        }, $reason, false);
+    }
+
+    /**
+     * Supprime les signatures retenues par un filtre, sauf sur les documents scellés, et inscrit à
+     * l'historique celles qui étaient apposées.
+     *
+     * @param context $context
+     * @param stdClass $dossier
+     * @param callable $filter Reçoit la signature, rend true pour la supprimer.
+     * @param string $reason Motif inscrit à l'historique.
+     * @param bool $requests Supprimer aussi les invitations en attente (lien envoyé).
+     * @return string[] Clés des signatures supprimées.
+     */
+    private static function invalidate_unsealed(context $context, stdClass $dossier, callable $filter, $reason, $requests) {
+        $removed = [];
+        $signed = [];
         foreach (self::get_signatures($dossier->id) as $key => $signature) {
+            if (!$filter($signature) || seals::get_sealed_document($context, $dossier->id, $signature->doctype)) {
+                continue;
+            }
+            if (empty($signature->timesigned) && (!$requests || empty($signature->token))) {
+                continue;
+            }
+            self::delete_signature($context, $signature);
+            $removed[] = $key;
+            if (!empty($signature->timesigned)) {
+                $signed[] = $key;
+            }
+        }
+        if ($signed) {
+            dossiers::log(
+                $dossier->id,
+                0,
+                'signaturesinvalidated',
+                $dossier->status,
+                $dossier->status,
+                $reason . ' : ' . implode(', ', self::signature_labels($signed))
+            );
+        }
+        return $removed;
+    }
+
+    /**
+     * Signatures apposées que refresh_signatures() invaliderait : contenu ou mise en forme du document
+     * changés depuis. Ne modifie rien.
+     *
+     * @param context $context
+     * @param stdClass $dossier
+     * @param array|null $signatures Signatures du dossier déjà lues (voir get_signatures()).
+     * @return string[] Clés « document:emplacement ».
+     */
+    public static function stale_signatures(context $context, stdClass $dossier, ?array $signatures = null) {
+        $stale = [];
+        foreach ($signatures ?? self::get_signatures($dossier->id) as $key => $signature) {
             if (empty($signature->timesigned)) {
                 continue;
             }
@@ -643,20 +812,23 @@ class signatures {
                 $signature->contenthash !== self::document_hash($dossier, $signature->doctype, $signature->slot)
                 || seals::signature_template_changed($context, $dossier, $signature)
             ) {
-                self::delete_signature($context, $signature);
-                $invalidated[] = $key;
+                $stale[] = $key;
             }
         }
-        if ($invalidated) {
-            dossiers::log($dossier->id, 0, 'signaturesinvalidated', $dossier->status, $dossier->status, implode(', ', array_map(
-                function ($key) {
-                    [$doctype, $slot] = explode(':', $key);
-                    return self::document_label($doctype) . ' — ' . self::slot_label($slot);
-                },
-                $invalidated
-            )));
-        }
-        return $invalidated;
+        return $stale;
+    }
+
+    /**
+     * Libellés de signatures désignées par leur clé « document:emplacement » (voir get_signatures()).
+     *
+     * @param string[] $keys
+     * @return string[] « Document — Signataire », dans l'ordre des clés.
+     */
+    public static function signature_labels(array $keys) {
+        return array_values(array_map(function ($key) {
+            [$doctype, $slot] = explode(':', $key);
+            return self::document_label($doctype) . ' — ' . self::slot_label($slot);
+        }, $keys));
     }
 
     /**

@@ -163,12 +163,53 @@ class a6 {
         } else {
             $DB->insert_record('these_a6', $record);
         }
+        // Données imprimées sur les documents : leurs signatures ne valent plus si elles changent.
+        $printed = ['a6date' => 0, 'a6school' => '', 'defvdate' => 0, 'defvschool' => ''];
+        $changed = false;
+        foreach ($printed as $field => $default) {
+            if ((string) $record->$field !== (string) ($existing->$field ?? $default)) {
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            self::invalidate_printed($userid);
+        }
         $label = get_string('studiessummary', 'mod_these', (object) [
             'defv' => self::format_defv(self::get_for_user($userid)),
             'a6' => self::label_for_user($userid),
         ]);
         foreach ($DB->get_records('these_dossier', ['userid' => $userid], '', 'id, status') as $dossier) {
             dossiers::log($dossier->id, $actorid, 'a6recorded', $dossier->status, $dossier->status, $label);
+        }
+    }
+
+    /**
+     * Validation des études modifiée : la fiche signalétique (cursus) et la partie administrative de
+     * la fiche d'agréments l'impriment, lue dans these_a6, alors que leur empreinte ne couvre que les
+     * données du dossier. Leurs signatures apposées et non scellées sont invalidées sur les dossiers
+     * de l'étudiant ; celles du directeur, qui ne signe que l'agrément scientifique, sont gardées.
+     *
+     * @param int $userid Étudiant.
+     * @return void
+     */
+    protected static function invalidate_printed($userid) {
+        global $DB;
+
+        $documents = ['signaletique' => [], 'agreement' => ['director', 'extdirector']];
+        foreach ($DB->get_records('these_dossier', ['userid' => (int) $userid], 'id ASC', 'id') as $record) {
+            dossiers::with_dossier_lock($record->id, function () use ($DB, $record, $documents) {
+                $dossier = $DB->get_record('these_dossier', ['id' => $record->id]);
+                $cm = $dossier ? get_coursemodule_from_instance('these', $dossier->theseid, 0, false, IGNORE_MISSING) : null;
+                if (!$cm || dossiers::is_erased($dossier)) {
+                    return;
+                }
+                signatures::invalidate_documents(
+                    \context_module::instance($cm->id),
+                    $dossier,
+                    $documents,
+                    get_string('signaturesinvalidateda6', 'mod_these')
+                );
+            });
         }
     }
 

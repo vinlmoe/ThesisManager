@@ -85,12 +85,27 @@ if ($mform->is_cancelled()) {
 
     // Jury, date et lieu modifiés : documents à régénérer, nouveaux membres prévenus (voir
     // dossiers::edit_dossier()).
-    \mod_these\local\dossiers::edit_dossier($these, $cm, $dossier, $fields, these_extract_submitted_jury($data, true), $USER->id);
+    $invalidated = [];
+    \mod_these\local\dossiers::edit_dossier(
+        $these,
+        $cm,
+        $dossier,
+        $fields,
+        these_extract_submitted_jury($data, true),
+        $USER->id,
+        $invalidated
+    );
+    // Signatures dont le document a changé : invalidées, à reprendre.
+    $message = get_string('dossiersaved', 'mod_these');
+    if ($invalidated) {
+        $labels = \mod_these\local\signatures::signature_labels($invalidated);
+        $message .= ' ' . get_string('dossiersavedinvalidated', 'mod_these', s(implode(', ', $labels)));
+    }
     redirect(
         backlinks::after_action($cm, $dossierurl),
-        get_string('dossiersaved', 'mod_these'),
+        $message,
         null,
-        \core\output\notification::NOTIFY_SUCCESS
+        $invalidated ? \core\output\notification::NOTIFY_WARNING : \core\output\notification::NOTIFY_SUCCESS
     );
 }
 

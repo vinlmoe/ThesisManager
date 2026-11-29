@@ -161,8 +161,19 @@ class jury {
         // Compte de l'étudiant : jamais rattaché à un membre de son jury.
         $studentid = (int) $DB->get_field('these_dossier', 'userid', ['id' => $dossierid]);
         $previous = [];
-        foreach ($DB->get_records('these_jury', ['dossierid' => $dossierid]) as $record) {
+        $oldpresident = null;
+        foreach ($DB->get_records('these_jury', ['dossierid' => $dossierid], 'sortorder ASC, id ASC') as $record) {
             $previous[self::jury_member_key($record)] = $record;
+            if ($record->juryrole === 'president' && $oldpresident === null) {
+                $oldpresident = $record;
+            }
+        }
+        $newpresident = null;
+        foreach ($members as $member) {
+            if ($member->juryrole === 'president') {
+                $newpresident = $member;
+                break;
+            }
         }
         $DB->delete_records('these_jury', ['dossierid' => $dossierid]);
         $sortorder = 0;
@@ -196,6 +207,41 @@ class jury {
             }
             $record->userid = self::member_userid($record, $old, isset($member->eligible) && $member->eligible, $studentid);
             $DB->insert_record('these_jury', $record);
+        }
+        if ($oldpresident && (!$newpresident || !self::same_member($oldpresident, $newpresident))) {
+            self::president_replaced($dossierid);
+        }
+    }
+
+    /**
+     * Président du jury remplacé : ses signatures non scellées (et l'invitation en attente envoyée à
+     * son adresse) sont supprimées, l'empreinte des conclusions ne contenant pas son nom ; le nouveau
+     * président est invité à signer les documents qui étaient déjà demandés à l'ancien.
+     *
+     * @param int $dossierid
+     * @return void
+     */
+    protected static function president_replaced($dossierid) {
+        global $DB;
+
+        $dossier = $DB->get_record('these_dossier', ['id' => $dossierid]);
+        $these = $dossier ? $DB->get_record('these', ['id' => $dossier->theseid]) : null;
+        $cm = $these ? get_coursemodule_from_instance('these', $these->id, 0, false, IGNORE_MISSING) : null;
+        if (!$cm) {
+            return;
+        }
+        $context = \context_module::instance($cm->id);
+        $removed = signatures::invalidate_slots(
+            $context,
+            $dossier,
+            ['president'],
+            get_string('signaturesinvalidatedpresident', 'mod_these')
+        );
+        if ($removed) {
+            $doctypes = array_unique(array_map(function ($key) {
+                return explode(':', $key)[0];
+            }, $removed));
+            signaturetokens::request_signature($these, $cm, $dossier, 'president', $doctypes);
         }
     }
 

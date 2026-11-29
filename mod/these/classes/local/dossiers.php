@@ -217,23 +217,34 @@ class dossiers {
      * Les opérations imbriquées (une décision d'ajournement depuis le procès-verbal, par exemple)
      * s'exécutent dans le verrou et la transaction de l'opération qui les appelle.
      *
+     * Un contrôle propre à l'opération ($precheck : document à signer inchangé, prérequis d'une étape...)
+     * se fait sous le verrou, avant la transaction : une opération refusée n'écrit rien. Il est fait
+     * aussi pour une opération imbriquée, dans l'opération qui l'appelle.
+     *
      * @param stdClass $dossier Dossier tel que l'utilisateur l'a vu.
      * @param callable $operation
+     * @param callable|null $precheck Contrôle sous le verrou, qui lève une exception pour refuser.
      * @return mixed Résultat de l'opération.
      * @throws moodle_exception dossierchanged si le dossier a changé de statut entre-temps, dossierbusy
      *                          si un autre traitement le retient, dossiererased s'il a été réduit à son
      *                          procès-verbal (effacement des données de l'étudiant).
      */
-    public static function dossier_operation(stdClass $dossier, callable $operation) {
+    public static function dossier_operation(stdClass $dossier, callable $operation, ?callable $precheck = null) {
         global $DB;
 
-        return self::locked((int) ($dossier->id ?? 0), $operation, function () use ($DB, $dossier) {
+        if ($precheck !== null && !empty(self::$held[(int) ($dossier->id ?? 0)])) {
+            $precheck();
+        }
+        return self::locked((int) ($dossier->id ?? 0), $operation, function () use ($DB, $dossier, $precheck) {
             $current = $DB->get_record('these_dossier', ['id' => $dossier->id], 'id, status, erasedtime');
             if ($current && !empty($current->erasedtime)) {
                 throw new moodle_exception('dossiererased', 'mod_these');
             }
             if (!$current || (int) $current->status !== (int) $dossier->status) {
                 throw new moodle_exception('dossierchanged', 'mod_these');
+            }
+            if ($precheck !== null) {
+                $precheck();
             }
         });
     }
@@ -432,12 +443,26 @@ class dossiers {
      * @param stdClass $dossier Dossier tel que la DEVE l'a vu.
      * @param array $fields Champs du formulaire (title, titleen, summary, keywords, devenumber, libraryref,
      *                      defenselocation, directorid, defensedate).
+     * Le titre, le directeur et le jury entrent dans le contenu des documents signés : les signatures
+     * dont le document a changé sont invalidées dans la même opération (voir
+     * signatures::refresh_signatures()), et devront être reprises.
+     *
      * @param array $newjury Jury soumis (voir juryform::extract_submitted_jury()).
      * @param int $userid
+     * @param array|null $invalidated Reçoit les clés « document:emplacement » des signatures invalidées.
      * @return stdClass Le dossier à jour.
      */
-    public static function edit_dossier(stdClass $these, stdClass $cm, stdClass $dossier, array $fields, array $newjury, $userid) {
-        return self::dossier_operation($dossier, function () use ($these, $cm, $dossier, $fields, $newjury, $userid) {
+    public static function edit_dossier(
+        stdClass $these,
+        stdClass $cm,
+        stdClass $dossier,
+        array $fields,
+        array $newjury,
+        $userid,
+        &$invalidated = null
+    ) {
+        $invalidated = [];
+        $operation = function () use ($these, $cm, $dossier, $fields, $newjury, $userid, &$invalidated) {
             $jury = jury::get_jury($dossier->id);
             $signature = function ($member) {
                 return [$member->juryrole, $member->fullname, $member->jurytitle, $member->institution, $member->email,
@@ -460,8 +485,25 @@ class dossiers {
             if ($defensechanged && !empty($dossier->documentstime)) {
                 $fields['documentstime'] = 0;
             }
-            return self::set_status($dossier, $dossier->status, $userid, 'edited', '', $fields);
-        });
+            $context = \context_module::instance($cm->id);
+            $directorchanged = isset($fields['directorid']) && !empty($dossier->directorid)
+                && (int) $fields['directorid'] !== (int) $dossier->directorid;
+            $dossier = self::set_status($dossier, $dossier->status, $userid, 'edited', '', $fields);
+            $invalidated = [];
+            if ($directorchanged) {
+                // Directeur remplacé : les signatures de l'ancien ne valent pas pour le nouveau, même sur
+                // les documents dont l'empreinte ne contient pas le directeur (grille, contrat, conclusions).
+                $invalidated = signatures::invalidate_slots(
+                    $context,
+                    $dossier,
+                    ['director'],
+                    get_string('signaturesinvalidateddirector', 'mod_these')
+                );
+            }
+            $invalidated = array_merge($invalidated, signatures::refresh_signatures($context, $dossier));
+            return $dossier;
+        };
+        return self::dossier_operation($dossier, $operation);
     }
 
     /**

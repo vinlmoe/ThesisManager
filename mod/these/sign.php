@@ -190,13 +190,23 @@ $mform = new \mod_these\form\sign_form($formurl, [
     // Nom saisi seulement par la DEVE : sur place, ou par délégation pour la direction générale.
     'editablename' => $inperson || $slot === 'dg',
 ]);
-$mform->set_data($pageparams);
+// Le signataire signe les documents qu'il a vus : l'empreinte de chacun accompagne le formulaire.
+$documentshash = \mod_these\local\signatures::presented_documents_hash($dossier, $doctypes, $slot);
+$mform->set_data($pageparams + ['documentshash' => $documentshash]);
 
 if ($doctypes && ($data = $mform->get_data())) {
+    if ((string) ($data->documentshash ?? '') !== $documentshash) {
+        // Document modifié, apparu ou retiré depuis l'affichage : rien n'est signé, la page présente
+        // les documents à jour.
+        redirect($formurl, get_string('signdocumentschanged', 'mod_these'), null, \core\output\notification::NOTIFY_WARNING);
+    }
     if (!$allowsaved) {
         unset($data->usesavedsignature, $data->savesignature);
     }
     $signature = these_signature_from_form($data);
+    if ($signature === null) {
+        redirect($formurl, get_string('signaturemissing', 'mod_these'), null, \core\output\notification::NOTIFY_WARNING);
+    }
     // Sur place : identité vérifiée par la DEVE, dont le compte est conservé avec la signature ; un
     // étudiant ou un directeur signe en son nom de compte.
     $options = [
@@ -204,18 +214,45 @@ if ($doctypes && ($data = $mform->get_data())) {
         'delegated' => $slot === 'dg',
         'verifiedby' => $inperson ? (int) $SESSION->$verifiedkey : 0,
     ];
-    foreach ($doctypes as $doctype) {
-        these_sign_document(
-            $context,
-            $dossier,
-            $doctype,
-            $slot,
-            $allowsaved ? $USER->id : ($inperson ? $signer['userid'] : 0),
-            $signature->name,
-            $signature->png,
-            $signer['email'] !== '' ? $signer['email'] : $pending[0]->signeremail ?? '',
-            $options
-        );
+    // Tous les documents dans une seule opération : signés ensemble, ou aucun si l'un a changé sous le
+    // verrou entre-temps.
+    $signall = function () use (
+        $context,
+        $dossier,
+        $doctypes,
+        $slot,
+        $allowsaved,
+        $USER,
+        $inperson,
+        $signer,
+        $signature,
+        $pending,
+        $options
+) {
+        foreach ($doctypes as $doctype) {
+            these_sign_document(
+                $context,
+                $dossier,
+                $doctype,
+                $slot,
+                $allowsaved ? $USER->id : ($inperson ? $signer['userid'] : 0),
+                $signature->name,
+                $signature->png,
+                $signer['email'] !== '' ? $signer['email'] : $pending[0]->signeremail ?? '',
+                $options + [
+                    'expectedhash' => \mod_these\local\signatures::presented_hash($dossier, $doctype, $slot),
+                    'unsigned' => true,
+                ]
+            );
+        }
+    };
+    try {
+        \mod_these\local\dossiers::dossier_operation($dossier, $signall);
+    } catch (moodle_exception $e) {
+        if (!in_array($e->errorcode, ['signdocumentschanged', 'signaturealreadysigned'], true)) {
+            throw $e;
+        }
+        redirect($formurl, get_string($e->errorcode, 'mod_these'), null, \core\output\notification::NOTIFY_WARNING);
     }
     if ($inperson) {
         unset($SESSION->$verifiedkey);

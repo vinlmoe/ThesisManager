@@ -19,6 +19,7 @@ namespace mod_these\local;
 use coding_exception;
 use context_module;
 use mod_these\event\defense_scheduled;
+use moodle_exception;
 use stdClass;
 
 /**
@@ -43,7 +44,16 @@ class reviews {
      * @param array $fields Champs propres à l'étape (numéro DEVE, notice, rapport, date retenue...).
      * @param string $remark Avis ou commentaire facultatif, inscrit à l'historique.
      * @param stdClass|null $signature Signature de l'acteur (voir these_signature_from_form()).
+     * @param array $options Facultatif, appliqué sous le verrou du dossier, dans la transaction de la
+     *     validation :
+     *     - jury : membres du jury à enregistrer avant la validation (validation de la soutenance par
+     *       la DEVE, voir juryform::extract_submitted_jury()), annulés si la validation échoue ;
+     *     - prerequisites : true pour refuser la validation (exception prerequisitesmissing), avant
+     *       toute écriture, si des signatures exigées pour quitter l'étape manquent, sans compter celles
+     *       que le recalcul va invalider (voir prerequisites::missing(), signatures::stale_signatures()).
+     *       Les pages l'exigent ; les fonctions du circuit appelées directement, non.
      * @return stdClass Le dossier à jour.
+     * @throws moodle_exception prerequisitesmissing.
      */
     public static function validate_step(
         stdClass $these,
@@ -52,15 +62,19 @@ class reviews {
         $userid,
         array $fields = [],
         $remark = '',
-        ?stdClass $signature = null
+        ?stdClass $signature = null,
+        array $options = []
     ) {
-        $operation = function () use ($these, $cm, $dossier, $userid, $fields, $remark, $signature) {
+        $operation = function () use ($these, $cm, $dossier, $userid, $fields, $remark, $signature, $options) {
             $steps = workflow::review_steps();
             $step = $steps[(int) $dossier->status] ?? null;
             if ($step === null) {
                 throw new coding_exception('Aucune étape de validation pour le statut ' . $dossier->status);
             }
             $context = context_module::instance($cm->id);
+            if (isset($options['jury'])) {
+                jury::save_jury($dossier->id, $options['jury'], $userid);
+            }
 
             $dossier = dossiers::set_status(
                 $dossier,
@@ -112,7 +126,23 @@ class reviews {
             }
             return $dossier;
         };
-        return dossiers::dossier_operation($dossier, $operation);
+        // Prérequis contrôlés sous le verrou, avant toute écriture, sur le dossier relu et sans les
+        // signatures que le recalcul va invalider : une modification enregistrée depuis l'affichage de
+        // la page (dossier, modèle) a pu changer des documents signés.
+        $precheck = null;
+        if (!empty($options['prerequisites'])) {
+            $precheck = function () use ($cm, $dossier) {
+                global $DB;
+
+                $current = $DB->get_record('these_dossier', ['id' => $dossier->id], '*', MUST_EXIST);
+                $signatures = signatures::get_signatures($dossier->id);
+                $stale = signatures::stale_signatures(context_module::instance($cm->id), $current, $signatures);
+                if (prerequisites::missing($current, array_diff_key($signatures, array_flip($stale)))) {
+                    throw new moodle_exception('prerequisitesmissing', 'mod_these');
+                }
+            };
+        }
+        return dossiers::dossier_operation($dossier, $operation, $precheck);
     }
 
     /**

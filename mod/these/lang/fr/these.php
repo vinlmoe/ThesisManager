@@ -417,8 +417,9 @@ $string['dossierclosed'] = 'Procès-verbal déposé : dossier clôturé.';
 
 // Gestion DEVE.
 $string['editdossier'] = 'Modifier le dossier';
-$string['editdossierhelp'] = "Sans effet sur le statut. Si la date, la salle ou le jury changent, régénérez les documents de soutenance.";
+$string['editdossierhelp'] = "Sans effet sur le statut. Les signatures des documents dont le contenu change (titre, directeur, jury…) sont annulées et devront être reprises. Si la date, la salle ou le jury changent, régénérez les documents de soutenance.";
 $string['dossiersaved'] = 'Dossier enregistré.';
+$string['dossiersavedinvalidated'] = 'La modification change des documents signés : ces signatures sont annulées et devront être reprises : {$a}.';
 $string['canceldossier'] = 'Abandonner le dossier';
 $string['cancelhelp'] = "Le dossier est conservé tel quel et peut être rouvert plus tard dans le statut qu'il avait atteint.";
 $string['dossiercancelled'] = 'Dossier abandonné.';
@@ -810,11 +811,16 @@ $string['agentsreminded'] = 'Relance envoyée aux agents DEVE.';
 $string['signinperson'] = 'Signer sur place';
 $string['signaturerequestsent'] = 'Lien de signature envoyé.';
 $string['signaturesrecorded'] = 'Signature enregistrée. Merci.';
+$string['signaturesinvalidateddirector'] = 'Directeur de thèse remplacé';
+$string['signaturesinvalidateda6'] = 'Validation des études (DEFV, A6) modifiée';
+$string['signaturesinvalidatedpresident'] = 'Président du jury remplacé';
+$string['signaturealreadysigned'] = 'Ce document vient d\'être signé pour ce signataire : rien n\'a été modifié.';
 $string['signpagetitle'] = 'Signature de documents de thèse';
 $string['signinvalidtoken'] = "Ce lien n'est plus valide : les documents ont déjà été signés, une nouvelle invitation a été "
     . "envoyée, ou le lien a expiré (60 jours). Contactez la DEVE pour en recevoir un nouveau.";
 $string['signnothingpending'] = 'Aucun document n\'attend de signature.';
 $string['signdocuments'] = 'Signer les documents';
+$string['signdocumentschanged'] = 'Les documents à signer ont changé depuis l\'affichage de la page. Rien n\'a été signé : consultez les documents à jour ci-dessous, puis signez de nouveau.';
 
 // Documents et emplacements de signature.
 $string['docsubject'] = 'Dépôt de sujet de thèse';

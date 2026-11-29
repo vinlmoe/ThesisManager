@@ -40,7 +40,10 @@ class sign_form extends base_form {
     public function definition() {
         $mform = $this->_form;
 
-        $hidden = ['token' => PARAM_ALPHANUM, 'id' => PARAM_INT, 'dossierid' => PARAM_INT, 'slot' => PARAM_ALPHA];
+        // Empreinte des documents présentés (voir signatures::presented_documents_hash()) : à l'envoi,
+        // la signature est refusée si un document a changé depuis l'affichage.
+        $hidden = ['token' => PARAM_ALPHANUM, 'id' => PARAM_INT, 'dossierid' => PARAM_INT, 'slot' => PARAM_ALPHA,
+            'documentshash' => PARAM_ALPHANUM];
         foreach ($hidden as $name => $type) {
             $mform->addElement('hidden', $name);
             $mform->setType($name, $type);
@@ -63,6 +66,9 @@ class sign_form extends base_form {
      * @return array
      */
     public function validation($data, $files) {
-        return array_merge(parent::validation($data, $files), signaturefields::signature_errors($data));
+        return array_merge(parent::validation($data, $files), signaturefields::signature_errors(
+            $data,
+            !empty($this->_customdata['allowsaved'])
+        ));
     }
 }
