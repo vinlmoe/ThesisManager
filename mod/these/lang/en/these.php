@@ -1265,6 +1265,7 @@ $string['prizeproposal'] = 'Proposed for a thesis prize';
 $string['correctionsrequested'] = 'Corrections requested by the jury';
 $string['recordminutes'] = 'Save the minutes';
 $string['correctionsopened'] = 'Minutes saved: the student is asked to submit the corrected manuscript.';
+$string['minutesadjournedsaved'] = 'Minutes saved: the defence is adjourned and the file goes back to the defence phase; the student is invited to submit a new defence file.';
 
 // Corrections circuit.
 $string['corrections'] = 'Corrections';

@@ -1278,6 +1278,7 @@ $string['prizeproposal'] = 'Proposition pour un prix de thèse';
 $string['correctionsrequested'] = 'Corrections demandées par le jury';
 $string['recordminutes'] = 'Enregistrer le procès-verbal';
 $string['correctionsopened'] = "Procès-verbal enregistré : l'étudiant est invité à déposer son manuscrit corrigé.";
+$string['minutesadjournedsaved'] = 'Procès-verbal enregistré : la soutenance est ajournée et le dossier revient en phase de soutenance ; l\'étudiant est invité à déposer un nouveau dossier de soutenance.';
 
 // Circuit des corrections.
 $string['corrections'] = 'Corrections';
