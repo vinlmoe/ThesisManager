@@ -158,6 +158,8 @@ class jury {
     public static function save_jury($dossierid, array $members, $userid = 0) {
         global $DB;
 
+        // Compte de l'étudiant : jamais rattaché à un membre de son jury.
+        $studentid = (int) $DB->get_field('these_dossier', 'userid', ['id' => $dossierid]);
         $previous = [];
         foreach ($DB->get_records('these_jury', ['dossierid' => $dossierid]) as $record) {
             $previous[self::jury_member_key($record)] = $record;
@@ -192,7 +194,7 @@ class jury {
                 $record->eligibleby = $old->eligibleby;
                 $record->eligibletime = $old->eligibletime;
             }
-            $record->userid = self::member_userid($record, $old, isset($member->eligible) && $member->eligible);
+            $record->userid = self::member_userid($record, $old, isset($member->eligible) && $member->eligible, $studentid);
             $DB->insert_record('these_jury', $record);
         }
     }
@@ -206,9 +208,10 @@ class jury {
      * @param stdClass $record Membre tel qu'il va être enregistré.
      * @param stdClass|null $old Même membre dans le jury précédent.
      * @param bool $validated La DEVE valide (ou confirme) l'éligibilité du membre.
+     * @param int $studentid Étudiant du dossier : son compte n'est jamais rattaché à un membre.
      * @return int Identifiant du compte, 0 sans compte rattaché.
      */
-    protected static function member_userid(stdClass $record, ?stdClass $old, $validated) {
+    protected static function member_userid(stdClass $record, ?stdClass $old, $validated, $studentid = 0) {
         $email = function ($member) {
             return core_text::strtolower(trim((string) ($member->email ?? '')));
         };
@@ -217,10 +220,13 @@ class jury {
             $userid = (int) ($old->userid ?? 0);
         } else if ($old && !empty($old->userid)) {
             // Adresse changée : le rattachement est recalculé.
-            return self::resolve_userid($record);
+            return self::resolve_userid($record, $studentid);
+        }
+        if ($studentid && $userid === (int) $studentid) {
+            $userid = 0;
         }
         if (!empty($record->jurorid) || ($validated && !$userid)) {
-            $userid = self::resolve_userid($record) ?: $userid;
+            $userid = self::resolve_userid($record, $studentid) ?: $userid;
         }
         return $userid;
     }
@@ -230,15 +236,47 @@ class jury {
      * la fiche, sinon l'unique compte confirmé, non suspendu et non supprimé portant l'adresse du
      * membre. Aucun si l'adresse est inconnue ou partagée par plusieurs comptes.
      *
+     * Le compte de l'étudiant du dossier n'est jamais retenu : un membre du jury qui porterait son
+     * adresse lui donnerait accès au rapport du directeur et à la grille.
+     *
      * @param stdClass $member {email, jurorid?}
+     * @param int $studentid Étudiant du dossier, exclu (0 : aucun).
      * @return int Identifiant du compte, 0 si aucun.
      */
-    public static function resolve_userid(stdClass $member) {
+    public static function resolve_userid(stdClass $member, $studentid = 0) {
         $juror = !empty($member->jurorid) ? jurors::get((int) $member->jurorid) : null;
-        if ($juror && ($userid = self::active_account((string) $juror->email))) {
-            return $userid;
+        $userid = 0;
+        if ($juror) {
+            $userid = self::active_account((string) $juror->email);
         }
-        return self::active_account((string) ($member->email ?? ''));
+        if (!$userid) {
+            $userid = self::active_account((string) ($member->email ?? ''));
+        }
+        return $studentid && $userid === (int) $studentid ? 0 : $userid;
+    }
+
+    /**
+     * Indique si un membre du jury désigne l'étudiant du dossier : même adresse que son compte (celle
+     * du membre ou de sa fiche d'annuaire), ou rattachement à son compte.
+     *
+     * @param stdClass $member {email, jurorid?}
+     * @param stdClass $student Compte de l'étudiant {id, email}.
+     * @return bool
+     */
+    public static function is_student(stdClass $member, stdClass $student) {
+        $normalise = function ($email) {
+            return core_text::strtolower(trim((string) $email));
+        };
+        $studentemail = $normalise($student->email ?? '');
+        $emails = [$normalise($member->email ?? '')];
+        $juror = !empty($member->jurorid) ? jurors::get((int) $member->jurorid) : null;
+        if ($juror) {
+            $emails[] = $normalise($juror->email);
+        }
+        if ($studentemail !== '' && in_array($studentemail, $emails, true)) {
+            return true;
+        }
+        return self::resolve_userid($member) === (int) $student->id;
     }
 
     /**
@@ -303,11 +341,18 @@ class jury {
      * extérieur votant, pas deux fois le même enseignant, et des adresses de courriel valides lorsqu'elles
      * sont données.
      *
+     * L'étudiant du dossier, s'il est donné, ne peut pas être membre de son jury, ni sous sa propre
+     * adresse ni sous une adresse rattachée à son compte (voir is_student()).
+     *
      * @param array $members Voir these_extract_submitted_jury().
      * @param int $minjury
+     * @param int $studentid Étudiant du dossier (0 : non contrôlé).
      * @return string|null Message d'erreur, ou null si le jury est valide.
      */
-    public static function validate_jury(array $members, $minjury) {
+    public static function validate_jury(array $members, $minjury, $studentid = 0) {
+        global $DB;
+
+        $student = $studentid ? $DB->get_record('user', ['id' => $studentid], 'id, email') : null;
         $presidents = 0;
         $directors = 0;
         $voting = 0;
@@ -336,6 +381,9 @@ class jury {
             }
             if ($member->email !== '' && !validate_email($member->email)) {
                 return get_string('juryinvalidemail', 'mod_these', s($member->fullname));
+            }
+            if ($student && self::is_student($member, $student)) {
+                return get_string('jurystudentemail', 'mod_these', s($member->fullname));
             }
         }
         if ($presidents !== 1) {

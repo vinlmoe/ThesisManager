@@ -89,6 +89,7 @@ $mform = new review_form($PAGE->url, [
     'theseid' => $these->id,
     'scope' => these_settings_scope($these),
     'minjury' => $these->minjury,
+    'studentid' => (int) $dossier->userid,
     'rooms' => these_defense_rooms($these),
     'jurycount' => count($jury),
     'jury' => array_values($jury),

@@ -55,6 +55,7 @@ $mform = new \mod_these\form\dossier_edit_form($PAGE->url, [
     'externaldirector' => !empty($dossier->externaldirector),
     'theseid' => $these->id,
     'minjury' => $these->minjury,
+    'studentid' => (int) $dossier->userid,
     'rooms' => these_defense_rooms($these),
     'jurycount' => count($jury),
     'jury' => array_values($jury),

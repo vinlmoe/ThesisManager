@@ -59,6 +59,8 @@ $mform = new defense_form($PAGE->url, [
     'jurycount' => count($jury),
     'jurorids' => array_map('intval', array_column($jury, 'jurorid')),
     'minjury' => $these->minjury,
+    // L'étudiant ne peut pas figurer dans son jury (voir jury::validate_jury()).
+    'studentid' => (int) $dossier->userid,
     'defvlabel' => get_string('a6bydevestatus', 'mod_these', \mod_these\local\a6::defv_label($dossier)),
     'a6label' => get_string('a6bydevestatus', 'mod_these', \mod_these\local\a6::label($dossier)),
     'teachinglisturl' => new moodle_url('/mod/these/teachinglist.php', ['cmid' => $cm->id]),

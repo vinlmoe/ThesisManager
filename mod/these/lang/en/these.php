@@ -273,6 +273,7 @@ $string['jurystatuspremerite'] = 'Emeritus professor';
 $string['jurystatusmcfemerite'] = 'Emeritus associate professor';
 $string['jurystatusother'] = 'Other (practitioner, researcher...)';
 $string['jurystatusrequired'] = 'Give the status of {$a} (external member).';
+$string['jurystudentemail'] = 'The student cannot be a member of their own jury: {$a} has the student\'s email address or account.';
 $string['juryduplicate'] = '{$a} appears twice in the jury.';
 $string['jurypresidentnoteligible'] = '{$a} cannot chair the jury: only HDR associate professors, professors and emeriti can.';
 $string['juryeligiblecheck'] = 'Eligibility checked (registrar)';

@@ -263,7 +263,11 @@ class defense_form extends base_form {
         if (empty($data['gridconfirm'])) {
             $errors['gridconfirm'] = get_string('gridstudentconfirmrequired', 'mod_these');
         }
-        $juryerror = jury::validate_jury(juryform::extract_submitted_jury($data), $this->_customdata['minjury']);
+        $juryerror = jury::validate_jury(
+            juryform::extract_submitted_jury($data),
+            $this->_customdata['minjury'],
+            (int) ($this->_customdata['studentid'] ?? 0)
+        );
         if ($juryerror !== null) {
             $errors['juryhelp'] = get_string('juryproblem', 'mod_these', $juryerror);
         }

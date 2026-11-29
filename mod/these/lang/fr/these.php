@@ -277,6 +277,7 @@ $string['jurystatuspremerite'] = 'Professeur émérite';
 $string['jurystatusmcfemerite'] = 'Maître de conférences émérite';
 $string['jurystatusother'] = 'Autre (praticien, chercheur...)';
 $string['jurystatusrequired'] = 'Indiquez le statut de {$a} (membre extérieur).';
+$string['jurystudentemail'] = 'L\'étudiant ne peut pas faire partie de son jury : {$a} a l\'adresse ou le compte de l\'étudiant.';
 $string['juryduplicate'] = '{$a} figure deux fois dans le jury.';
 $string['jurypresidentnoteligible'] = "{\$a} ne peut pas présider le jury : seuls les maîtres de conférences HDR, les professeurs et "
     . "les émérites le peuvent.";

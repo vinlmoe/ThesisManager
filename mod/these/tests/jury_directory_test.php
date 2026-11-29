@@ -285,6 +285,55 @@ final class jury_directory_test extends these_testcase {
     }
 
     /**
+     * L'étudiant ne peut pas figurer dans son jury : une adresse égale à la sienne (y compris par la
+     * fiche d'annuaire choisie) est refusée à la validation du formulaire, et l'enregistrement ne
+     * rattache jamais un membre au compte de l'étudiant, même validé par la DEVE.
+     */
+    public function test_student_never_in_own_jury(): void {
+        $this->resetAfterTest();
+        $this->setup_activity();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, ['status' => THESE_STATUS_DEFENSE_SUBMITTED]);
+        $pr = $this->juror('Martin', 'pr');
+        $members = [
+            (object) ['juryrole' => 'president', 'fullname' => 'Jean MARTIN', 'jurytitle' => 'Pr', 'institution' => 'VetAgro Sup',
+                'email' => 'martin@example.org', 'jurorid' => $pr, 'jurystatus' => 'pr'],
+            (object) ['juryrole' => 'director', 'fullname' => 'Directeur', 'jurytitle' => 'Dr', 'institution' => '',
+                'email' => '', 'jurorid' => 0, 'jurystatus' => 'mcf'],
+            (object) ['juryrole' => 'member', 'fullname' => 'Faux Membre', 'jurytitle' => 'Dr', 'institution' => 'Clinique',
+                'email' => strtoupper($this->student->email), 'jurorid' => 0, 'jurystatus' => 'other'],
+            (object) ['juryrole' => 'member', 'fullname' => 'Paul Membre', 'jurytitle' => 'Dr', 'institution' => 'Clinique',
+                'email' => 'paul@example.org', 'jurorid' => 0, 'jurystatus' => 'other'],
+        ];
+        $error = \mod_these\local\jury::validate_jury($members, 2, $this->student->id);
+        $this->assertSame(get_string('jurystudentemail', 'mod_these', 'Faux Membre'), $error);
+        // Sans l'étudiant donné, la règle n'est pas contrôlée (appels existants).
+        $this->assertNull(\mod_these\local\jury::validate_jury($members, 2));
+
+        // Fiche d'annuaire portant l'adresse de l'étudiant.
+        $fake = \mod_these\local\jurors::save((object) ['title' => 'Dr', 'lastname' => 'Faux', 'firstname' => 'Juré',
+            'email' => $this->student->email, 'status' => 'mcf', 'institution' => '', 'active' => 1]);
+        $withjuror = $members;
+        $withjuror[2] = (object) ['juryrole' => 'member', 'fullname' => 'Juré FAUX', 'jurytitle' => 'Dr', 'institution' => '',
+            'email' => 'autre@example.org', 'jurorid' => $fake, 'jurystatus' => 'mcf'];
+        $this->assertSame(
+            get_string('jurystudentemail', 'mod_these', 'Juré FAUX'),
+            \mod_these\local\jury::validate_jury($withjuror, 2, $this->student->id)
+        );
+
+        // Enregistré malgré tout (import, ancien jury) et validé par la DEVE : jamais rattaché à l'étudiant.
+        foreach ($members as $member) {
+            $member->eligible = true;
+        }
+        these_save_jury($dossier->id, $members, $this->deve->id);
+        these_save_jury($dossier->id, $withjuror, $this->deve->id);
+        foreach (these_get_jury($dossier->id) as $member) {
+            $this->assertNotEquals((int) $this->student->id, (int) $member->userid, $member->fullname);
+        }
+        $this->assertSame(0, \mod_these\local\jury::resolve_userid($members[2], $this->student->id));
+        $this->assertSame((int) $this->student->id, \mod_these\local\jury::resolve_userid($members[2]));
+    }
+
+    /**
      * Un enseignant retiré de l'annuaire reste dans les jurys, détaché de l'annuaire.
      */
     public function test_delete_juror_keeps_jury(): void {

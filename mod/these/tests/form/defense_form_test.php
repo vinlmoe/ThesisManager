@@ -280,6 +280,16 @@ final class defense_form_test extends form_testcase {
             $this->jury_error('juryinvalidemail', 'Iris Invitée'),
             $check($this->jury_with(3, ['email' => 'iris@']))
         );
+        // L'adresse de l'étudiant pour un membre extérieur : refusée, avec le nom du membre.
+        $studentform = $this->form(['studentid' => (int) $this->student->id]);
+        $this->assertSame(
+            $this->jury_error('jurystudentemail', 'Paul Président'),
+            $studentform->validation(
+                $this->jury_data($this->jury_with(0, ['email' => strtoupper($this->student->email)])) + $this->complete(),
+                []
+            )
+        );
+        $this->assertSame([], $studentform->validation($this->complete(), []));
 
         // Même enseignant de l'annuaire sur deux lignes.
         $jurorid = \mod_these\local\jurors::save((object) ['title' => 'Pr', 'lastname' => 'Annuaire', 'firstname' => 'Anne',
