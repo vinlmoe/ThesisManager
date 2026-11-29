@@ -352,6 +352,63 @@ final class deve_tools_test extends these_testcase {
     }
 
     /**
+     * Synchronisation quotidienne bornée : un événement à jour n'est pas réécrit ; une soutenance
+     * ancienne n'est plus synchronisée si elle a son événement, mais en reçoit un s'il manque ; un
+     * événement porté par une autre activité que celle de son dossier (copie) est supprimé, et
+     * l'effacement du dossier supprime tous les événements portant son identifiant.
+     */
+    public function test_calendar_sync_all_bounded(): void {
+        global $DB;
+        $this->setup_activity();
+        $recent = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_DEFENSE_APPROVED, 'defensedate' => time() + WEEKSECS,
+        ]);
+        these_set_status($recent, THESE_STATUS_DEFENSE_VALIDATED, $this->deve->id, 'validated');
+        $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $old = $this->generator->create_dossier($this->these, $other->id, [
+            'status' => THESE_STATUS_CLOSED, 'defensedate' => time() - 400 * DAYSECS,
+        ]);
+        $event = function (\stdClass $dossier) use ($DB) {
+            return $DB->get_record('event', ['modulename' => 'these', 'uuid' => 'these-dossier-' . $dossier->id,
+                'instance' => $this->these->id]);
+        };
+        $this->assertFalse($event($old));
+
+        // Événement manquant d'une soutenance ancienne : créé.
+        \mod_these\local\calendar::sync_all();
+        $this->assertNotFalse($event($old));
+
+        // Événement à jour : pas réécrit. Ancien : plus synchronisé.
+        $DB->set_field('event', 'timemodified', 1, ['id' => $event($recent)->id]);
+        $DB->set_field('event', 'name', 'Nom périmé', ['id' => $event($old)->id]);
+        \mod_these\local\calendar::sync_all();
+        $this->assertEquals(1, $event($recent)->timemodified);
+        $this->assertSame('Nom périmé', $event($old)->name);
+        // Soutenance récente modifiée hors du circuit : remise à jour.
+        $DB->set_field('event', 'name', 'Nom périmé', ['id' => $event($recent)->id]);
+        \mod_these\local\calendar::sync_all();
+        $this->assertNotSame('Nom périmé', $event($recent)->name);
+
+        // Copie de l'événement dans une autre activité (duplication) : supprimée.
+        $copy = $this->getDataGenerator()->create_module('these', ['course' => $this->course->id]);
+        $record = $event($recent);
+        unset($record->id);
+        $record->instance = $copy->id;
+        $DB->insert_record('event', $record);
+        \mod_these\local\calendar::sync_all();
+        $this->assertSame(1, $DB->count_records('event', ['modulename' => 'these', 'uuid' => 'these-dossier-' . $recent->id]));
+
+        // Copie, puis effacement RGPD du dossier conservant le procès-verbal : plus aucun événement.
+        $DB->insert_record('event', $record);
+        \mod_these\local\calendar::sync($this->reload($recent->id));
+        $this->assertSame(1, $DB->count_records('event', ['modulename' => 'these', 'uuid' => 'these-dossier-' . $recent->id]));
+        $DB->insert_record('event', $record);
+        $DB->set_field('these_dossier', 'erasedtime', time(), ['id' => $recent->id]);
+        \mod_these\local\calendar::sync($this->reload($recent->id));
+        $this->assertSame(0, $DB->count_records('event', ['modulename' => 'these', 'uuid' => 'these-dossier-' . $recent->id]));
+    }
+
+    /**
      * Récapitulatif hebdomadaire : dossiers qui attendent la DEVE et soutenances de la semaine, envoyé
      * à la DEVE ; rien quand il est désactivé.
      */
