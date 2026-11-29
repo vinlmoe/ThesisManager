@@ -510,6 +510,8 @@ class notifications {
      *
      * Les brouillons et les dossiers actifs ne sont jamais relancés : c'est à l'étudiant de décider
      * quand il dépose son sujet, puis sa soutenance (la phase « dormante » peut durer des années).
+     * Une soutenance programmée n'attend rien de la DEVE avant d'avoir eu lieu : elle n'est relancée,
+     * pour saisir le procès-verbal, qu'une fois la date de soutenance passée.
      *
      * @param int|null $now
      * @return array Dossiers indexés par id, avec le délai de leur activité (reminderdays).
@@ -522,6 +524,8 @@ class notifications {
         [$notinsql, $params] = $DB->get_in_or_equal($excluded, SQL_PARAMS_NAMED, 'st', false);
         $params['now1'] = $now;
         $params['now2'] = $now;
+        $params['now3'] = $now;
+        $params['scheduled'] = THESE_STATUS_SCHEDULED;
 
         $sql = "SELECT d.*, t.reminderdays
                   FROM {these_dossier} d
@@ -529,7 +533,8 @@ class notifications {
                  WHERE t.reminderdays > 0
                    AND d.status $notinsql
                    AND d.statustime <= :now1 - t.reminderdays * 86400
-                   AND d.remindertime <= :now2 - t.reminderdays * 86400";
+                   AND d.remindertime <= :now2 - t.reminderdays * 86400
+                   AND (d.status <> :scheduled OR (d.defensedate > 0 AND d.defensedate <= :now3))";
         return $DB->get_records_sql($sql, $params);
     }
 
@@ -551,7 +556,12 @@ class notifications {
         }
         $vars = self::email_base_vars($these, $cm, $dossier);
         $vars['status'] = workflow::status_label($dossier->status);
-        $vars['days'] = (int) floor((time() - $dossier->statustime) / DAYSECS);
+        // Soutenance programmée : le procès-verbal n'est attendu que depuis la soutenance.
+        $since = (int) $dossier->statustime;
+        if ((int) $dossier->status === THESE_STATUS_SCHEDULED && !empty($dossier->defensedate)) {
+            $since = max($since, (int) $dossier->defensedate);
+        }
+        $vars['days'] = (int) floor((time() - $since) / DAYSECS);
         if (!self::send_email($these, 'reminder', $recipients, $vars, '', '', $dossier)) {
             return false;
         }
@@ -610,24 +620,36 @@ class notifications {
                 return signatures::document_available($dossier, $doctype);
             }));
             $signers = signatures::external_signers($dossier);
+            // Chaque relance est isolée : un dossier verrouillé ou en erreur est signalé, les suivantes
+            // partent quand même.
             foreach (array_keys($slots) as $slot) {
-                $email = (string) ($signers[$slot]['email'] ?? '');
-                // Seuls les documents déjà demandés sont relancés (voir signatures::requested_documents_for_slot()).
-                $requested = isset($signers[$slot]) ? signatures::requested_documents_for_slot($dossier, $slot, $available) : [];
-                if (
-                    $requested && $email !== '' && validate_email($email)
-                        && signatures::request_signature($these, $cm, $dossier, $slot, $requested) !== null
-                ) {
-                    $sent++;
-                    $trace("Dossier $dossierid : signataire " . signatures::slot_label($slot) . " relancé ($email).");
+                try {
+                    $email = (string) ($signers[$slot]['email'] ?? '');
+                    // Seuls les documents déjà demandés sont relancés (voir signatures::requested_documents_for_slot()).
+                    $requested = isset($signers[$slot])
+                        ? signatures::requested_documents_for_slot($dossier, $slot, $available) : [];
+                    if (
+                        $requested && $email !== '' && validate_email($email)
+                            && signatures::request_signature($these, $cm, $dossier, $slot, $requested) !== null
+                    ) {
+                        $sent++;
+                        $trace("Dossier $dossierid : signataire " . signatures::slot_label($slot) . " relancé ($email).");
+                    }
+                } catch (\Throwable $e) {
+                    $trace("Dossier $dossierid : relance du signataire " . signatures::slot_label($slot)
+                        . ' impossible (' . $e->getMessage() . ').');
                 }
             }
-            if (
-                array_intersect(array_keys($slots), signatureagent::slots_for($these))
-                    && signatureagent::request_agent_signatures($these, $cm, $dossier, $available) > 0
-            ) {
-                $sent++;
-                $trace("Dossier $dossierid : agents DEVE signataires relancés.");
+            try {
+                if (
+                    array_intersect(array_keys($slots), signatureagent::slots_for($these))
+                        && signatureagent::request_agent_signatures($these, $cm, $dossier, $available) > 0
+                ) {
+                    $sent++;
+                    $trace("Dossier $dossierid : agents DEVE signataires relancés.");
+                }
+            } catch (\Throwable $e) {
+                $trace("Dossier $dossierid : relance des agents DEVE impossible (" . $e->getMessage() . ').');
             }
         }
         return $sent;
