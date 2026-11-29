@@ -283,6 +283,7 @@ class dossiers {
             throw new moodle_exception('dossierbusy', 'mod_these');
         }
         self::$held[$dossierid] = true;
+        $committed = false;
         try {
             if ($check !== null) {
                 $check();
@@ -294,6 +295,7 @@ class dossiers {
                 $transaction->rollback($e);
             }
             $transaction->allow_commit();
+            $committed = true;
             return $result;
         } finally {
             unset(self::$held[$dossierid]);
@@ -306,7 +308,25 @@ class dossiers {
                 self::$operationlocks = [];
             }
             $lock->release();
+            if (!self::$held) {
+                // Courriels directs (destinataires sans compte) retenus pendant l'opération : envoyés
+                // une fois la transaction validée, abandonnés si elle est annulée (voir messaging::deliver()).
+                if ($committed) {
+                    messaging::flush_pending();
+                } else {
+                    messaging::discard_pending();
+                }
+            }
         }
+    }
+
+    /**
+     * Indique si une opération sur un dossier est en cours (verrou et transaction du module).
+     *
+     * @return bool
+     */
+    public static function in_operation() {
+        return !empty(self::$held);
     }
 
     /**
