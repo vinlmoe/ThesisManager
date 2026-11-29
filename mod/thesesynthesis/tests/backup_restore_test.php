@@ -41,11 +41,11 @@ final class backup_restore_test extends \advanced_testcase {
      *
      * @param \stdClass $course
      * @param int|null $restoreuserid Utilisateur qui restaure (par défaut l'utilisateur courant),
-     *     inscrit comme enseignant éditeur dans le nouveau cours.
+     *     enseignant éditeur du nouveau cours.
      * @return int Identifiant du cours restauré.
      */
     private function backup_and_restore(\stdClass $course, ?int $restoreuserid = null): int {
-        global $CFG, $USER;
+        global $CFG, $DB, $USER;
 
         $CFG->keeptempdirectoriesonbackup = true;
         $CFG->backup_file_logger_level = \backup::LOG_NONE;
@@ -64,7 +64,10 @@ final class backup_restore_test extends \advanced_testcase {
 
         $newcourseid = \restore_dbops::create_new_course($course->fullname, $course->shortname . '_copie', $course->category);
         if ($restoreuserid) {
-            $this->getDataGenerator()->enrol_user($restoreuserid, $newcourseid, 'editingteacher');
+            // Cours créé sans méthode d'inscription : rôle attribué directement.
+            $roleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
+            role_assign($roleid, $restoreuserid, \context_course::instance($newcourseid));
+            accesslib_clear_all_caches_for_unit_testing();
         }
         $rc = new \restore_controller(
             $backupid,
@@ -161,6 +164,7 @@ final class backup_restore_test extends \advanced_testcase {
 
         // Devenu DEVE de l'autre activité, il garde le lien à la restauration suivante.
         $gen->enrol_user($teacher->id, $othercourse->id, 'editingteacher');
+        accesslib_clear_all_caches_for_unit_testing();
         $newcourseid = $this->backup_and_restore($course, (int) $teacher->id);
         $newsynthesis = $DB->get_record('thesesynthesis', ['course' => $newcourseid], '*', MUST_EXIST);
         $this->assertSame([(int) $otherthese->cmid], array_keys(thesesynthesis_get_links($newsynthesis->id)));
