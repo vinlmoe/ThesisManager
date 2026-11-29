@@ -401,4 +401,32 @@ final class signature_integrity_test extends these_testcase {
         $this->assertContains('agreement:director', $signed());
         $this->assertContains('bordereau:student', $signed());
     }
+
+    /**
+     * Modèle retouché après le scellé pour l'université : la pièce envoyée garde sa mise en forme, et
+     * les signatures qu'elle porte restent valables ; sans ce scellé, elles tombent au recalcul.
+     */
+    public function test_template_change_spares_university_sealed(): void {
+        $this->setup_activity();
+        $this->redirectEmails();
+        $dossier = $this->defense_approved();
+        $dossier = these_validate_step($this->these, $this->cm, $dossier, $this->deve->id, [
+            'agreement' => json_encode(['defvdate' => time(), 'mobility' => 1]),
+        ], '', $this->signature());
+        $signature = these_get_signatures($dossier->id)['agreement:deve'];
+        $this->assertNotEmpty($signature->timesigned);
+
+        these_set_doctemplate(these_settings_scope($this->these), 'agreement', '<p>Agrément corrigé de {{student.lastname}}</p>');
+        $this->assertTrue(\mod_these\local\seals::signature_template_changed($this->context, $dossier, $signature));
+
+        // Pièce scellée pour l'université (envoyée) : la retouche ne la remet pas en cause.
+        get_file_storage()->create_file_from_string([
+            'contextid' => $this->context->id, 'component' => 'mod_these',
+            'filearea' => \mod_these\local\university::FILEAREA, 'itemid' => $dossier->id,
+            'filepath' => '/', 'filename' => 'agreement.pdf',
+        ], '%PDF-1.4 pièce envoyée');
+        $this->assertFalse(\mod_these\local\seals::signature_template_changed($this->context, $dossier, $signature));
+        these_refresh_signatures($this->context, $dossier);
+        $this->assertNotEmpty(these_get_signatures($dossier->id)['agreement:deve']->timesigned);
+    }
 }

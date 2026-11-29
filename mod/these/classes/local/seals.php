@@ -65,8 +65,10 @@ class seals {
 
     /**
      * Indique si la mise en forme d'un document a changé depuis une signature. Un document scellé
-     * ne dépend plus de son modèle ; une signature antérieure à l'enregistrement de cette empreinte
-     * n'est pas remise en cause.
+     * ne dépend plus de son modèle, ni un document scellé pour l'université (voir
+     * university::seal()) : la pièce envoyée à l'université garde sa mise en forme, une retouche du
+     * modèle n'annule pas les signatures qu'elle porte. Une signature antérieure à l'enregistrement
+     * de cette empreinte n'est pas remise en cause.
      *
      * @param context $context
      * @param stdClass $dossier
@@ -74,7 +76,11 @@ class seals {
      * @return bool
      */
     public static function signature_template_changed(context $context, stdClass $dossier, stdClass $signature) {
-        if (empty($signature->templatehash) || self::get_sealed_document($context, $dossier->id, $signature->doctype)) {
+        if (
+            empty($signature->templatehash)
+                || self::get_sealed_document($context, $dossier->id, $signature->doctype)
+                || university::get_sealed($context, $dossier->id, $signature->doctype)
+        ) {
             return false;
         }
         return $signature->templatehash !== self::document_template_hash($dossier, $signature->doctype);

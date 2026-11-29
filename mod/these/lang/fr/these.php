@@ -1132,6 +1132,7 @@ $string['doctplresetdone'] = "Le modèle d'origine du document « {\$a} » est r
 $string['doctplsaved'] = 'Le modèle du document « {$a} » est enregistré.';
 $string['doctplintro'] = "L'aperçu PDF s'ouvre dans un nouvel onglet avec des données fictives (dossier complet, signé à tous les "
     . "emplacements), sans enregistrer le modèle.";
+$string['doctplsignatureswarning'] = 'Modifier un modèle ou l\'une de ses images annule les signatures non scellées des documents qui l\'utilisent, dans tous les dossiers : elles devront être reprises. Les documents scellés, ou scellés pour l\'université, ne sont pas touchés.';
 $string['doctplcontent'] = 'Modèle';
 $string['doctplcontent_help'] = "HTML interprété par TCPDF : tableaux (largeurs en mm, bordures par style « border »), styles en ligne, "
     . "images, saut de page par &lt;br pagebreak=\"true\" /&gt;.

@@ -1122,6 +1122,7 @@ $string['doctplresetdone'] = 'The original template of the document "{$a}" has b
 $string['doctplsaved'] = 'The template of the document "{$a}" has been saved.';
 $string['doctplintro'] = 'The PDF preview opens in a new tab with sample data (complete record, signed in every slot), without saving '
     . 'the template.';
+$string['doctplsignatureswarning'] = 'Changing a template or one of its images cancels the signatures not yet sealed of the documents that use it, in every file: they will have to be given again. Sealed documents, and documents sealed for the university, are not affected.';
 $string['doctplcontent'] = 'Template';
 $string['doctplcontent_help'] = 'HTML as interpreted by TCPDF: tables (widths in mm, borders with a "border" style), inline styles, '
     . 'images, page break with &lt;br pagebreak="true" /&gt;.
