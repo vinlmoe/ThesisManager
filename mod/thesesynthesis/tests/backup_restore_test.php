@@ -40,9 +40,11 @@ final class backup_restore_test extends \advanced_testcase {
      * Sauvegarde un cours puis le restaure dans un nouveau cours.
      *
      * @param \stdClass $course
+     * @param int|null $restoreuserid Utilisateur qui restaure (par défaut l'utilisateur courant),
+     *     inscrit comme enseignant éditeur dans le nouveau cours.
      * @return int Identifiant du cours restauré.
      */
-    private function backup_and_restore(\stdClass $course): int {
+    private function backup_and_restore(\stdClass $course, ?int $restoreuserid = null): int {
         global $CFG, $USER;
 
         $CFG->keeptempdirectoriesonbackup = true;
@@ -61,12 +63,15 @@ final class backup_restore_test extends \advanced_testcase {
         $bc->destroy();
 
         $newcourseid = \restore_dbops::create_new_course($course->fullname, $course->shortname . '_copie', $course->category);
+        if ($restoreuserid) {
+            $this->getDataGenerator()->enrol_user($restoreuserid, $newcourseid, 'editingteacher');
+        }
         $rc = new \restore_controller(
             $backupid,
             $newcourseid,
             \backup::INTERACTIVE_NO,
             \backup::MODE_GENERAL,
-            $USER->id,
+            $restoreuserid ?? $USER->id,
             \backup::TARGET_NEW_COURSE
         );
         $rc->execute_precheck();
@@ -126,5 +131,38 @@ final class backup_restore_test extends \advanced_testcase {
         $this->assertSame(0, (int) reset($questions)->theseid);
         // L'activité restaurée est bien suivie par la copie : ses paramètres sont ceux de la copie.
         $this->assertEquals($newsynthesis->id, these_settings_scope($newthese)->synthesisid);
+    }
+
+    /**
+     * Un lien vers une activité non restaurée n'est conservé, sur le même site, que si l'utilisateur
+     * qui restaure a les droits de la DEVE sur cette activité : sinon la restauration lui ferait
+     * prendre la main sur ses paramètres.
+     */
+    public function test_restore_drops_link_without_deve_rights(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $gen = $this->getDataGenerator();
+
+        $course = $gen->create_course();
+        $othercourse = $gen->create_course();
+        $otherthese = $gen->create_module('these', ['course' => $othercourse->id]);
+        $synthesis = $gen->create_module('thesesynthesis', ['course' => $course->id]);
+        thesesynthesis_set_links($synthesis->id, [$otherthese->cmid]);
+
+        // Enseignant éditeur du cours du suivi, simple observateur de l'autre activité.
+        $teacher = $gen->create_user();
+        $gen->enrol_user($teacher->id, $course->id, 'editingteacher');
+        $gen->enrol_user($teacher->id, $othercourse->id, 'teacher');
+
+        $newcourseid = $this->backup_and_restore($course, (int) $teacher->id);
+        $newsynthesis = $DB->get_record('thesesynthesis', ['course' => $newcourseid], '*', MUST_EXIST);
+        $this->assertSame([], thesesynthesis_get_links($newsynthesis->id));
+
+        // Devenu DEVE de l'autre activité, il garde le lien à la restauration suivante.
+        $gen->enrol_user($teacher->id, $othercourse->id, 'editingteacher');
+        $newcourseid = $this->backup_and_restore($course, (int) $teacher->id);
+        $newsynthesis = $DB->get_record('thesesynthesis', ['course' => $newcourseid], '*', MUST_EXIST);
+        $this->assertSame([(int) $otherthese->cmid], array_keys(thesesynthesis_get_links($newsynthesis->id)));
     }
 }

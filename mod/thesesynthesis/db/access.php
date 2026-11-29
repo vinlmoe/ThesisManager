@@ -53,6 +53,7 @@ $capabilities = [
     // Choisir les activités « Gestion des thèses » (promotions) suivies ici. Réservé à qui administre
     // l'activité, comme pour le suivi des stages : l'écran énumère des cours extérieurs à celui-ci.
     'mod/thesesynthesis:managelinks' => [
+        'riskbitmask' => RISK_CONFIG | RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -75,7 +76,7 @@ $capabilities = [
     // Définir les paramètres partagés avec les activités suivies : modèles des documents et leurs
     // images, grille de conformité, questionnaire préalable au jury (rôle de la DEVE).
     'mod/thesesynthesis:managesettings' => [
-        'riskbitmask' => RISK_XSS,
+        'riskbitmask' => RISK_XSS | RISK_CONFIG | RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
