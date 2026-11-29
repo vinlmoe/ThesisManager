@@ -123,6 +123,17 @@ foreach ($answerfilters as $questionid => $value) {
 }
 
 echo $OUTPUT->heading(get_string('searchresults', 'mod_thesesynthesis', $count), 3, 'mt-4');
+$truncated = \mod_thesesynthesis\local\sqlfilter::truncated($text);
+foreach ($answerfilters as $value) {
+    $truncated = $truncated || core_text::strlen(trim($value)) > \mod_thesesynthesis\local\sqlfilter::MAXLENGTH;
+}
+if ($truncated) {
+    // Recherche bornée : seuls les premiers mots, et leurs premiers caractères, sont cherchés.
+    echo $OUTPUT->notification(get_string('searchtruncated', 'mod_thesesynthesis', (object) [
+        'words' => \mod_thesesynthesis\local\sqlfilter::MAXWORDS,
+        'length' => \mod_thesesynthesis\local\sqlfilter::MAXLENGTH,
+    ]), \core\output\notification::NOTIFY_INFO);
+}
 echo thesesynthesis_render_search_results($rows, $questions);
 echo $OUTPUT->paging_bar($count, $page, $perpage, $pageurl);
 echo $OUTPUT->footer();

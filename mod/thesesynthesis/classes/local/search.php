@@ -233,7 +233,7 @@ class search {
             } else if ($qtype === 'multi') {
                 $match = $sql->exact('a.value', json_encode((string) $value, JSON_UNESCAPED_UNICODE), true);
             } else {
-                $match = $sql->contains('a.value', sqlfilter::fold_text(trim($value)));
+                $match = $sql->contains('a.value', sqlfilter::fold_text(sqlfilter::limit_value($value)));
             }
             $where[] = 'EXISTS (SELECT 1 FROM {these_answer} a WHERE a.dossierid = d.id AND a.questionid = '
                 . $sql->param((int) $questionid) . " AND $match)";

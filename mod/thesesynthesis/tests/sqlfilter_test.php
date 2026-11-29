@@ -68,4 +68,24 @@ final class sqlfilter_test extends \advanced_testcase {
             $DB->get_records_select('course', $where, $filter->get_params(), '', 'id')
         )));
     }
+
+    /**
+     * Recherche bornée : au plus MAXWORDS mots, de MAXLENGTH caractères au plus ; le dépassement est
+     * signalé.
+     */
+    public function test_words_bounded(): void {
+        $text = implode(' ', array_map(function ($i) {
+            return 'mot' . $i;
+        }, range(1, 15)));
+        $words = sqlfilter::words($text);
+        $this->assertCount(sqlfilter::MAXWORDS, $words);
+        $this->assertSame('mot1', $words[0]);
+        $this->assertTrue(sqlfilter::truncated($text));
+
+        $long = str_repeat('é', 80);
+        $this->assertSame([str_repeat('e', sqlfilter::MAXLENGTH)], sqlfilter::words($long));
+        $this->assertTrue(sqlfilter::truncated($long));
+        $this->assertFalse(sqlfilter::truncated('furet maladie de Carré'));
+        $this->assertSame(sqlfilter::MAXLENGTH, \core_text::strlen(sqlfilter::limit_value(str_repeat('a', 200))));
+    }
 }
