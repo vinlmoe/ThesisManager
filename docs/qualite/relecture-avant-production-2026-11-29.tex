@@ -1,0 +1,322 @@
+% Relecture de mod_these et mod_thesesynthesis avant mise en production : constats, sans correction.
+% Compilation : pdflatex relecture-avant-production-2026-11-29.tex (deux passes), paquets TeX Live
+% latex-recommended, latex-extra, lang-french.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\sloppy
+\setlength{\emergencystretch}{3em}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z}
+\DeclareUrlCommand\code{\urlstyle{tt}}
+\DeclareUrlCommand\fichier{\urlstyle{tt}}
+\Urlmuskip=0mu plus 2mu
+\newcommand{\sev}[1]{\textbf{#1}}
+\newcommand{\bloquant}{\textcolor{red!70!black}{\textbf{bloquant}}}
+\newcommand{\important}{\textcolor{orange!80!black}{\textbf{important}}}
+\newcommand{\mineur}{\textcolor{gray}{\textbf{mineur}}}
+\newcommand{\relu}{\textcolor{green!45!black}{\textbf{relu}}}
+\newcommand{\nonrelu}{\textcolor{gray}{\textbf{non recontrôlé}}}
+
+\title{ThesisManager : relecture avant mise en production\\
+  \large \texttt{mod\_these} 0.26.0 (2026103100) et \texttt{mod\_thesesynthesis} 0.8.1 (2026103100)}
+\author{Sébastien Lefebvre}
+\date{29 novembre 2026 --- commit \texttt{d1eb0f9} (fusion de la demande n\textsuperscript{o}~34)}
+
+\begin{document}
+\maketitle
+
+\section*{Synthèse}
+
+Cette relecture ne corrige rien : elle liste ce qui reste à traiter ou à arbitrer avant
+d'installer les deux modules en production. Elle trouve \sev{un défaut bloquant}, de sécurité,
+\sev{treize défauts importants} et une quinzaine de mineurs. Le schéma, la machine à états, les
+verrous, l'attribution du numéro DEVE, les jetons et les contrôles d'accès de chaque page sont
+sains (§\ref{sec:sain}).
+
+\begin{enumerate}
+  \item \sev{Sécurité, bloquant} : lier une activité « Gestion des thèses » à un « Suivi des
+    thèses » ne demande que le droit de tout y voir, et transfère au suivi tous ses paramètres,
+    agents signataires compris. Un agent de la bibliothèque ou un observateur peut ainsi se
+    désigner agent de la DEVE (§\ref{sec:prise}). La restauration d'une sauvegarde de suivi ouvre
+    la même porte sans même ce droit.
+  \item \sev{Sécurité, important} : l'annuaire du jury et les validations A6 sont communs au site
+    et modifiables par tout enseignant éditeur qui ajoute une activité dans son cours ; l'adresse
+    d'un membre extérieur du jury, président compris, est celle que l'étudiant a saisie
+    (§\ref{sec:securite}).
+  \item \sev{Signatures, important} : une modification du dossier par la DEVE ne recalcule pas
+    les signatures ; le signataire signe l'état du dossier à l'envoi et non le document affiché ;
+    la signature d'un président remplacé reste valable sur les conclusions ; les données A6
+    imprimées échappent à l'empreinte ; une retouche de modèle annule les signatures de pièces
+    déjà parties à l'université (§\ref{sec:signatures}).
+  \item \sev{Circuit, important} : après un renvoi et un nouveau dépôt, la date de soutenance
+    retenue reste l'ancienne (§\ref{sec:circuit}).
+  \item \sev{Exploitation, important} : les événements de calendrier des soutenances sont copiés
+    par la duplication d'activité ; la tâche quotidienne réécrit tous les événements de tout
+    l'historique et s'arrête au premier dossier en erreur (§\ref{sec:exploitation}).
+  \item \sev{Livraison} : \code{mod_these} se déclare encore \code{MATURITY_ALPHA} ; la lignée
+    des numéros de version installés est à vérifier (§\ref{sec:livraison}).
+\end{enumerate}
+
+\section{Méthode et limites}
+
+Trois relectures indépendantes ont porté chacune sur un axe : les points d'entrée web des deux
+modules ; la couche de données (schéma, mises à niveau, suppression, sauvegarde et restauration,
+données personnelles, tâches, messages, chaînes de langue) ; la logique métier (circuit,
+signatures, scellés, verrous, dates, notifications, requêtes du suivi). Les constats marqués
+\relu{} ont été relus une seconde fois dans le code ; les autres, marqués \nonrelu, reposent sur
+une seule lecture.
+
+Rien n'a été exécuté sur un Moodle : les tests sont ceux de la CI, verte sur \code{main}. Le
+comportement du cœur de Moodle pour la sauvegarde des événements de calendrier
+(§\ref{sec:exploitation}) est cité de mémoire. N'ont pas été lus : \code{jurors.php},
+\code{grid.php}, \code{bordereau.php}, \code{questionnaire.php} et \code{documentsamples.php} de
+\fichier{classes/local/}, la plupart des formulaires hors règles de validation, les tests et les
+bibliothèques tierces.
+
+\section{Sécurité}\label{sec:securite}
+
+\subsection{Prise de contrôle des paramètres par un suivi (\bloquant)}\label{sec:prise}
+
+\relu{} Pour proposer une activité à la liaison, \code{links::get_available_activities()}
+(\fichier{thesesynthesis/classes/local/links.php:102}) ne demande que \code{viewall} sur cette
+activité : un droit qu'ont les observateurs en lecture seule, les titulaires de
+\code{managelibrary} et les agents de la bibliothèque désignés
+(\fichier{these/classes/local/rights.php:52-55}). Une fois l'activité liée,
+\code{scope::for_these()} (\fichier{thesesynthesis/classes/local/scope.php:67-90}) fait du suivi
+la portée de tous ses paramètres : modèles de documents et images, grille, questionnaire, noms et
+adresses de la direction, du CCEM et de l'université, listes d'agents. Ces paramètres sont tenus
+par quiconque a \code{mod/thesesynthesis:managesettings} sur le suivi. Le droit de la DEVE sur
+l'activité liée n'est demandé nulle part.
+
+\textbf{Scénario.} Un agent de la bibliothèque de l'activité A, enseignant éditeur dans un autre
+cours, y crée un suivi S et lie A. Dans les paramètres de S, il se désigne agent de la DEVE : il
+est candidat parce qu'il a \code{managedeve} dans le contexte de S par son rôle
+(\fichier{these/classes/local/scopesettings.php:195}). \fichier{these/mysignatures.php}, qui ne
+contrôle aucune capacité sur A, lui présente alors les documents des dossiers de A, thèses
+confidentielles comprises, et les signatures d'agent à apposer par délégation. Variantes : se
+désigner agent de la bibliothèque ; désigner l'équipe de la DEVE agents de la bibliothèque, ce
+qui lui retire ses droits ; remplacer l'adresse du CCEM ou de l'université pour recevoir leurs
+liens de signature ; modifier un modèle, ce qui annule les signatures non scellées.
+
+\textbf{Limites.} La portée retenue est celle du suivi le plus ancien
+(\fichier{scope.php:82}) : une activité déjà suivie par le suivi officiel n'est pas détournable.
+Les signatures d'agent ne sont proposées qu'une fois l'étape validée par l'équipe. Le parcours a
+été relu dans le code, pas exécuté.
+
+\textbf{Même défaut par la restauration} (\important, \relu). \code{after_restore()}
+(\fichier{thesesynthesis/backup/moodle2/restore_thesesynthesis_stepslib.php:160-176}) garde tout
+lien vers une activité du même site, sans contrôle de droits. Une sauvegarde de suivi dont on a
+modifié l'identifiant de l'activité liée et les paramètres donne le même résultat sans avoir
+\code{viewall}. Sans malveillance, la copie du cours d'un suivi suit silencieusement les mêmes
+activités.
+
+\textbf{Correction proposée.} Exiger \code{managedeve} sur chaque activité à lier, à l'écran
+comme à la restauration, et déclarer un risque sur \code{managelinks} et \code{managesettings}
+dans \fichier{thesesynthesis/db/access.php}.
+
+\subsection{Autres constats de sécurité}
+
+\begin{itemize}
+  \item \important{} \nonrelu{} \textbf{Tables communes au site ouvertes à tout enseignant
+    éditeur.} \code{these_juror} (annuaire du jury) et \code{these_a6} (validation DEFV et A6,
+    par étudiant) sont communes au site. Par défaut, tout enseignant éditeur peut ajouter l'une
+    des deux activités dans son cours et y obtient \code{managedeve} et
+    \code{managejurors}. Il peut alors modifier l'adresse d'un membre de l'annuaire, recopiée
+    dans le jury à l'enregistrement suivant : cette adresse reçoit le lien d'accès du jury et,
+    pour un président, le lien de signature. Il peut aussi inscrire un étudiant dans son cours
+    et saisir une date A6, imprimée sur les documents de l'étudiant dans la vraie activité. Les
+    analyses d'octobre classaient l'annuaire modifiable en risque faible ; l'enchaînement
+    jusqu'au jeton et la table A6 n'y figuraient pas.
+  \item \important{} \nonrelu{} \textbf{Adresse du jury saisie par l'étudiant.} Pour un membre
+    extérieur, l'étudiant fournit nom, qualité et adresse ; la DEVE coche l'éligibilité, sans que
+    l'adresse lui soit signalée. Une adresse que l'étudiant contrôle reçoit le lien du jury et,
+    pour le président, le lien de signature de la fiche signalétique et des conclusions. S'il
+    donne l'adresse de son propre compte, le membre est rattaché à ce compte et
+    \fichier{jury.php} lui sert le rapport du directeur et la grille. Aucun contrôle ne refuse
+    une adresse de jury égale à celle de l'étudiant.
+  \item \mineur{} \nonrelu{} \textbf{Manuscrit d'une thèse confidentielle.}
+    \fichier{these/classes/local/rights.php:158-163} laisse le manuscrit et les corrections
+    téléchargeables à qui ne doit pas connaître le sujet. Choix commenté dans le code ; ne
+    concerne qu'un rôle d'observateur sur mesure.
+  \item \mineur{} \nonrelu{} \textbf{Recherche du suivi.} Avec \code{mod/thesesynthesis:search},
+    un enseignant non éditeur voit, pour les thèses enregistrées non confidentielles, le titre,
+    le résumé, les mots-clés et toutes les réponses au questionnaire. À confirmer comme voulu.
+  \item \mineur{} \nonrelu{} \textbf{Recherche sans borne.} Chaque mot ajoute plusieurs prédicats
+    et sous-requêtes (\fichier{thesesynthesis/classes/local/sqlfilter.php:86}) ; ni le nombre de
+    mots ni leur longueur ne sont limités.
+  \item \mineur{} \nonrelu{} \textbf{Garde contre les formules incomplète.}
+    \code{spreadsheet_safe()} (\fichier{these/classes/local/rendering.php:522-528}) ne teste que
+    le premier caractère ; une tabulation ou un retour chariot devant la formule passe.
+  \item \mineur{} \nonrelu{} \textbf{Jetons dans les adresses.} Le secret reste dans l'adresse de
+    chaque formulaire et redirection de \fichier{sign.php} et \fichier{jury.php}, donc dans les
+    journaux d'accès et l'historique du navigateur.
+\end{itemize}
+
+\section{Signatures et documents}\label{sec:signatures}
+
+\begin{itemize}
+  \item \important{} \relu{} \textbf{Modification par la DEVE sans recalcul des signatures.}
+    \code{edit_dossier()} (\fichier{these/classes/local/dossiers.php:439-465}) n'appelle pas
+    \code{refresh_signatures()}, alors que le titre entre dans l'empreinte de tous les documents
+    et le directeur dans celle du sujet (\fichier{signatures.php:173-189}). Le document scellé
+    continue d'être servi avec l'ancien contenu ; les signatures tombent au recalcul suivant, par
+    exemple quand l'étudiant enregistre sa demande de soutenance, à un moment où personne n'est
+    invité à resigner. Si la modification précède une validation, l'étape avance puis ses
+    signatures sont supprimées, et l'étape suivante est bloquée.
+  \item \important{} \nonrelu{} \textbf{Le signataire signe l'état à l'envoi.} Le formulaire de
+    \fichier{sign.php} ne porte ni empreinte ni version des documents prévisualisés ; à l'envoi,
+    le dossier est relu et la liste des documents recalculée (\fichier{sign.php:94-99}). Un
+    président qui prévisualise lundi et envoie mardi signe le contenu de mardi, ou un document
+    devenu disponible entre-temps, sans l'avoir vu. Même chose pour la signature sur place.
+  \item \important{} \relu{} \textbf{Président ou directeur remplacé.} L'empreinte des conclusions
+    ne contient que le titre et le texte (\fichier{signatures.php:231-232}). Si la DEVE remplace
+    le président après sa signature, l'emplacement reste signé par l'ancien, les prérequis sont
+    satisfaits et le document se scelle ainsi. De même, les empreintes de la grille, du contrat
+    et des conclusions ne contiennent pas le directeur.
+  \item \important{} \relu{} \textbf{Données A6 hors de l'empreinte.} La fiche d'agréments et la
+    fiche signalétique impriment la validation A6 et la date DEFV lues dans \code{these_a6}
+    (\fichier{documentcontext.php:389-409}, \fichier{a6.php:124-134}), alors que l'empreinte ne
+    couvre que les champs du dossier. Une saisie A6 entre deux signatures change le document
+    sous les signatures déjà apposées, jusqu'au scellé.
+  \item \important{} \relu{} \textbf{Modèle retouché après le scellé pour l'université.}
+    \code{signature_template_changed()} (\fichier{these/classes/local/seals.php:76-80}) n'épargne
+    que les documents entièrement scellés. Une faute corrigée dans un modèle ou un logo remplacé
+    annule, au recalcul suivant de chaque dossier, les signatures de pièces déjà scellées pour
+    l'université et envoyées. Aucun avertissement sur la page des modèles. La suite de ce
+    parcours, jusqu'au retrait de la pièce, n'a pas été recontrôlée.
+  \item \mineur{} \nonrelu{} \textbf{Signature sans image ni nom.} Une requête forgée cochant la
+    signature enregistrée là où elle n'est pas permise marque l'emplacement signé avec une
+    signature vide (\fichier{signaturefields.php:87}, \fichier{sign.php}).
+  \item \mineur{} \nonrelu{} \textbf{Pas de recontrôle sous le verrou.} \code{sign_document()}
+    (\fichier{signatures.php:456-504}) ne revérifie pas que l'emplacement est encore libre : deux
+    agents signant au même instant, le second remplace le premier.
+\end{itemize}
+
+\section{Circuit, dates et notifications}\label{sec:circuit}
+
+\begin{itemize}
+  \item \important{} \relu{} \textbf{Date de soutenance périmée après un renvoi.}
+    \fichier{these/classes/local/defenses.php:159} ne recopie la date proposée dans la date
+    retenue que si le dossier est au statut actif ou si la date retenue est vide. Après un renvoi
+    et un nouveau dépôt avec une autre date, la date retenue reste la première. D'après la
+    relecture, c'est elle qui préremplit la validation de la DEVE et alimente le planning, les
+    conflits et les convocations ; cette suite n'a pas été recontrôlée.
+  \item \mineur{} \nonrelu{} \textbf{Relances sans objet.} Le statut « soutenance programmée »
+    n'est pas exclu des relances (\fichier{notifications.php}, vers la ligne 521) : la DEVE est
+    relancée pour chaque soutenance programmée jusqu'au jour de la soutenance.
+  \item \mineur{} \nonrelu{} \textbf{Jury enregistré hors de l'opération.} Dans
+    \fichier{review.php}, le jury est enregistré avant la validation de l'étape, hors verrou :
+    si la validation échoue, le jury est déjà remplacé.
+  \item \mineur{} \nonrelu{} \textbf{Message après un ajournement.} \fichier{minutes.php} affiche
+    à la DEVE le message des corrections ouvertes.
+  \item \mineur{} \nonrelu{} \textbf{Courriels extérieurs dans la transaction.}
+    \fichier{messaging.php:82} et \fichier{signaturetokens.php:139-151} : si l'opération est
+    annulée ensuite, le lien est parti et son jeton n'existe pas.
+  \item \mineur{} \nonrelu{} \textbf{Liens de jury morts.} Modifier le jury d'un dossier clos
+    envoie un lien aussitôt révoqué ; après abandon puis réouverture, les jetons sont annulés
+    mais la date de notification est gardée.
+  \item \mineur{} \nonrelu{} \textbf{Dates au jour près.} Date de naissance, DEFV et A6 sont
+    enregistrées à minuit dans le fuseau de qui saisit et imprimées dans celui de qui génère le
+    PDF. Le libellé de la semaine du planning est faux la semaine du passage à l'heure d'été.
+    Sans effet si le fuseau est forcé sur le site, sauf le libellé.
+\end{itemize}
+
+\section{Données et exploitation}\label{sec:exploitation}
+
+\begin{itemize}
+  \item \important{} \nonrelu{} \textbf{Événements de calendrier copiés.} Les soutenances sont des
+    événements de cours nommés d'après l'étudiant, avec le jury en description. La sauvegarde du
+    module ne les traite pas ; le cœur de Moodle les copie avec l'activité, même sans données
+    d'utilisateurs. Dupliquer l'activité de l'an passé place toutes les soutenances passées dans
+    le calendrier du nouveau cours ; \code{sync_all()} ne les retire pas tant que le dossier
+    d'origine existe, et l'effacement RGPD ne supprime que l'événement d'origine.
+  \item \important{} \relu{} \textbf{Synchronisation quotidienne du calendrier.}
+    \code{calendar::sync_all()} (\fichier{these/classes/local/calendar.php:170-196}) parcourt
+    chaque jour tous les dossiers ayant une date de soutenance, clos et importés compris, et
+    appelle \code{sync()} pour chacun, sans lot ni borne. Après l'import d'un registre
+    historique, la durée de la tâche croît avec l'historique. D'après la relecture, chaque appel
+    réécrit l'événement même inchangé.
+  \item \important{} \relu{} \textbf{Tâche de relance sans isolement.}
+    \fichier{these/classes/task/send_reminders.php:47-81} n'entoure d'aucun \code{try/catch} le
+    traitement d'un dossier. Un dossier verrouillé plus de dix secondes, ou en erreur
+    permanente, arrête la tâche : les relances suivantes, les relances de signature et le
+    calendrier attendent, à chaque passage.
+  \item \important{} \nonrelu{} \textbf{Colonnes supprimées sans conversion.} L'étape
+    \code{2026102901} (\fichier{db/upgrade.php:298-318}) supprime \code{reporttext} et les
+    champs du codirecteur. Ne concerne qu'un site dont les données datent d'avant cette version.
+  \item \mineur{} \nonrelu{} \textbf{Procès-verbal conservé.} \code{keep_minutes_only()}
+    (\fichier{classes/privacy/provider.php:824-832}) n'efface pas \code{daterequestcomment},
+    texte libre, et garde l'année d'étude, la date proposée, le directeur extérieur et les
+    adresses du jury.
+  \item \mineur{} \nonrelu{} \textbf{Registre des données personnelles.} \code{these_setting}
+    (noms et adresses des signataires) et plusieurs champs de \code{these_dossier} ne sont pas
+    déclarés ; \code{these_a6.usermodified} n'est pas effacé avec le compte.
+  \item \mineur{} \nonrelu{} \textbf{Restauration avec données.} La copie garde documents scellés
+    et signatures, perd ses jetons et un numéro DEVE déjà pris ; la tâche quotidienne relancera
+    de vrais signataires depuis la copie.
+  \item \mineur{} \nonrelu{} \textbf{Grille figée dans une langue.} L'étape \code{2026103100}
+    enregistre les libellés par défaut de la grille dans la langue de qui lance la mise à
+    niveau.
+  \item \mineur{} \nonrelu{} \textbf{Corbeille.} Une activité restaurée depuis la corbeille change
+    d'identifiant et sort silencieusement de la portée de son suivi.
+\end{itemize}
+
+\section{Ce qui a été trouvé sain}\label{sec:sain}
+
+\begin{itemize}
+  \item \textbf{Pages} : chaque script appelle \code{require_login()} avec le module de cours puis
+    un contrôle de droits ; les exceptions (\fichier{sign.php} et \fichier{jury.php} par jeton,
+    \fichier{mysignatures.php} et \fichier{refuse.php} filtrés par utilisateur) sont voulues.
+    Les dossiers sont chargés avec l'activité courante, les écritures passent par un formulaire
+    ou un \code{sesskey}, les adresses de retour sont locales.
+  \item \textbf{Jetons} : 48 caractères aléatoires, conservés sous forme d'empreinte SHA-256,
+    expiration des jetons de signature à 60 jours, annulation à la signature, à la clôture, à
+    l'abandon, à l'ajournement et à l'effacement.
+  \item \textbf{Fichiers et sorties} : zones servies sur liste blanche avec contrôle par zone ;
+    scellés, signatures et images jamais servis ; modèles PDF échappés.
+  \item \textbf{Requêtes} : toutes paramétrées ; le motif de recherche échappe chaque caractère
+    spécial et ne produit aucun quantificateur ; compte et liste partagent la même clause ;
+    tri terminé par l'identifiant.
+  \item \textbf{Confidentialité} : masquage cohérent dans le tableau de bord, l'export, le
+    planning, le suivi, l'historique et les documents.
+  \item \textbf{Machine à états et verrous} : transitions contrôlées, dossiers effacés refusés,
+    verrou pris avant la transaction et rendu dans tous les cas.
+  \item \textbf{Numéro DEVE} : chaque écriture passe par le verrou ; l'étape \code{2026103100} est
+    rejouable et traite les doublons existants.
+  \item \textbf{Schéma} : les 25 différences entre la première version publiée et l'état actuel
+    sont couvertes par une étape conforme ; points de sauvegarde croissants.
+  \item \textbf{Langues} : 1~161 chaînes pour \code{mod_these} et 47 pour
+    \code{mod_thesesynthesis}, identiques en français et en anglais, aucune manquante.
+  \item \textbf{Compatibilité} : aucune syntaxe postérieure à PHP~8.0, aucun fichier en erreur de
+    syntaxe, aucune interface absente de Moodle~4.1 ou retirée de Moodle~5.0 repérée.
+\end{itemize}
+
+\section{Préparation de la livraison}\label{sec:livraison}
+
+\begin{itemize}
+  \item \textbf{Maturité.} \fichier{mod/these/version.php:30} déclare \code{MATURITY_ALPHA}, et
+    \code{mod_thesesynthesis}, en \code{BETA}, en dépend. Sans blocage technique, mais
+    contradictoire avec une mise en production.
+  \item \textbf{Lignée des versions.} Avant le commit \code{1a9c076} du 25 octobre, \code{main}
+    portait des versions \code{2026102300} à \code{2026103105} avec un autre schéma, dont
+    \code{2026103100}, le numéro actuel. Un site installé depuis cette lignée ne jouerait aucune
+    étape et garderait un schéma incompatible. \fichier{CHANGES.md} dit que le module n'avait
+    jamais été installé : à confirmer sur la production, puis contrôler le schéma après la mise
+    à niveau.
+  \item \textbf{Documentation.} \fichier{mod/these/INSTALL.md:6} annonce PHP~7.4 ; le
+    \fichier{README.md} et la CI, PHP~8.0 à 8.3.
+  \item \textbf{Version basse non testée.} \code{requires} annonce Moodle~4.1, bien testé ; le
+    commentaire de la CI mentionne encore Moodle~4.0.
+\end{itemize}
+
+\end{document}
