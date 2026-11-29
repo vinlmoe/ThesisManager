@@ -124,4 +124,38 @@ final class daterequest_test extends these_testcase {
         $this->assertFalse(daterequest::pending($dossier));
         $this->assertSame('', $dossier->daterequestcomment);
     }
+
+    /**
+     * Renvoi par la DEVE puis nouveau dépôt avec une autre date : la date retenue suit la nouvelle
+     * proposition (c'est elle qui préremplit la validation de la DEVE). Renvoyé par une étape
+     * postérieure à la validation de la DEVE, à laquelle la nouvelle soumission revient directement,
+     * le dossier garde la date arrêtée par la DEVE.
+     */
+    public function test_defense_date_follows_proposal_after_return(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setup_activity();
+        $sink = $this->redirectEmails();
+        $date = time() + 3 * WEEKSECS;
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_DEFENSE_APPROVED, 'directorid' => $this->director->id,
+            'proposeddate' => $date, 'defensedate' => $date, 'title' => 'Sujet',
+        ]);
+        $dossier = these_return_dossier($this->these, $this->cm, $dossier, $this->deve->id, 'student', 'Autre date.');
+        $data = $this->defense_data();
+        $data->proposeddate = $date + 2 * WEEKSECS;
+        these_save_defense($this->these, $this->cm, $this->reload($dossier->id), $data, true, $this->student->id);
+        $dossier = $this->reload($dossier->id);
+        $this->assertEquals($data->proposeddate, $dossier->proposeddate);
+        $this->assertEquals($data->proposeddate, $dossier->defensedate);
+
+        // Renvoyé depuis une étape postérieure à la validation de la DEVE : date arrêtée gardée.
+        $arrested = $date + WEEKSECS;
+        $DB->update_record('these_dossier', (object) ['id' => $dossier->id, 'status' => THESE_STATUS_DEFENSE_RETURNED,
+            'returnstatus' => THESE_STATUS_DEFENSE_VALIDATED, 'defensedate' => $arrested]);
+        $data->proposeddate = $date + 4 * WEEKSECS;
+        these_save_defense($this->these, $this->cm, $this->reload($dossier->id), $data, false, $this->student->id);
+        $this->assertEquals($arrested, $this->reload($dossier->id)->defensedate);
+        $sink->close();
+    }
 }
