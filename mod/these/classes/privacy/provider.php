@@ -118,7 +118,23 @@ class provider implements
             'conclusions' => 'privacy:metadata:these_dossier:conclusions',
             'correctionsnote' => 'privacy:metadata:these_dossier:correctionsnote',
             'correctionsdone' => 'privacy:metadata:these_dossier:correctionsdone',
+            'titleen' => 'privacy:metadata:these_dossier:titleen',
+            'studyyear' => 'privacy:metadata:these_dossier:studyyear',
+            'confidential' => 'privacy:metadata:these_dossier:confidential',
+            'directortitle' => 'privacy:metadata:these_dossier:directortitle',
+            'commitments' => 'privacy:metadata:these_dossier:commitments',
+            'ethicsnumber' => 'privacy:metadata:these_dossier:ethicsnumber',
+            'reportfavorable' => 'privacy:metadata:these_dossier:reportfavorable',
+            'conformitygrid' => 'privacy:metadata:these_dossier:conformitygrid',
+            'agreement' => 'privacy:metadata:these_dossier:agreement',
+            'libraryref' => 'privacy:metadata:these_dossier:libraryref',
+            'proposeddate' => 'privacy:metadata:these_dossier:proposeddate',
+            'defenselocation' => 'privacy:metadata:these_dossier:defenselocation',
+            'mention' => 'privacy:metadata:these_dossier:mention',
+            'prizeproposal' => 'privacy:metadata:these_dossier:prizeproposal',
+            'correctionsrequested' => 'privacy:metadata:these_dossier:correctionsrequested',
             'timecreated' => 'privacy:metadata:these_dossier:timecreated',
+            'timemodified' => 'privacy:metadata:these_dossier:timemodified',
         ], 'privacy:metadata:these_dossier');
 
         $collection->add_database_table('these_signature', [
@@ -138,6 +154,11 @@ class provider implements
             'email' => 'privacy:metadata:these_jury:email',
             'institution' => 'privacy:metadata:these_jury:institution',
             'jurystatus' => 'privacy:metadata:these_jury:jurystatus',
+            'juryrole' => 'privacy:metadata:these_jury:juryrole',
+            'jurytitle' => 'privacy:metadata:these_jury:jurytitle',
+            'jurorid' => 'privacy:metadata:these_jury:jurorid',
+            'eligible' => 'privacy:metadata:these_jury:eligible',
+            'notifiedtime' => 'privacy:metadata:these_jury:notifiedtime',
             'eligibleby' => 'privacy:metadata:these_jury:eligibleby',
             'accesstoken' => 'privacy:metadata:these_jury:accesstoken',
             'userid' => 'privacy:metadata:these_jury:userid',
@@ -163,6 +184,12 @@ class provider implements
             'usermodified' => 'privacy:metadata:these_a6:usermodified',
             'timemodified' => 'privacy:metadata:these_a6:timemodified',
         ], 'privacy:metadata:these_a6');
+
+        // Paramètres du circuit : noms et adresses des signataires, comptes désignés agents.
+        $collection->add_database_table('these_setting', [
+            'name' => 'privacy:metadata:these_setting:name',
+            'value' => 'privacy:metadata:these_setting:value',
+        ], 'privacy:metadata:these_setting');
 
         $collection->add_database_table('these_subjecthistory', [
             'title' => 'privacy:metadata:these_subjecthistory:title',
@@ -300,15 +327,16 @@ class provider implements
                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                  JOIN {these_dossier} d ON d.theseid = cm.instance
                 WHERE cm.id = :instanceid";
+        // Références vides (0 : aucun directeur, action du système) : jamais l'utilisateur 0.
         foreach (['userid', 'directorid', 'returnedby'] as $field) {
-            $userlist->add_from_sql($field, "SELECT d.$field $base", $params);
+            $userlist->add_from_sql($field, "SELECT d.$field $base AND d.$field > 0", $params);
         }
         $userlist->add_from_sql('userid', "SELECT l.userid
                                              FROM {course_modules} cm
                                              JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                                              JOIN {these_dossier} d ON d.theseid = cm.instance
                                              JOIN {these_log} l ON l.dossierid = d.id
-                                            WHERE cm.id = :instanceid", $params);
+                                            WHERE cm.id = :instanceid AND l.userid > 0", $params);
         $related = [
             'these_signature' => ['userid', 'verifiedby', 'validatedby'],
             'these_jury' => ['eligibleby', 'userid'],
@@ -637,6 +665,7 @@ class provider implements
         if ($context instanceof \context_user) {
             signatureagent::delete_saved_signature($context->instanceid);
             $DB->delete_records('these_a6', ['userid' => $context->instanceid]);
+            $DB->set_field('these_a6', 'usermodified', 0, ['usermodified' => $context->instanceid]);
             return;
         }
         if (!$context instanceof context_module) {
@@ -687,6 +716,8 @@ class provider implements
             if (in_array((int) $context->instanceid, array_map('intval', $userids), true)) {
                 signatureagent::delete_saved_signature($context->instanceid);
                 $DB->delete_records('these_a6', ['userid' => $context->instanceid]);
+                // Compte de la DEVE auteur de validations des études d'autres étudiants : dissocié.
+                $DB->set_field('these_a6', 'usermodified', 0, ['usermodified' => $context->instanceid]);
             }
             return;
         }
@@ -826,7 +857,7 @@ class provider implements
             'ethicsnumber' => '', 'bordereau' => null, 'conclusions' => null, 'conformitygrid' => null,
             'agreement' => null, 'extdirectoremail' => '', 'libraryref' => '', 'correctionsdone' => '',
             'returnstatus' => 0, 'returncomment' => '', 'returnedby' => 0, 'returntime' => 0, 'remindertime' => 0,
-            'daterequested' => 0, 'timemodified' => time(),
+            'daterequested' => 0, 'daterequestcomment' => '', 'timemodified' => time(),
             // Sorti du circuit : clos et archivé, plus aucune action possible (voir dossiers::is_erased()).
             'status' => THESE_STATUS_CLOSED, 'cancelledfromstatus' => 0, 'erasedtime' => time(),
         ]);
@@ -836,13 +867,13 @@ class provider implements
     }
 
     /**
-     * L'utilisateur a-t-il une validation de l'A6 enregistrée ?
+     * L'utilisateur a-t-il une validation de l'A6 enregistrée, ou en a-t-il saisi une (DEVE) ?
      *
      * @param int $userid
      * @return bool
      */
     protected static function has_a6($userid) {
         global $DB;
-        return $DB->record_exists('these_a6', ['userid' => $userid]);
+        return $DB->record_exists_select('these_a6', 'userid = ? OR usermodified = ?', [$userid, $userid]);
     }
 }
