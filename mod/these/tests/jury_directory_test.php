@@ -232,6 +232,46 @@ final class jury_directory_test extends these_testcase {
     }
 
     /**
+     * Pas de lien mort : un jury modifié sur un dossier clos n'est pas prévenu ; après un abandon,
+     * qui annule les liens, la réouverture permet de prévenir de nouveau les membres.
+     */
+    public function test_no_dead_jury_links(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setup_activity();
+        $sink = $this->redirectEmails();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_DEFENSE_VALIDATED, 'title' => 'Leptospirose', 'directorid' => $this->director->id,
+        ]);
+        $members = $this->generator->default_jury();
+        foreach ($members as $member) {
+            $member->eligible = true;
+        }
+        these_save_jury($dossier->id, $members, $this->deve->id);
+        $this->assertSame(3, these_notify_jury($this->these, $this->cm, $dossier)->sent);
+
+        // Abandon puis réouverture : liens annulés, notification à refaire.
+        $dossier = \mod_these\local\dossiers::cancel_dossier($dossier, $this->deve->id, 'Abandon');
+        $this->assertSame([0, 0, 0, 0], array_map('intval', array_column(these_get_jury($dossier->id), 'notifiedtime')));
+        $dossier = \mod_these\local\dossiers::reopen_dossier($this->reload($dossier->id), $this->deve->id);
+        $sink->clear();
+        $this->assertSame(3, these_notify_jury($this->these, $this->cm, $dossier)->sent);
+
+        // Dossier clos : la DEVE corrige le jury, personne n'est prévenu.
+        $DB->set_field('these_dossier', 'status', THESE_STATUS_CLOSED, ['id' => $dossier->id]);
+        $dossier = $this->reload($dossier->id);
+        $this->assertFalse(\mod_these\local\juryaccess::jury_notifiable($dossier));
+        $sink->clear();
+        $jury = these_get_jury($dossier->id);
+        $jury[2] = clone $jury[2];
+        $jury[2]->fullname = 'Nouveau Membre';
+        $jury[2]->email = 'nouveau@example.org';
+        \mod_these\local\dossiers::edit_dossier($this->these, $this->cm, $dossier, ['defensedate' => 0], $jury, $this->deve->id);
+        $this->assertNotContains('nouveau@example.org', array_column($sink->get_messages(), 'to'));
+        $sink->close();
+    }
+
+    /**
      * Compte rattaché à un membre : au choix dans l'annuaire et à la validation d'éligibilité par la
      * DEVE, jamais par la seule saisie de l'étudiant ; conservé d'une saisie à l'autre, recalculé
      * quand l'adresse change ; aucun pour une adresse partagée par plusieurs comptes.

@@ -40,7 +40,8 @@ require_sesskey();
 $dossier = $DB->get_record('these_dossier', ['id' => $dossierid, 'theseid' => $these->id], '*', MUST_EXIST);
 // Dossier réduit à son procès-verbal (données de l'étudiant effacées) : plus aucune action.
 \mod_these\local\dossiers::require_in_circuit($dossier);
-if ((int) $dossier->status < THESE_STATUS_DEFENSE_VALIDATED) {
+// Jury non encore validé, ou accès révoqué (dossier clos) : aucun lien à envoyer.
+if (!\mod_these\local\juryaccess::jury_notifiable($dossier)) {
     throw new moodle_exception('invalidparameter', 'debug');
 }
 $result = these_notify_jury($these, $cm, $dossier, true);

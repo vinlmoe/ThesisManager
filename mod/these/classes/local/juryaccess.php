@@ -140,6 +140,20 @@ class juryaccess {
     }
 
     /**
+     * Le jury d'un dossier peut-il être prévenu (lien d'accès aux documents) : sa composition est
+     * validée par la DEVE et son accès n'est pas révoqué (dossier ni clos, ni abandonné, ni réduit à
+     * son procès-verbal).
+     *
+     * @param stdClass $dossier
+     * @return bool
+     */
+    public static function jury_notifiable(stdClass $dossier) {
+        return (int) $dossier->status >= THESE_STATUS_DEFENSE_VALIDATED
+            && !in_array((int) $dossier->status, [THESE_STATUS_CANCELLED, THESE_STATUS_CLOSED], true)
+            && !dossiers::is_erased($dossier);
+    }
+
+    /**
      * Indique si l'accès d'un membre du jury aux documents est ouvert : jusqu'à rights::TOKEN_LIFETIME
      * après la soutenance (ou après le dernier envoi du lien, s'il est plus tardif), et tant que le
      * dossier n'est ni clos ni abandonné.

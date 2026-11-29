@@ -194,6 +194,11 @@ class dossiers {
             // Dossier clos ou abandonné : les liens d'accès du jury sont révoqués.
             $DB->set_field('these_jury', 'accesstoken', null, ['dossierid' => $dossier->id]);
         }
+        if ((int) $tostatus === THESE_STATUS_CANCELLED) {
+            // Abandon : liens annulés, donc membres à prévenir de nouveau si le dossier est rouvert
+            // (comme après un ajournement). Un dossier clos garde la trace de la notification.
+            $DB->set_field('these_jury', 'notifiedtime', 0, ['dossierid' => $dossier->id]);
+        }
 
         foreach ($update as $field => $value) {
             $dossier->$field = $value;
@@ -495,8 +500,9 @@ class dossiers {
             $eligibilitychanged = array_map($eligibility, $jury) !== array_map($eligibility, $newjury);
             if ($jurychanged || $eligibilitychanged) {
                 jury::save_jury($dossier->id, $newjury, $userid);
-                // Jury déjà validé par la DEVE : les nouveaux membres sont prévenus à leur tour.
-                if ((int) $dossier->status >= THESE_STATUS_DEFENSE_VALIDATED) {
+                // Jury déjà validé par la DEVE : les nouveaux membres sont prévenus à leur tour, sauf si
+                // l'accès du jury est révoqué (dossier clos) : le lien serait mort aussitôt envoyé.
+                if (juryaccess::jury_notifiable($dossier)) {
                     juryaccess::notify_jury($these, $cm, $dossier);
                 }
             }
