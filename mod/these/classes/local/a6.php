@@ -157,30 +157,40 @@ class a6 {
             'usermodified' => (int) $actorid,
             'timemodified' => time(),
         ];
-        if ($existing) {
-            $record->id = $existing->id;
-            $DB->update_record('these_a6', $record);
-        } else {
-            $DB->insert_record('these_a6', $record);
-        }
-        // Données imprimées sur les documents : leurs signatures ne valent plus si elles changent.
-        $printed = ['a6date' => 0, 'a6school' => '', 'defvdate' => 0, 'defvschool' => ''];
-        $changed = false;
-        foreach ($printed as $field => $default) {
-            if ((string) $record->$field !== (string) ($existing->$field ?? $default)) {
-                $changed = true;
+        // La validation, l'invalidation des signatures qui en dépendent et l'historique sont écrits
+        // ensemble. Enregistrée seule (requête interrompue, dossier retenu par une autre opération),
+        // la validation laissait valides les signatures de documents qui ne disent plus la même
+        // chose, et l'enregistrer de nouveau ne les invalidait plus : plus rien ne « changeait ».
+        $transaction = $DB->start_delegated_transaction();
+        try {
+            if ($existing) {
+                $record->id = $existing->id;
+                $DB->update_record('these_a6', $record);
+            } else {
+                $DB->insert_record('these_a6', $record);
             }
+            // Données imprimées sur les documents : leurs signatures ne valent plus si elles changent.
+            $printed = ['a6date' => 0, 'a6school' => '', 'defvdate' => 0, 'defvschool' => ''];
+            $changed = false;
+            foreach ($printed as $field => $default) {
+                if ((string) $record->$field !== (string) ($existing->$field ?? $default)) {
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                self::invalidate_printed($userid);
+            }
+            $label = get_string('studiessummary', 'mod_these', (object) [
+                'defv' => self::format_defv(self::get_for_user($userid)),
+                'a6' => self::label_for_user($userid),
+            ]);
+            foreach ($DB->get_records('these_dossier', ['userid' => $userid], '', 'id, status') as $dossier) {
+                dossiers::log($dossier->id, $actorid, 'a6recorded', $dossier->status, $dossier->status, $label);
+            }
+        } catch (\Throwable $e) {
+            $transaction->rollback($e);
         }
-        if ($changed) {
-            self::invalidate_printed($userid);
-        }
-        $label = get_string('studiessummary', 'mod_these', (object) [
-            'defv' => self::format_defv(self::get_for_user($userid)),
-            'a6' => self::label_for_user($userid),
-        ]);
-        foreach ($DB->get_records('these_dossier', ['userid' => $userid], '', 'id, status') as $dossier) {
-            dossiers::log($dossier->id, $actorid, 'a6recorded', $dossier->status, $dossier->status, $label);
-        }
+        $transaction->allow_commit();
     }
 
     /**
