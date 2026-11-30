@@ -229,7 +229,8 @@ if ($doctypes && ($data = $mform->get_data())) {
         $signer,
         $signature,
         $pending,
-        $options
+        $options,
+        $data
 ) {
         foreach ($doctypes as $doctype) {
             these_sign_document(
@@ -247,6 +248,18 @@ if ($doctypes && ($data = $mform->get_data())) {
                 ]
             );
         }
+        if ($inperson) {
+            // Signature sur place inscrite à l'historique dans l'opération qui l'enregistre.
+            these_log(
+                $dossier->id,
+                $USER->id,
+                'signedinperson',
+                $dossier->status,
+                $dossier->status,
+                these_slot_label($slot) . ' — ' . $data->signername . ' — '
+                    . get_string('signidentityverifiedby', 'mod_these', fullname($USER))
+            );
+        }
     };
     try {
         \mod_these\local\dossiers::dossier_operation($dossier, $signall);
@@ -258,15 +271,6 @@ if ($doctypes && ($data = $mform->get_data())) {
     }
     if ($inperson) {
         unset($SESSION->$verifiedkey);
-        these_log(
-            $dossier->id,
-            $USER->id,
-            'signedinperson',
-            $dossier->status,
-            $dossier->status,
-            these_slot_label($slot) . ' — ' . $data->signername . ' — '
-                . get_string('signidentityverifiedby', 'mod_these', fullname($USER))
-        );
         redirect($signaturesurl, get_string('signaturesrecorded', 'mod_these'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
     redirect($formurl, get_string('signaturesrecorded', 'mod_these'), null, \core\output\notification::NOTIFY_SUCCESS);

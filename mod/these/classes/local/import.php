@@ -395,9 +395,14 @@ class import {
                 || $values['corrections'] !== '');
             $record['correctionsnote'] = $values['corrections'];
         }
+        // Le dossier et sa ligne d'historique sont créés ensemble : un import interrompu ne laisse
+        // pas de dossier sans historique, et le fichier peut être importé de nouveau (les lignes déjà
+        // créées sont alors refusées, les autres sont créées).
         $insert = function () use ($DB, $record, $parsed, $userid) {
+            $transaction = $DB->start_delegated_transaction();
             $dossierid = $DB->insert_record('these_dossier', (object) $record);
             dossiers::log($dossierid, $userid, 'imported', $parsed->status, $parsed->status);
+            $transaction->allow_commit();
         };
         if ($record['devenumber'] === null) {
             $insert();

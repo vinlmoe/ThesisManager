@@ -1067,16 +1067,23 @@ class stress_runner {
         $submit = $this->chance(80);
         $this->think();
         $drafts = $this->draft_file('manuscript', 'manuscrit.pdf');
-        these_save_answers($dossier, $questions, $answers);
-        these_save_defense(
-            $activity->these,
-            $activity->cm,
+        $signature = $submit ? $this->signature($student) : null;
+        // Comme la page : réponses et dossier de soutenance dans une même opération du dossier.
+        these_dossier_operation(
             $dossier,
-            $data,
-            $submit,
-            $student->id,
-            $submit ? $this->signature($student) : null,
-            $drafts
+            function () use ($activity, $dossier, $questions, $answers, $data, $submit, $student, $signature, $drafts) {
+                these_save_answers($dossier, $questions, $answers);
+                these_save_defense(
+                    $activity->these,
+                    $activity->cm,
+                    $dossier,
+                    $data,
+                    $submit,
+                    $student->id,
+                    $signature,
+                    $drafts
+                );
+            }
         );
         return true;
     }
