@@ -43,7 +43,10 @@ nécessaire).
     l'affichage et l'envoi fait refuser la signature, la page présente les
     documents à jour ; un emplacement déjà signé n'est pas remplacé par une
     seconde signature simultanée ; aucun emplacement n'est signé sans image ni
-    nom, ni avec une signature enregistrée là où elle n'est pas proposée ;
+    nom, ni avec une signature enregistrée là où elle n'est pas proposée ; la
+    signature sur place, cassée par ce changement (variable propre au lien à
+    jeton lue à l'envoi), fonctionne à nouveau, défaut relevé par les tests de
+    parcours sur le serveur de test ;
   - président du jury ou directeur remplacé : leurs signatures non scellées
     sont annulées et tracées, le nouveau président est invité ;
   - validation des études (DEFV, A6) modifiée : signatures non scellées de la

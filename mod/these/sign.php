@@ -84,6 +84,8 @@ if ($token !== '') {
     }
     $pageparams = ['id' => $cm->id, 'dossierid' => $dossier->id, 'slot' => $slot];
     $inperson = true;
+    // Sans jeton, aucune invitation : la signature est attribuée au signataire identifié sur place.
+    $pending = [];
 }
 
 // Signatures devenues caduques (contenu ou mise en forme modifiés depuis) : invalidées avant de
