@@ -276,7 +276,8 @@ class review_form extends base_form {
                 }
                 if (empty($data['returndossier'])) {
                     $members = juryform::extract_submitted_jury($data, true);
-                    $juryerror = jury::validate_jury($members, $this->_customdata['minjury'])
+                    $studentid = (int) ($this->_customdata['studentid'] ?? 0);
+                    $juryerror = jury::validate_jury($members, $this->_customdata['minjury'], $studentid)
                         ?? jury::validate_jury_eligibility($members);
                     if ($juryerror !== null) {
                         $errors['juryhelp'] = get_string('juryproblem', 'mod_these', $juryerror);

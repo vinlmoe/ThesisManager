@@ -153,8 +153,10 @@ class restore_thesesynthesis_activity_structure_step extends restore_activity_st
      * Fait pointer les liens vers les activités mod_these réellement restaurées.
      *
      * Un lien dont l'activité d'origine n'a pas été restaurée n'est conservé que sur le même site,
-     * où l'identifiant de course-module d'origine désigne toujours la bonne activité ; ailleurs il
-     * désignerait une activité sans rapport et est donc supprimé.
+     * où l'identifiant de course-module d'origine désigne toujours la bonne activité (ailleurs il
+     * désignerait une activité sans rapport), et seulement si l'utilisateur qui restaure a les droits
+     * de la DEVE sur cette activité, comme pour la liaison à l'écran : sinon une sauvegarde modifiée
+     * lui ferait prendre la main sur les paramètres d'une activité qu'il ne gère pas.
      */
     protected function after_restore() {
         global $DB;
@@ -169,7 +171,8 @@ class restore_thesesynthesis_activity_structure_step extends restore_activity_st
 
             if (!$newcmid) {
                 $stillvalid = $this->task->is_samesite()
-                    && get_coursemodule_from_id('these', $link->thesecmid, 0, false, IGNORE_MISSING);
+                    && get_coursemodule_from_id('these', $link->thesecmid, 0, false, IGNORE_MISSING)
+                    && \mod_thesesynthesis\local\links::can_link($link->thesecmid, $this->task->get_userid());
                 if (!$stillvalid) {
                     $DB->delete_records('thesesynthesis_link', ['id' => $link->id]);
                 }

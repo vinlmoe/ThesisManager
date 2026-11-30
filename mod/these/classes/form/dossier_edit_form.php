@@ -108,7 +108,11 @@ class dossier_edit_form extends base_form {
         }
         $members = juryform::extract_submitted_jury($data);
         if ($members) {
-            $juryerror = jury::validate_jury($members, $this->_customdata['minjury']);
+            $juryerror = jury::validate_jury(
+                $members,
+                $this->_customdata['minjury'],
+                (int) ($this->_customdata['studentid'] ?? 0)
+            );
             if ($juryerror !== null) {
                 $errors['juryhelp'] = get_string('juryproblem', 'mod_these', $juryerror);
             }

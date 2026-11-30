@@ -137,24 +137,34 @@ $mform = new \mod_these\form\mysignatures_form($PAGE->url, [
 
 if ($documents && ($data = $mform->get_data())) {
     $png = these_signature_from_form($data);
+    if ($png === null) {
+        redirect($PAGE->url, get_string('signaturemissing', 'mod_these'), null, \core\output\notification::NOTIFY_WARNING);
+    }
     $count = 0;
     foreach ($pending as $signature) {
         if (empty($data->{'sig' . $signature->id})) {
             continue;
         }
-        these_sign_document(
-            context_module::instance($signature->cm->id),
-            $signature->dossier,
-            $signature->doctype,
-            $signature->slot,
-            $USER->id,
-            $png->name,
-            $png->png,
-            (string) $signature->signeremail,
-            // Direction générale et université : signées par délégation.
-            ['delegated' => signatureagent::delegated_slot($signature->slot)]
-        );
-        $count++;
+        try {
+            these_sign_document(
+                context_module::instance($signature->cm->id),
+                $signature->dossier,
+                $signature->doctype,
+                $signature->slot,
+                $USER->id,
+                $png->name,
+                $png->png,
+                (string) $signature->signeremail,
+                // Direction générale et université : signées par délégation. Un autre agent qui vient
+                // de signer le même emplacement n'est pas remplacé.
+                ['delegated' => signatureagent::delegated_slot($signature->slot), 'unsigned' => true]
+            );
+            $count++;
+        } catch (moodle_exception $e) {
+            if ($e->errorcode !== 'signaturealreadysigned') {
+                throw $e;
+            }
+        }
     }
     redirect(
         $PAGE->url,

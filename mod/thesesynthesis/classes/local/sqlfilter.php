@@ -29,6 +29,12 @@ use stdClass;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sqlfilter {
+    /** Nombre maximal de mots cherchés : chaque mot ajoute plusieurs prédicats et sous-requêtes. */
+    const MAXWORDS = 10;
+
+    /** Longueur maximale d'un mot cherché, ou d'une réponse cherchée au questionnaire (caractères). */
+    const MAXLENGTH = 50;
+
     /** @var array Paramètres nommés de la requête. */
     protected $params = [];
 
@@ -78,13 +84,46 @@ class sqlfilter {
     }
 
     /**
-     * Mots cherchés : texte replié (voir fold_text()), coupé aux espaces.
+     * Mots cherchés : texte replié (voir fold_text()), coupé aux espaces ; au plus MAXWORDS mots, de
+     * MAXLENGTH caractères au plus (le reste est ignoré, voir truncated()).
      *
      * @param string $text
      * @return string[]
      */
     public static function words($text): array {
-        return array_values(array_filter(preg_split('/\s+/', self::fold_text($text)), 'strlen'));
+        $words = array_values(array_filter(preg_split('/\s+/', self::fold_text($text)), 'strlen'));
+        return array_map(function ($word) {
+            return core_text::substr($word, 0, self::MAXLENGTH);
+        }, array_slice($words, 0, self::MAXWORDS));
+    }
+
+    /**
+     * Le texte cherché dépasse-t-il les limites de words() (trop de mots, ou un mot trop long) ?
+     *
+     * @param string $text
+     * @return bool
+     */
+    public static function truncated($text): bool {
+        $words = array_values(array_filter(preg_split('/\s+/', self::fold_text($text)), 'strlen'));
+        if (count($words) > self::MAXWORDS) {
+            return true;
+        }
+        foreach ($words as $word) {
+            if (core_text::strlen($word) > self::MAXLENGTH) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Valeur cherchée dans une réponse au questionnaire, ramenée à MAXLENGTH caractères.
+     *
+     * @param string $value
+     * @return string
+     */
+    public static function limit_value($value): string {
+        return core_text::substr(trim((string) $value), 0, self::MAXLENGTH);
     }
 
     /**

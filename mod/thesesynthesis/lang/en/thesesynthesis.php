@@ -78,4 +78,5 @@ $string['searchtext'] = 'Text';
 $string['defenseyear'] = 'Defence year';
 $string['allyears'] = 'All years';
 $string['searchresults'] = '{$a} thesis/theses found';
+$string['searchtruncated'] = 'Search limited to the first {$a->words} words, and to the first {$a->length} characters of each word (or of each questionnaire answer): the rest is ignored.';
 $string['searchnoresult'] = 'No thesis matches the search.';

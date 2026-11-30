@@ -13,6 +13,68 @@ de version recalés sur la date. Les numéros entre parenthèses des sections de
 développement ne correspondent à aucune version installable ; 0.11.2 n'a jamais
 été étiquetée.
 
+## mod_these 0.26.1 (2026112900) et mod_thesesynthesis 0.8.2 (2026112900) — corrections de la relecture avant production
+
+Corrections des constats de la relecture du 29 novembre 2026
+(`docs/qualite/relecture-avant-production-2026-11-29.tex`). Les deux modules
+passent en maturité `MATURITY_STABLE`. Pas de changement de schéma ; les
+capacités du suivi déclarent de nouveaux risques (mise à jour de version
+nécessaire).
+
+- **Sécurité (bloquant) : liaison d'un suivi réservée à la DEVE.** Seule la
+  DEVE d'une activité « Gestion des thèses » (capacité de la DEVE sans être
+  agent de la bibliothèque) peut la lier à un suivi, qui devient la portée de
+  tous ses paramètres ; le droit de tout voir ne suffit plus. Même contrôle à
+  la restauration d'un suivi : un lien vers une activité non restaurée n'est
+  gardé que si l'utilisateur qui restaure y a les droits de la DEVE.
+  `managelinks` et `managesettings` déclarent RISK_CONFIG et RISK_PERSONAL.
+- **Jury** : l'étudiant ne peut plus figurer dans son jury (adresse de son
+  compte, directement ou par la fiche d'annuaire choisie) ; aucun membre n'est
+  jamais rattaché à son compte.
+- **Signatures conformes au document signé** :
+  - la modification du dossier par la DEVE recalcule les signatures dans la
+    même opération et liste celles qui sont annulées ;
+  - la validation d'une étape recontrôle ses prérequis sous le verrou, sans
+    les signatures que le recalcul va invalider, et la page de validation
+    recalcule les signatures avant de les afficher ; le jury saisi par la DEVE
+    est enregistré dans l'opération de la validation ;
+  - le formulaire de signature (lien et sur place) porte l'empreinte des
+    documents présentés : un document modifié, apparu ou retiré entre
+    l'affichage et l'envoi fait refuser la signature, la page présente les
+    documents à jour ; un emplacement déjà signé n'est pas remplacé par une
+    seconde signature simultanée ; aucun emplacement n'est signé sans image ni
+    nom, ni avec une signature enregistrée là où elle n'est pas proposée ; la
+    signature sur place, cassée par ce changement (variable propre au lien à
+    jeton lue à l'envoi), fonctionne à nouveau, défaut relevé par les tests de
+    parcours sur le serveur de test ;
+  - président du jury ou directeur remplacé : leurs signatures non scellées
+    sont annulées et tracées, le nouveau président est invité ;
+  - validation des études (DEFV, A6) modifiée : signatures non scellées de la
+    fiche signalétique et de l'agrément administratif annulées sur les dossiers
+    de l'étudiant (ces données sont lues dans `these_a6`, hors de l'empreinte) ;
+  - une retouche de modèle n'annule plus les signatures d'une pièce scellée
+    pour l'université ; la page des modèles avertit de l'effet d'une retouche.
+- **Circuit** : après un renvoi, la date de soutenance retenue suit de
+  nouveau la date proposée ; message juste après un ajournement ; pas de
+  relance de la DEVE pour une soutenance programmée avant qu'elle ait eu lieu ;
+  pas de lien de jury envoyé pour un dossier clos, notification à refaire
+  après abandon puis réouverture.
+- **Exploitation** : événements de calendrier copiés par la duplication ou la
+  restauration d'une activité supprimés ; synchronisation quotidienne bornée
+  (soutenances des 30 derniers jours et à venir, événements manquants ou
+  orphelins), sans réécrire un événement à jour ; tâche de relance isolée par
+  dossier et par signataire ; courriels aux destinataires sans compte envoyés
+  après la validation de la transaction.
+- **Données personnelles** : `daterequestcomment` effacé avec le dossier réduit
+  au procès-verbal ; `these_setting` et les champs personnels de
+  `these_dossier` et `these_jury` déclarés ; `these_a6.usermodified` dissocié
+  à la suppression du compte ; jamais d'utilisateur 0 dans les listes.
+- **Divers** : recherche du suivi limitée à 10 mots de 50 caractères (signalé
+  à l'utilisateur) ; export tableur protégé aussi contre une formule précédée
+  d'une tabulation, d'un retour chariot ou d'un saut de ligne ; INSTALL (PHP
+  8.0) et commentaire de la CI (Moodle 4.1) corrigés. Guide 2.23.
+- **Tests** : 334 + 37 (315 + 34 auparavant), un ou plusieurs par correction.
+
 ## mod_these 0.26.0 (2026103100) et mod_thesesynthesis 0.8.1 (2026103100) — jury reconnu par son compte, procès-verbal conservé, fin de la dette, test de charge
 
 - **Membres du jury reconnus par leur compte, plus par leur adresse.** Le

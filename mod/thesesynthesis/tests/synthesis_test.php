@@ -34,6 +34,7 @@ require_once($CFG->dirroot . '/mod/thesesynthesis/locallib.php');
  * @covers     ::thesesynthesis_get_juries
  * @covers     ::thesesynthesis_get_available_activities
  * @covers     \mod_these\page\planning_page
+ * @covers     \mod_thesesynthesis\local\links
  */
 #[\PHPUnit\Framework\Attributes\CoversFunction('thesesynthesis_get_dossiers')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('thesesynthesis_count_dossiers')]
@@ -41,6 +42,7 @@ require_once($CFG->dirroot . '/mod/thesesynthesis/locallib.php');
 #[\PHPUnit\Framework\Attributes\CoversFunction('thesesynthesis_get_juries')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('thesesynthesis_get_available_activities')]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_these\page\planning_page::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_thesesynthesis\local\links::class)]
 final class synthesis_test extends \advanced_testcase {
     /**
      * Deux promotions (deux cours), un directeur dans les deux, une DEVE dans la première seulement,
@@ -111,6 +113,54 @@ final class synthesis_test extends \advanced_testcase {
         $available = thesesynthesis_get_available_activities($env->deve->id);
         $this->assertSame([(int) $env->activities[0]->these->cmid], array_keys($available));
         $this->assertSame([], thesesynthesis_get_available_activities($env->director->id));
+    }
+
+    /**
+     * Liaison réservée à la DEVE de l'activité : ni un agent de la bibliothèque (même enseignant
+     * éditeur), ni un observateur qui voit tous les dossiers, ni un titulaire de la capacité de la
+     * bibliothèque ne peuvent lier une activité et prendre ainsi la main sur ses paramètres.
+     */
+    public function test_available_activities_require_deve(): void {
+        $this->resetAfterTest();
+        $env = $this->setup_promotions();
+        $gen = $this->getDataGenerator();
+        $activity = $env->activities[0];
+        $cmid = (int) $activity->these->cmid;
+
+        // La DEVE (enseignant éditeur) peut lier son activité.
+        $this->assertTrue(\mod_thesesynthesis\local\links::can_link($cmid, $env->deve->id));
+
+        // Observateur avec mod/these:viewall seulement.
+        $roleid = $gen->create_role(['shortname' => 'observateur']);
+        $system = \context_system::instance()->id;
+        assign_capability('mod/these:view', CAP_ALLOW, $roleid, $system);
+        assign_capability('mod/these:viewall', CAP_ALLOW, $roleid, $system);
+        $observer = $gen->create_user();
+        $gen->enrol_user($observer->id, $activity->course->id, $roleid);
+
+        // Titulaire de la capacité de la bibliothèque (rôle « Gestionnaire » sans managedeve).
+        $libroleid = $gen->create_role(['shortname' => 'bibliotheque']);
+        assign_capability('mod/these:view', CAP_ALLOW, $libroleid, $system);
+        assign_capability('mod/these:managelibrary', CAP_ALLOW, $libroleid, $system);
+        $librarian = $gen->create_user();
+        $gen->enrol_user($librarian->id, $activity->course->id, $libroleid);
+
+        // Agent de la bibliothèque désigné, enseignant éditeur dans le cours.
+        $agent = $gen->create_user(['username' => 'agentbiblio']);
+        $gen->enrol_user($agent->id, $activity->course->id, 'editingteacher');
+        \mod_these\local\scopesettings::set(these_settings_scope($activity->these), ['libraryagent' => 'agentbiblio']);
+        accesslib_clear_all_caches_for_unit_testing();
+
+        foreach ([$observer, $librarian, $agent] as $user) {
+            $this->assertTrue(\mod_these\local\rights::get_rights(
+                \context_module::instance($cmid),
+                null,
+                $user->id
+            )->viewall);
+            $this->assertFalse(\mod_thesesynthesis\local\links::can_link($cmid, $user->id));
+            $this->assertArrayNotHasKey($cmid, thesesynthesis_get_available_activities($user->id));
+        }
+        $this->assertArrayHasKey($cmid, thesesynthesis_get_available_activities($env->deve->id));
     }
 
     /**

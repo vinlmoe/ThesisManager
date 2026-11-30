@@ -159,6 +159,8 @@ class doctemplates_page {
         echo $OUTPUT->heading(get_string('doctemplates', 'mod_these') . ' : ' . doctemplates::doctemplate_label($type));
         echo backlinks::render(backlinks::target($listurl, get_string('doctemplates', 'mod_these')));
         echo $renderer->render(new output\message(get_string('doctplintro', 'mod_these'), 'my-3'));
+        // Une retouche du modèle annule les signatures non scellées des documents qui l'utilisent.
+        echo $OUTPUT->notification(get_string('doctplsignatureswarning', 'mod_these'), \core\output\notification::NOTIFY_WARNING);
         $mform->display();
 
         // Variables disponibles, avec un exemple de valeur.
@@ -212,6 +214,7 @@ class doctemplates_page {
         echo $navigation;
         $intro = get_string($scope->shared ? 'doctemplatesshared_desc' : 'doctemplates_desc', 'mod_these');
         echo $renderer->render(output\message::help($intro));
+        echo $OUTPUT->notification(get_string('doctplsignatureswarning', 'mod_these'), \core\output\notification::NOTIFY_WARNING);
         echo $renderer->render(new output\doctemplate_list($scope, $listurl));
         echo $OUTPUT->heading(get_string('doctplimages', 'mod_these'), 3, 'mt-4');
         // Images appelées par les modèles d'origine : le module n'en fournit aucune.

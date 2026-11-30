@@ -512,16 +512,17 @@ class rendering {
 
     /**
      * Neutralise les cellules d'une ligne d'export tableur qui seraient interprétées comme une formule
-     * par Excel ou LibreOffice (valeur commençant par =, +, - ou @) : un titre ou un nom saisi par un
-     * utilisateur ne doit pas exécuter de formule au poste de qui ouvre l'export. La valeur est
-     * précédée d'une apostrophe, que les tableurs affichent comme marque de texte.
+     * par Excel ou LibreOffice (valeur commençant par =, +, - ou @, ou par une tabulation, un retour
+     * chariot ou un saut de ligne, que certains tableurs ignorent devant une formule) : un titre ou un
+     * nom saisi par un utilisateur ne doit pas exécuter de formule au poste de qui ouvre l'export. La
+     * valeur est précédée d'une apostrophe, que les tableurs affichent comme marque de texte.
      *
      * @param array $row Colonne => valeur.
      * @return array La ligne, cellules neutralisées.
      */
     public static function spreadsheet_safe(array $row) {
         foreach ($row as $key => $value) {
-            if (is_string($value) && $value !== '' && strpbrk($value[0], '=+-@') !== false) {
+            if (is_string($value) && $value !== '' && strpbrk($value[0], "=+-@\t\r\n") !== false) {
                 $row[$key] = "'" . $value;
             }
         }

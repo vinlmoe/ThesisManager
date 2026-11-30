@@ -53,9 +53,9 @@ jobs:
           ! grep -rn "GLOB_BRACE" mod --include='*.php'
 
   moodle:
-    # Les deux versions LTS encore suivies, avec la plus ancienne version de PHP que chacune accepte
-    # (la couverture est mesurée sur la seconde), et la version majeure courante avec PHP 8.3.
-    # $plugin->requires annonce Moodle 4.0, qui n'est pas testé.
+    # Moodle 4.1, la plus ancienne version annoncée par $plugin->requires, et 4.5, les deux versions
+    # LTS suivies, avec la plus ancienne version de PHP que chacune accepte (la couverture est mesurée
+    # sur la seconde), et la version majeure courante avec PHP 8.3.
     name: Moodle ${{ matrix.moodle }} · PHP ${{ matrix.php }} · ${{ matrix.database }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60

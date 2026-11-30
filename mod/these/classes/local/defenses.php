@@ -155,8 +155,14 @@ class defenses {
                 $fields['conformitygrid'] = json_encode($grid);
                 $fields['ethicsnumber'] = trim((string) $data->ethicsnumber);
             }
-            // Tant que la DEVE n'a pas arrêté la date, la date retenue suit la proposition de l'étudiant.
-            if ((int) $dossier->status === THESE_STATUS_ACTIVE || empty($dossier->defensedate)) {
+            // Tant que la DEVE n'a pas arrêté la date, la date retenue suit la proposition de l'étudiant,
+            // y compris après un renvoi : la nouvelle soumission repasse par la validation de la DEVE,
+            // qui part de la date retenue. Seul un renvoi par une étape postérieure à cette validation,
+            // à laquelle la nouvelle soumission revient directement, garde la date arrêtée par la DEVE.
+            $arrested = (int) $dossier->status === THESE_STATUS_DEFENSE_RETURNED
+                && (int) ($dossier->returnstatus ?? 0) >= THESE_STATUS_DEFENSE_VALIDATED
+                && !empty($dossier->defensedate);
+            if (!$arrested) {
                 $fields['defensedate'] = (int) $data->proposeddate;
             }
 

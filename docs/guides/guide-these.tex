@@ -4,7 +4,7 @@
 
 % Version du guide : à mettre à jour à chaque modification, avec une ligne dans l'historique.
 \newcommand{\titreguide}{Guide de la gestion des thèses}
-\newcommand{\versionguide}{2.22}
+\newcommand{\versionguide}{2.23}
 \newcommand{\dateguide}{31 octobre 2026}
 \newcommand{\versionthese}{0.26.0}
 
@@ -172,6 +172,11 @@ personnelles. \\
 numérotation poursuivie d'une promotion à l'autre. Dossier réduit à son
 procès-verbal par l'effacement des données de l'étudiant : clos, archivé et en
 lecture seule. \\
+2.23 & 29 novembre 2026 & Signature refusée si un document a changé entre
+son affichage et l'envoi : la page présente les documents à jour. Modification
+du dossier par la DEVE : signatures des documents modifiés annulées aussitôt et
+signalées ; président ou directeur remplacé : ses signatures non scellées
+annulées. Pièce scellée pour l'université épargnée par une retouche de modèle. \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1245,7 +1250,11 @@ le logo.
         un numéro, reporter la soutenance, modifier le jury, sans changer le
         statut. La page s'ouvre sur la soutenance ; le sujet et les
         enregistrements sont repliés, et le jury est présenté en tableau
-        (\bouton{Modifier la composition du jury} ouvre sa saisie).
+        (\bouton{Modifier la composition du jury} ouvre sa saisie). Les
+        signatures des documents dont le contenu change (titre, jury\ldots{})
+        sont annulées à l'enregistrement et listées dans le message ; celles
+        du président ou du directeur remplacé aussi, et le nouveau président
+        reçoit un lien. Ces signatures sont à reprendre.
   \item[Abandonner / rouvrir] l'abandon, motivé, conserve le dossier tel quel ;
         la réouverture lui rend le statut atteint.
   \item[Créer un dossier] pour un étudiant inscrit qui n'en a pas encore.
@@ -1405,7 +1414,11 @@ DEVE génère les documents de soutenance.}
         \bouton{Signer les documents}.
 \end{etapes}
 \ensuite{le lien cesse de fonctionner une fois utilisé ; la DEVE voit votre
-signature dans le suivi des signatures.}
+signature dans le suivi des signatures. Si un document a changé depuis que la
+page s'est affichée (dossier corrigé par la DEVE, document devenu disponible),
+rien n'est signé : un message le dit et la page présente les documents à jour,
+à consulter avant de signer de nouveau. Il en va de même pour une signature sur
+place auprès de la DEVE.}
 \end{procedure}
 
 % ===========================================================================
@@ -1536,7 +1549,9 @@ ses changements dans le modèle correspondant. Un document \textbf{entièrement
 signé} est scellé et ne change plus ; un document qui attend encore des
 signatures suit le nouveau modèle, et les signatures déjà apposées sont
 annulées, puisque le texte signé a changé : les signataires sont à solliciter
-de nouveau (section~\ref{sec:integrite}). Mieux vaut donc modifier un modèle
+de nouveau (section~\ref{sec:integrite}). Une pièce déjà scellée pour
+l'université, envoyée telle quelle, n'est pas touchée. La page des modèles le
+rappelle. Mieux vaut donc modifier un modèle
 entre deux promotions, ou quand aucun document de ce type n'attend de
 signature.
 \end{attention}

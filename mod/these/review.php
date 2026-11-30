@@ -81,6 +81,11 @@ foreach ($step['sign'] as $slot => $doctypes) {
     }
 }
 $juryconflicts = $rights->viewall ? these_render_jury_conflicts($dossier) : '';
+// Signatures devenues caduques (dossier, jury ou modèle modifiés depuis) : invalidées avant de
+// contrôler les prérequis de l'étape, comme dans sign.php.
+\mod_these\local\dossiers::with_dossier_lock($dossier->id, function () use ($context, $dossier) {
+    these_refresh_signatures($context, $dossier);
+});
 // Documents des étapes précédentes encore à signer : l'étape ne peut pas être validée (le renvoi reste possible).
 $missing = \mod_these\local\prerequisites::missing($dossier);
 $mform = new review_form($PAGE->url, [
@@ -89,6 +94,7 @@ $mform = new review_form($PAGE->url, [
     'theseid' => $these->id,
     'scope' => these_settings_scope($these),
     'minjury' => $these->minjury,
+    'studentid' => (int) $dossier->userid,
     'rooms' => these_defense_rooms($these),
     'jurycount' => count($jury),
     'jury' => array_values($jury),
@@ -190,18 +196,32 @@ if ($mform->is_cancelled()) {
                 'defvdate' => (int) \mod_these\local\a6::get($dossier)['defvdate'],
                 'mobility' => (int) !empty($data->agmobility),
             ]));
-            these_save_jury($dossier->id, these_extract_submitted_jury($data, true), $USER->id);
             break;
     }
-    $validated = these_validate_step(
-        $these,
-        $cm,
-        $dossier,
-        $USER->id,
-        $fields,
-        $remark,
-        $signs ? these_signature_from_form($data) : null
-    );
+    // Le jury est enregistré dans l'opération de la validation (verrou et transaction) : annulé avec
+    // elle si elle échoue. Les signatures sont recalculées sous le verrou avant le contrôle des
+    // prérequis, qui peuvent être tombés depuis l'affichage de la page.
+    $options = ['prerequisites' => true];
+    if ($step['key'] === 'devedefense') {
+        $options['jury'] = these_extract_submitted_jury($data, true);
+    }
+    try {
+        $validated = \mod_these\local\reviews::validate_step(
+            $these,
+            $cm,
+            $dossier,
+            $USER->id,
+            $fields,
+            $remark,
+            $signs ? these_signature_from_form($data) : null,
+            $options
+        );
+    } catch (moodle_exception $e) {
+        if ($e->errorcode !== 'prerequisitesmissing') {
+            throw $e;
+        }
+        redirect($PAGE->url, get_string('prerequisitesmissing', 'mod_these'), null, \core\output\notification::NOTIFY_WARNING);
+    }
     $message = get_string('stepvalidated', 'mod_these');
     if (isset($fields['devenumber']) && (string) $validated->devenumber !== $fields['devenumber']) {
         // Numéro proposé attribué entre-temps à un autre dossier : le suivant a été retenu.

@@ -277,6 +277,7 @@ $string['jurystatuspremerite'] = 'Professeur émérite';
 $string['jurystatusmcfemerite'] = 'Maître de conférences émérite';
 $string['jurystatusother'] = 'Autre (praticien, chercheur...)';
 $string['jurystatusrequired'] = 'Indiquez le statut de {$a} (membre extérieur).';
+$string['jurystudentemail'] = 'L\'étudiant ne peut pas faire partie de son jury : {$a} a l\'adresse ou le compte de l\'étudiant.';
 $string['juryduplicate'] = '{$a} figure deux fois dans le jury.';
 $string['jurypresidentnoteligible'] = "{\$a} ne peut pas présider le jury : seuls les maîtres de conférences HDR, les professeurs et "
     . "les émérites le peuvent.";
@@ -416,8 +417,9 @@ $string['dossierclosed'] = 'Procès-verbal déposé : dossier clôturé.';
 
 // Gestion DEVE.
 $string['editdossier'] = 'Modifier le dossier';
-$string['editdossierhelp'] = "Sans effet sur le statut. Si la date, la salle ou le jury changent, régénérez les documents de soutenance.";
+$string['editdossierhelp'] = "Sans effet sur le statut. Les signatures des documents dont le contenu change (titre, directeur, jury…) sont annulées et devront être reprises. Si la date, la salle ou le jury changent, régénérez les documents de soutenance.";
 $string['dossiersaved'] = 'Dossier enregistré.';
+$string['dossiersavedinvalidated'] = 'La modification change des documents signés : ces signatures sont annulées et devront être reprises : {$a}.';
 $string['canceldossier'] = 'Abandonner le dossier';
 $string['cancelhelp'] = "Le dossier est conservé tel quel et peut être rouvert plus tard dans le statut qu'il avait atteint.";
 $string['dossiercancelled'] = 'Dossier abandonné.';
@@ -599,6 +601,9 @@ $string['settingsweeklydigest_help'] = "Chaque lundi matin, un seul courriel à 
 $string['calendardefense'] = 'Soutenance de thèse : {$a}';
 $string['staffactions'] = 'Interventions dans les dossiers de thèse';
 $string['privacy:metadata:these_dossier'] = "Dossier de thèse d'un étudiant : sujet, soutenance et état du circuit.";
+$string['privacy:metadata:these_setting'] = 'Paramètres du circuit : noms et adresses des signataires (direction, CCEM, université) et comptes désignés agents des services.';
+$string['privacy:metadata:these_setting:name'] = 'Nom du paramètre.';
+$string['privacy:metadata:these_setting:value'] = 'Valeur du paramètre : nom ou adresse d\'un signataire, liste des comptes désignés agents.';
 $string['privacy:metadata:these_dossier:userid'] = "Étudiant titulaire du dossier.";
 $string['privacy:metadata:these_dossier:status'] = 'Étape du circuit atteinte.';
 $string['privacy:metadata:these_dossier:title'] = 'Titre du sujet.';
@@ -611,11 +616,32 @@ $string['privacy:metadata:these_dossier:defenseresult'] = 'Résultat de la soute
 $string['privacy:metadata:these_dossier:returncomment'] = 'Motif du dernier renvoi.';
 $string['privacy:metadata:these_dossier:returnedby'] = 'Auteur du dernier renvoi.';
 $string['privacy:metadata:these_dossier:timecreated'] = 'Date de création du dossier.';
+$string['privacy:metadata:these_dossier:titleen'] = 'Titre de la thèse en anglais.';
+$string['privacy:metadata:these_dossier:studyyear'] = 'Année d\'études de l\'étudiant.';
+$string['privacy:metadata:these_dossier:confidential'] = 'La thèse est-elle confidentielle.';
+$string['privacy:metadata:these_dossier:directortitle'] = 'Titre du directeur de thèse.';
+$string['privacy:metadata:these_dossier:commitments'] = 'Engagements pris par l\'étudiant au dépôt du sujet.';
+$string['privacy:metadata:these_dossier:ethicsnumber'] = 'Numéro d\'avis du comité d\'éthique.';
+$string['privacy:metadata:these_dossier:reportfavorable'] = 'Avis du rapport du directeur.';
+$string['privacy:metadata:these_dossier:conformitygrid'] = 'Grille de conformité remplie pour le manuscrit.';
+$string['privacy:metadata:these_dossier:agreement'] = 'Données de la fiche d\'agréments (fonction du directeur, validation des études, mobilité).';
+$string['privacy:metadata:these_dossier:libraryref'] = 'Référence de la thèse à la bibliothèque.';
+$string['privacy:metadata:these_dossier:proposeddate'] = 'Date de soutenance proposée par l\'étudiant.';
+$string['privacy:metadata:these_dossier:defenselocation'] = 'Lieu de la soutenance.';
+$string['privacy:metadata:these_dossier:mention'] = 'Mention décernée par le jury.';
+$string['privacy:metadata:these_dossier:prizeproposal'] = 'Proposition de la thèse pour un prix.';
+$string['privacy:metadata:these_dossier:correctionsrequested'] = 'Le jury demande-t-il des corrections.';
+$string['privacy:metadata:these_dossier:timemodified'] = 'Date de dernière modification du dossier.';
 $string['privacy:metadata:these_jury'] = 'Membres du jury proposés ou retenus pour une soutenance.';
 $string['privacy:metadata:these_jury:fullname'] = 'Nom du membre du jury.';
 $string['privacy:metadata:these_jury:email'] = 'Adresse de courriel du membre du jury.';
 $string['privacy:metadata:these_jury:institution'] = 'Établissement du membre du jury.';
 $string['privacy:metadata:these_jury:jurystatus'] = 'Statut (corps) du membre du jury.';
+$string['privacy:metadata:these_jury:juryrole'] = 'Rôle du membre du jury (président, directeur, membre, invité).';
+$string['privacy:metadata:these_jury:jurytitle'] = 'Titre du membre du jury.';
+$string['privacy:metadata:these_jury:jurorid'] = 'Fiche de l\'annuaire du membre du jury, s\'il y a été choisi.';
+$string['privacy:metadata:these_jury:eligible'] = 'Éligibilité du membre du jury, validée par la DEVE.';
+$string['privacy:metadata:these_jury:notifiedtime'] = 'Date d\'envoi du lien d\'accès au membre du jury.';
 $string['privacy:metadata:these_a6'] = "Validation de l'A6 d'un étudiant, saisie par la DEVE et commune à toutes les activités.";
 $string['privacy:metadata:these_a6:userid'] = "Étudiant.";
 $string['privacy:metadata:these_a6:a6date'] = "Date de validation de l'A6 (0 si elle n'est pas validée).";
@@ -809,11 +835,16 @@ $string['agentsreminded'] = 'Relance envoyée aux agents DEVE.';
 $string['signinperson'] = 'Signer sur place';
 $string['signaturerequestsent'] = 'Lien de signature envoyé.';
 $string['signaturesrecorded'] = 'Signature enregistrée. Merci.';
+$string['signaturesinvalidateddirector'] = 'Directeur de thèse remplacé';
+$string['signaturesinvalidateda6'] = 'Validation des études (DEFV, A6) modifiée';
+$string['signaturesinvalidatedpresident'] = 'Président du jury remplacé';
+$string['signaturealreadysigned'] = 'Ce document vient d\'être signé pour ce signataire : rien n\'a été modifié.';
 $string['signpagetitle'] = 'Signature de documents de thèse';
 $string['signinvalidtoken'] = "Ce lien n'est plus valide : les documents ont déjà été signés, une nouvelle invitation a été "
     . "envoyée, ou le lien a expiré (60 jours). Contactez la DEVE pour en recevoir un nouveau.";
 $string['signnothingpending'] = 'Aucun document n\'attend de signature.';
 $string['signdocuments'] = 'Signer les documents';
+$string['signdocumentschanged'] = 'Les documents à signer ont changé depuis l\'affichage de la page. Rien n\'a été signé : consultez les documents à jour ci-dessous, puis signez de nouveau.';
 
 // Documents et emplacements de signature.
 $string['docsubject'] = 'Dépôt de sujet de thèse';
@@ -1125,6 +1156,7 @@ $string['doctplresetdone'] = "Le modèle d'origine du document « {\$a} » est r
 $string['doctplsaved'] = 'Le modèle du document « {$a} » est enregistré.';
 $string['doctplintro'] = "L'aperçu PDF s'ouvre dans un nouvel onglet avec des données fictives (dossier complet, signé à tous les "
     . "emplacements), sans enregistrer le modèle.";
+$string['doctplsignatureswarning'] = 'Modifier un modèle ou l\'une de ses images annule les signatures non scellées des documents qui l\'utilisent, dans tous les dossiers : elles devront être reprises. Les documents scellés, ou scellés pour l\'université, ne sont pas touchés.';
 $string['doctplcontent'] = 'Modèle';
 $string['doctplcontent_help'] = "HTML interprété par TCPDF : tableaux (largeurs en mm, bordures par style « border »), styles en ligne, "
     . "images, saut de page par &lt;br pagebreak=\"true\" /&gt;.
@@ -1270,6 +1302,7 @@ $string['prizeproposal'] = 'Proposition pour un prix de thèse';
 $string['correctionsrequested'] = 'Corrections demandées par le jury';
 $string['recordminutes'] = 'Enregistrer le procès-verbal';
 $string['correctionsopened'] = "Procès-verbal enregistré : l'étudiant est invité à déposer son manuscrit corrigé.";
+$string['minutesadjournedsaved'] = 'Procès-verbal enregistré : la soutenance est ajournée et le dossier revient en phase de soutenance ; l\'étudiant est invité à déposer un nouveau dossier de soutenance.';
 
 // Circuit des corrections.
 $string['corrections'] = 'Corrections';

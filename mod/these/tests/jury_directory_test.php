@@ -232,6 +232,46 @@ final class jury_directory_test extends these_testcase {
     }
 
     /**
+     * Pas de lien mort : un jury modifié sur un dossier clos n'est pas prévenu ; après un abandon,
+     * qui annule les liens, la réouverture permet de prévenir de nouveau les membres.
+     */
+    public function test_no_dead_jury_links(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setup_activity();
+        $sink = $this->redirectEmails();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_DEFENSE_VALIDATED, 'title' => 'Leptospirose', 'directorid' => $this->director->id,
+        ]);
+        $members = $this->generator->default_jury();
+        foreach ($members as $member) {
+            $member->eligible = true;
+        }
+        these_save_jury($dossier->id, $members, $this->deve->id);
+        $this->assertSame(3, these_notify_jury($this->these, $this->cm, $dossier)->sent);
+
+        // Abandon puis réouverture : liens annulés, notification à refaire.
+        $dossier = \mod_these\local\dossiers::cancel_dossier($dossier, $this->deve->id, 'Abandon');
+        $this->assertSame([0, 0, 0, 0], array_map('intval', array_column(these_get_jury($dossier->id), 'notifiedtime')));
+        $dossier = \mod_these\local\dossiers::reopen_dossier($this->reload($dossier->id), $this->deve->id);
+        $sink->clear();
+        $this->assertSame(3, these_notify_jury($this->these, $this->cm, $dossier)->sent);
+
+        // Dossier clos : la DEVE corrige le jury, personne n'est prévenu.
+        $DB->set_field('these_dossier', 'status', THESE_STATUS_CLOSED, ['id' => $dossier->id]);
+        $dossier = $this->reload($dossier->id);
+        $this->assertFalse(\mod_these\local\juryaccess::jury_notifiable($dossier));
+        $sink->clear();
+        $jury = these_get_jury($dossier->id);
+        $jury[2] = clone $jury[2];
+        $jury[2]->fullname = 'Nouveau Membre';
+        $jury[2]->email = 'nouveau@example.org';
+        \mod_these\local\dossiers::edit_dossier($this->these, $this->cm, $dossier, ['defensedate' => 0], $jury, $this->deve->id);
+        $this->assertNotContains('nouveau@example.org', array_column($sink->get_messages(), 'to'));
+        $sink->close();
+    }
+
+    /**
      * Compte rattaché à un membre : au choix dans l'annuaire et à la validation d'éligibilité par la
      * DEVE, jamais par la seule saisie de l'étudiant ; conservé d'une saisie à l'autre, recalculé
      * quand l'adresse change ; aucun pour une adresse partagée par plusieurs comptes.
@@ -282,6 +322,55 @@ final class jury_directory_test extends these_testcase {
         $members[1]->eligible = true;
         these_save_jury($dossier->id, $members, $this->deve->id);
         $this->assertSame([(int) $martin->id, (int) $claire2->id, 0], $userids());
+    }
+
+    /**
+     * L'étudiant ne peut pas figurer dans son jury : une adresse égale à la sienne (y compris par la
+     * fiche d'annuaire choisie) est refusée à la validation du formulaire, et l'enregistrement ne
+     * rattache jamais un membre au compte de l'étudiant, même validé par la DEVE.
+     */
+    public function test_student_never_in_own_jury(): void {
+        $this->resetAfterTest();
+        $this->setup_activity();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, ['status' => THESE_STATUS_DEFENSE_SUBMITTED]);
+        $pr = $this->juror('Martin', 'pr');
+        $members = [
+            (object) ['juryrole' => 'president', 'fullname' => 'Jean MARTIN', 'jurytitle' => 'Pr', 'institution' => 'VetAgro Sup',
+                'email' => 'martin@example.org', 'jurorid' => $pr, 'jurystatus' => 'pr'],
+            (object) ['juryrole' => 'director', 'fullname' => 'Directeur', 'jurytitle' => 'Dr', 'institution' => '',
+                'email' => '', 'jurorid' => 0, 'jurystatus' => 'mcf'],
+            (object) ['juryrole' => 'member', 'fullname' => 'Faux Membre', 'jurytitle' => 'Dr', 'institution' => 'Clinique',
+                'email' => strtoupper($this->student->email), 'jurorid' => 0, 'jurystatus' => 'other'],
+            (object) ['juryrole' => 'member', 'fullname' => 'Paul Membre', 'jurytitle' => 'Dr', 'institution' => 'Clinique',
+                'email' => 'paul@example.org', 'jurorid' => 0, 'jurystatus' => 'other'],
+        ];
+        $error = \mod_these\local\jury::validate_jury($members, 2, $this->student->id);
+        $this->assertSame(get_string('jurystudentemail', 'mod_these', 'Faux Membre'), $error);
+        // Sans l'étudiant donné, la règle n'est pas contrôlée (appels existants).
+        $this->assertNull(\mod_these\local\jury::validate_jury($members, 2));
+
+        // Fiche d'annuaire portant l'adresse de l'étudiant.
+        $fake = \mod_these\local\jurors::save((object) ['title' => 'Dr', 'lastname' => 'Faux', 'firstname' => 'Juré',
+            'email' => $this->student->email, 'status' => 'mcf', 'institution' => '', 'active' => 1]);
+        $withjuror = $members;
+        $withjuror[2] = (object) ['juryrole' => 'member', 'fullname' => 'Juré FAUX', 'jurytitle' => 'Dr', 'institution' => '',
+            'email' => 'autre@example.org', 'jurorid' => $fake, 'jurystatus' => 'mcf'];
+        $this->assertSame(
+            get_string('jurystudentemail', 'mod_these', 'Juré FAUX'),
+            \mod_these\local\jury::validate_jury($withjuror, 2, $this->student->id)
+        );
+
+        // Enregistré malgré tout (import, ancien jury) et validé par la DEVE : jamais rattaché à l'étudiant.
+        foreach ($members as $member) {
+            $member->eligible = true;
+        }
+        these_save_jury($dossier->id, $members, $this->deve->id);
+        these_save_jury($dossier->id, $withjuror, $this->deve->id);
+        foreach (these_get_jury($dossier->id) as $member) {
+            $this->assertNotEquals((int) $this->student->id, (int) $member->userid, $member->fullname);
+        }
+        $this->assertSame(0, \mod_these\local\jury::resolve_userid($members[2], $this->student->id));
+        $this->assertSame((int) $this->student->id, \mod_these\local\jury::resolve_userid($members[2]));
     }
 
     /**

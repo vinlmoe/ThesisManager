@@ -34,6 +34,9 @@ class messaging {
     /** @var string Fournisseur d'un courriel absent de providers(). */
     const DEFAULT_PROVIDER = 'statuschanged';
 
+    /** @var array Courriels directs retenus jusqu'à la fin de l'opération en cours (voir deliver()). */
+    private static $pending = [];
+
     /**
      * Fournisseur de messages (db/messages.php) de chaque courriel (voir
      * notifications::get_email_definitions()).
@@ -86,6 +89,11 @@ class messaging {
      * Remet un courriel à un destinataire : message de la messagerie (sujet, corps en texte brut et
      * son rendu HTML, lien vers le dossier) pour un compte, courriel direct sinon.
      *
+     * Pendant une opération sur un dossier (voir dossiers::dossier_operation()), le courriel direct
+     * est retenu et n'est envoyé qu'une fois la transaction validée, comme Moodle le fait pour les
+     * messages de la messagerie : si l'opération est annulée, aucun lien ne part vers un jeton qui
+     * n'existe pas. Il est alors compté comme remis.
+     *
      * @param stdClass $these
      * @param string $emailkey
      * @param stdClass $recipient
@@ -108,6 +116,10 @@ class messaging {
     ) {
         $noreply = core_user::get_noreply_user();
         if (!self::uses_messaging($recipient, $attachment)) {
+            if (dossiers::in_operation()) {
+                self::$pending[] = [$recipient, $subject, $body, $attachment, $attachname];
+                return true;
+            }
             return (bool) email_to_user($recipient, $noreply, $subject, $body, '', $attachment, $attachname);
         }
         $message = new message();
@@ -127,5 +139,32 @@ class messaging {
             $message->contexturlname = get_string('dossier', 'mod_these');
         }
         return message_send($message) !== false;
+    }
+
+    /**
+     * Envoie les courriels directs retenus pendant l'opération qui vient d'être validée.
+     *
+     * @return int Courriels envoyés.
+     */
+    public static function flush_pending() {
+        $pending = self::$pending;
+        self::$pending = [];
+        $sent = 0;
+        $noreply = core_user::get_noreply_user();
+        foreach ($pending as [$recipient, $subject, $body, $attachment, $attachname]) {
+            if (email_to_user($recipient, $noreply, $subject, $body, '', $attachment, $attachname)) {
+                $sent++;
+            }
+        }
+        return $sent;
+    }
+
+    /**
+     * Abandonne les courriels directs retenus pendant une opération annulée.
+     *
+     * @return void
+     */
+    public static function discard_pending() {
+        self::$pending = [];
     }
 }

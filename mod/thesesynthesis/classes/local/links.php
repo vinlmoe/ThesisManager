@@ -78,9 +78,10 @@ class links {
     }
 
     /**
-     * Activités « Gestion des thèses » qu'un utilisateur peut lier : celles où il voit tous les
-     * dossiers (DEVE, bibliothèque, gestionnaire), pour ne jamais exposer le nom d'un cours auquel il
-     * n'a pas accès.
+     * Activités « Gestion des thèses » qu'un utilisateur peut lier : celles où il a les droits de la
+     * DEVE (capacité de la DEVE sans être agent de la bibliothèque). Lier une activité fait du suivi
+     * la portée de tous ses paramètres (modèles, agents signataires, adresses de la direction...) :
+     * le droit de tout voir (bibliothèque, observateur) ne suffit pas.
      *
      * @param int $userid
      * @return array thesecmid => {thesecmid, thesename, coursename, visible, coursevisible}
@@ -98,12 +99,24 @@ class links {
               ORDER BY c.fullname, t.name";
         $available = [];
         foreach ($DB->get_records_sql($sql) as $record) {
-            $userrights = rights::get_rights(context_module::instance($record->thesecmid), null, $userid);
-            if ($userrights->viewall) {
+            if (self::can_link($record->thesecmid, $userid)) {
                 $available[(int) $record->thesecmid] = $record;
             }
         }
         return $available;
+    }
+
+    /**
+     * Indique si un utilisateur peut lier une activité « Gestion des thèses » à un suivi : il doit y
+     * avoir les droits de la DEVE (voir get_available_activities()).
+     *
+     * @param int $thesecmid
+     * @param int $userid
+     * @return bool
+     */
+    public static function can_link($thesecmid, $userid) {
+        $userrights = rights::get_rights(context_module::instance($thesecmid), null, $userid);
+        return $userrights->deve && $userrights->viewall;
     }
 
     /**

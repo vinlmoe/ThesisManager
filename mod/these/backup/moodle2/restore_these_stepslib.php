@@ -351,4 +351,15 @@ class restore_these_activity_structure_step extends restore_activity_structure_s
             \mod_these\local\grid::create_default_items((object) ['theseid' => $theseid, 'synthesisid' => 0]);
         }
     }
+
+    /**
+     * Calendrier de l'activité restaurée : Moodle y a copié les événements de soutenance de
+     * l'activité d'origine (même sans données d'utilisateurs), qui désignent ses dossiers ; ils sont
+     * supprimés, et ceux des dossiers restaurés créés (voir calendar::sync_instance()).
+     */
+    protected function after_restore() {
+        if ($theseid = $this->task->get_activityid()) {
+            \mod_these\local\calendar::sync_instance($theseid);
+        }
+    }
 }

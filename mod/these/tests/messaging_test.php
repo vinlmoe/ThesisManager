@@ -35,6 +35,45 @@ require_once(__DIR__ . '/these_testcase.php');
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_these\local\notifications::class)]
 final class messaging_test extends these_testcase {
     /**
+     * Courriel direct (destinataire sans compte) envoyé pendant une opération sur un dossier : retenu
+     * jusqu'à la validation de la transaction, abandonné si elle est annulée (lien vers un jeton qui
+     * n'existerait pas).
+     */
+    public function test_external_email_sent_after_commit(): void {
+        $this->setup_activity();
+        $sink = $this->redirectEmails();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_SUBJECT_SUBMITTED, 'directorid' => $this->director->id,
+        ]);
+        $vars = these_email_base_vars($this->these, $this->cm, $dossier);
+        $vars['status'] = these_status_label($dossier->status);
+        $external = these_make_external_user('externe@example.com', 'Agent Externe');
+        $send = function () use ($dossier, $vars, $external, $sink) {
+            these_send_email($this->these, 'actionrequired', [$external], $vars, '', '', $dossier);
+            // Rien n'est parti tant que l'opération n'est pas terminée.
+            $this->assertSame([], $sink->get_messages());
+        };
+
+        \mod_these\local\dossiers::dossier_operation($dossier, $send);
+        $this->assertSame(['externe@example.com'], array_column($sink->get_messages(), 'to'));
+
+        // Opération annulée après l'envoi : le courriel ne part pas. (En dernier : l'annulation d'une
+        // transaction imbriquée dans celle du test interdit d'en valider d'autres ensuite.)
+        $sink->clear();
+        try {
+            \mod_these\local\dossiers::dossier_operation($dossier, function () use ($send) {
+                $send();
+                throw new \moodle_exception('dossierchanged', 'mod_these');
+            });
+            $this->fail('Exception attendue');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('dossierchanged', $e->errorcode);
+        }
+        $this->assertSame([], $sink->get_messages(), 'courriel envoyé malgré l\'annulation');
+        $sink->close();
+    }
+
+    /**
      * Un destinataire qui a un compte reçoit un message de la messagerie (fournisseur de la famille
      * du courriel, lien vers le dossier, cours), un destinataire sans compte un courriel direct ; le
      * sujet et le texte sont les mêmes.

@@ -245,6 +245,38 @@ final class privacy_provider_test extends these_testcase {
     }
 
     /**
+     * Validation des études : le compte de la DEVE qui l'a saisie est retrouvé dans son contexte
+     * utilisateur et dissocié à sa suppression ; une référence vide (action du système, dossier sans
+     * directeur) ne fait jamais apparaître l'utilisateur 0.
+     */
+    public function test_a6_author_and_no_user_zero(): void {
+        global $DB;
+        $this->setup_activity();
+        \mod_these\local\a6::set_for_user($this->student->id, make_timestamp(2025, 6, 2, 12), 'lyon', $this->deve->id);
+        $devecontext = \context_user::instance($this->deve->id);
+        $this->assertContains(
+            (int) $devecontext->id,
+            array_map('intval', provider::get_contexts_for_userid($this->deve->id)->get_contextids())
+        );
+        $userlist = new userlist($devecontext, 'mod_these');
+        provider::get_users_in_context($userlist);
+        $this->assertEquals([$this->deve->id], $userlist->get_userids());
+
+        provider::delete_data_for_user(new approved_contextlist($this->deve, 'mod_these', [$devecontext->id]));
+        $record = $DB->get_record('these_a6', ['userid' => $this->student->id], '*', MUST_EXIST);
+        $this->assertEquals(0, $record->usermodified);
+        $this->assertEquals(make_timestamp(2025, 6, 2, 12), $record->a6date);
+
+        // Dossier sans directeur, historique écrit par le système.
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, ['status' => THESE_STATUS_DRAFT]);
+        these_log($dossier->id, 0, 'reminded', THESE_STATUS_DRAFT, THESE_STATUS_DRAFT);
+        $userlist = new userlist($this->context, 'mod_these');
+        provider::get_users_in_context($userlist);
+        $this->assertNotContains(0, array_map('intval', $userlist->get_userids()));
+        $this->assertContains((int) $this->student->id, array_map('intval', $userlist->get_userids()));
+    }
+
+    /**
      * Suppression du personnel cité : signature anonymisée et image effacée, comptes de vérification,
      * d'éligibilité et de changement de sujet remis à zéro ; le dossier et sa date de signature restent.
      */
@@ -341,6 +373,7 @@ final class privacy_provider_test extends these_testcase {
         $this->setup_activity();
         foreach (['user', 'users', 'context'] as $path) {
             $dossier = $this->make_dossier_with_minutes();
+            $DB->set_field('these_dossier', 'daterequestcomment', 'Salle prise ce jour-là.', ['id' => $dossier->id]);
             $pv = $this->area_hashes($dossier->id, 'pv');
             $adjourned = $this->area_hashes($dossier->id, 'pvadjourned');
             $this->assertCount(1, $pv);
@@ -370,6 +403,7 @@ final class privacy_provider_test extends these_testcase {
             $this->assertSame('', (string) $kept->summary);
             $this->assertEmpty($kept->bordereau);
             $this->assertSame('', (string) $kept->returncomment);
+            $this->assertSame('', (string) $kept->daterequestcomment, $path);
             $this->assertEquals(0, $kept->returnedby);
             foreach (['manuscript', 'sealed'] as $filearea) {
                 $this->assertSame([], $this->area_hashes($dossier->id, $filearea), "$path $filearea");

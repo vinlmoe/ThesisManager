@@ -25,12 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_thesesynthesis';
-$plugin->version   = 2026103100;
+$plugin->version   = 2026112900;
 $plugin->requires  = 2022112800; // Moodle 4.1+.
-$plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.8.1';
+$plugin->maturity  = MATURITY_STABLE;
+$plugin->release   = '0.8.2';
 $plugin->dependencies = [
     // Annuaire du jury, paramètres partagés (modèles, grille, questionnaire, paramètres du circuit),
     // composants de rendu, menu « Paramètres », liens de retour.
-    'mod_these' => 2026103100,
+    'mod_these' => 2026112900,
 ];

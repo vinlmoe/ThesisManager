@@ -126,6 +126,13 @@ echo $renderer->render(new output\jury_table($juries));
 // Dossiers suivis, avec filtres.
 echo $OUTPUT->heading(get_string('followed', 'mod_thesesynthesis'), 3, 'mt-4', 'followed');
 echo $renderer->render(new output\dossier_filters($baseurl, $cm->id, $links, $filtercmid, $status, $search));
+if (\mod_thesesynthesis\local\sqlfilter::truncated($search)) {
+    // Recherche bornée : seuls les premiers mots, et leurs premiers caractères, sont cherchés.
+    echo $OUTPUT->notification(get_string('searchtruncated', 'mod_thesesynthesis', (object) [
+        'words' => \mod_thesesynthesis\local\sqlfilter::MAXWORDS,
+        'length' => \mod_thesesynthesis\local\sqlfilter::MAXLENGTH,
+    ]), \core\output\notification::NOTIFY_INFO);
+}
 echo $renderer->render(new output\dossier_table($rows, get_string('nodossiers', 'mod_thesesynthesis')));
 echo $OUTPUT->paging_bar($count, $page, $perpage, new moodle_url($pageurl, null, 'followed'), 'page');
 

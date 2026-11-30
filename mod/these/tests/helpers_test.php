@@ -41,7 +41,8 @@ require_once(__DIR__ . '/these_testcase.php');
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_these\local\rendering::class)]
 final class helpers_test extends these_testcase {
     /**
-     * Export tableur : une cellule qui commence par =, +, - ou @ est précédée d'une apostrophe ; les
+     * Export tableur : une cellule qui commence par =, +, -, @, une tabulation, un retour chariot ou
+     * un saut de ligne est précédée d'une apostrophe ; les
      * autres valeurs restent telles quelles.
      */
     public function test_spreadsheet_safe(): void {
@@ -50,6 +51,12 @@ final class helpers_test extends these_testcase {
                 'at' => "'@SUM", 'empty' => '', 'int' => 3, 'date' => '12/03/2026'],
             \mod_these\local\rendering::spreadsheet_safe(['title' => '=HYPERLINK("http://x")', 'student' => 'Camille',
                 'number' => '-5', 'plus' => '+1', 'at' => '@SUM', 'empty' => '', 'int' => 3, 'date' => '12/03/2026'])
+        );
+        // Tabulation, retour chariot ou saut de ligne devant une formule : neutralisés aussi.
+        $this->assertSame(
+            ['tab' => "'\t=1+1", 'cr' => "'\r=1+1", 'lf' => "'\n@SUM(A1)", 'inner' => "Ligne 1\n=2"],
+            \mod_these\local\rendering::spreadsheet_safe(['tab' => "\t=1+1", 'cr' => "\r=1+1", 'lf' => "\n@SUM(A1)",
+                'inner' => "Ligne 1\n=2"])
         );
     }
 

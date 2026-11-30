@@ -86,7 +86,11 @@ if ($mform->is_cancelled()) {
         'correctionsrequested' => !empty($data->correctionsrequested),
         'correctionsnote' => (string) ($data->correctionsnote ?? ''),
     ], trim((string) $data->remark), ['pv' => $data->pv]);
-    $message = (int) $dossier->status === THESE_STATUS_CLOSED ? 'dossierclosed' : 'correctionsopened';
+    // Message selon la décision : thèse admise (dossier clos), corrections demandées, ou ajournement
+    // (retour en phase de soutenance).
+    $messages = [THESE_STATUS_CLOSED => 'dossierclosed', THESE_STATUS_CORRECTIONS => 'correctionsopened',
+        THESE_STATUS_ACTIVE => 'minutesadjournedsaved'];
+    $message = $messages[(int) $dossier->status] ?? 'dossierclosed';
     redirect(
         backlinks::after_action($cm, $dossierurl),
         get_string($message, 'mod_these'),

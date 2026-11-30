@@ -74,6 +74,23 @@ final class signature_forms_test extends form_testcase {
     }
 
     /**
+     * Signature enregistrée cochée par une requête forgée là où le formulaire ne la propose pas
+     * (lien reçu à une autre adresse que celle du compte connecté) : le tracé reste exigé.
+     */
+    public function test_sign_form_saved_signature_not_allowed(): void {
+        $this->setup_form_page();
+        $this->setUser($this->director);
+        \mod_these\local\signatureagent::save_signature_image($this->director->id, these_sample_signature_image());
+        $forged = ['usesavedsignature' => 1, 'signername' => 'H', 'signatureconsent' => 1];
+
+        $form = new sign_form(null, ['signername' => 'Hélène Durand', 'allowsaved' => false]);
+        $this->assertSame(['signername' => get_string('signaturemissing', 'mod_these')], $form->validation($forged, []));
+
+        $form = new sign_form(null, ['signername' => 'Hélène Durand', 'allowsaved' => true]);
+        $this->assertSame([], $form->validation($forged, []));
+    }
+
+    /**
      * Mes signatures : au moins un document coché, en plus de la signature.
      */
     public function test_mysignatures_form(): void {

@@ -65,19 +65,32 @@ class send_reminders extends \core\task\scheduled_task {
                 continue;
             }
             unset($dossier->reminderdays);
-            if (notifications::send_reminder($these, $cm, $dossier)) {
-                $sent++;
-                mtrace("mod_these : dossier {$dossier->id} (" . format_string($these->name) . ') relancé, étape '
-                    . workflow::status_label($dossier->status) . '.');
+            // Un dossier en erreur (verrouillé, données incohérentes) est signalé et n'arrête pas la tâche.
+            try {
+                if (notifications::send_reminder($these, $cm, $dossier)) {
+                    $sent++;
+                    mtrace("mod_these : dossier {$dossier->id} (" . format_string($these->name) . ') relancé, étape '
+                        . workflow::status_label($dossier->status) . '.');
+                }
+            } catch (\Throwable $e) {
+                mtrace("mod_these : relance du dossier {$dossier->id} impossible (" . $e->getMessage() . ').');
             }
         }
         mtrace("mod_these : $sent relance(s) envoyée(s).");
-        // Signatures attendues depuis plus que le délai de relance.
-        $signers = \mod_these\local\notifications::send_signature_reminders(null, function ($line) {
-            mtrace('mod_these : ' . $line);
-        });
-        mtrace("mod_these : $signers signataire(s) relancé(s).");
+        // Signatures attendues depuis plus que le délai de relance (chaque relance est isolée).
+        try {
+            $signers = \mod_these\local\notifications::send_signature_reminders(null, function ($line) {
+                mtrace('mod_these : ' . $line);
+            });
+            mtrace("mod_these : $signers signataire(s) relancé(s).");
+        } catch (\Throwable $e) {
+            mtrace('mod_these : relance des signataires interrompue (' . $e->getMessage() . ').');
+        }
         // Calendrier : soutenances arrêtées (y compris celles fixées avant la synchronisation).
-        \mod_these\local\calendar::sync_all();
+        try {
+            \mod_these\local\calendar::sync_all();
+        } catch (\Throwable $e) {
+            mtrace('mod_these : synchronisation du calendrier interrompue (' . $e->getMessage() . ').');
+        }
     }
 }

@@ -40,9 +40,10 @@ final class backup_restore_test extends these_testcase {
      * Sauvegarde un cours puis le restaure dans un nouveau cours, données utilisateur comprises.
      *
      * @param \stdClass $course
+     * @param bool $userdata Restaurer les données des utilisateurs.
      * @return int Identifiant du cours restauré.
      */
-    private function backup_and_restore(\stdClass $course): int {
+    private function backup_and_restore(\stdClass $course, bool $userdata = true): int {
         global $CFG, $USER;
 
         $CFG->keeptempdirectoriesonbackup = true;
@@ -69,6 +70,9 @@ final class backup_restore_test extends these_testcase {
             $USER->id,
             \backup::TARGET_NEW_COURSE
         );
+        if (!$userdata) {
+            $rc->get_plan()->get_setting('users')->set_value(false);
+        }
         $rc->execute_precheck();
         $rc->execute_plan();
         $rc->destroy();
@@ -202,5 +206,37 @@ final class backup_restore_test extends these_testcase {
         $newcm = get_coursemodule_from_instance('these', $newthese->id);
         $newcontext = \context_module::instance($newcm->id);
         $this->assertNotNull(these_get_signature_image($newcontext->id, $signature->id));
+    }
+
+    /**
+     * Moodle copie les événements de calendrier avec l'activité : après la restauration, l'activité
+     * restaurée ne garde que les événements de ses propres dossiers, avec ou sans données
+     * d'utilisateurs ; l'événement d'origine est intact.
+     */
+    public function test_restore_cleans_copied_calendar_events(): void {
+        global $DB;
+        $this->setup_activity();
+        $this->setAdminUser();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_DEFENSE_APPROVED, 'defensedate' => time() + WEEKSECS, 'directorid' => $this->director->id,
+        ]);
+        these_set_status($dossier, THESE_STATUS_DEFENSE_VALIDATED, $this->deve->id, 'validated');
+        $olduuid = 'these-dossier-' . $dossier->id;
+        $this->assertTrue($DB->record_exists('event', ['modulename' => 'these', 'uuid' => $olduuid]));
+
+        foreach ([false, true] as $userdata) {
+            $newcourseid = $this->backup_and_restore($this->course, $userdata);
+            $newthese = $DB->get_record('these', ['course' => $newcourseid], '*', MUST_EXIST);
+            $events = $DB->get_records('event', ['modulename' => 'these', 'instance' => $newthese->id]);
+            $newdossier = $DB->get_record('these_dossier', ['theseid' => $newthese->id]);
+            if ($userdata) {
+                $this->assertNotEmpty($newdossier);
+                $this->assertSame(['these-dossier-' . $newdossier->id], array_values(array_column($events, 'uuid')));
+            } else {
+                $this->assertFalse($newdossier);
+                $this->assertSame([], $events, 'événement copié sans données d\'utilisateurs');
+            }
+            $this->assertEquals(1, $DB->count_records('event', ['modulename' => 'these', 'uuid' => $olduuid]));
+        }
     }
 }
