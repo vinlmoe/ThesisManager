@@ -13,6 +13,34 @@ de version recalés sur la date. Les numéros entre parenthèses des sections de
 développement ne correspondent à aucune version installable ; 0.11.2 n'a jamais
 été étiquetée.
 
+## mod_these 0.26.2 (2026113000) — corrections du test de pannes
+
+Corrections des constats du test de pannes du 30 novembre 2026
+(`docs/qualite/test-de-pannes-2026-11-30.tex`) : ce qui reste en base quand une
+procédure s'arrête en cours de route. Pas de changement de schéma ;
+`mod_thesesynthesis` est inchangé.
+
+- **Validation des études (A6, DEFV) : enregistrée avec l'invalidation des
+  signatures, ou pas du tout.** La validation, l'invalidation des signatures
+  des documents qui l'impriment et les lignes d'historique sont écrites dans
+  une même transaction. Avant : quand un dossier de l'étudiant était retenu par
+  une autre opération (ou la requête interrompue), la validation était
+  enregistrée sans que les signatures soient invalidées, et l'enregistrer de
+  nouveau ne les invalidait plus.
+- **Dossier de soutenance : réponses au questionnaire dans l'opération du
+  dossier.** `defense.php` les enregistrait avant ; un formulaire périmé
+  (soutenance déposée ou validée entre-temps) les remplaçait sur un dossier qui
+  n'était plus modifiable, tout en répondant que le dossier avait changé.
+- **Création et import des dossiers : dossier et première ligne d'historique
+  créés ensemble.** Un import ou une création interrompus ne laissent plus de
+  dossier sans historique. L'import reste ligne par ligne : interrompu, il se
+  relance avec le même fichier.
+- **Signature sur place : ligne d'historique écrite dans l'opération** qui
+  enregistre les signatures, et non après.
+- Banc d'injection de pannes (`docs/qualite/pannes/`) : pilote de base de
+  données qui arrête un traitement à sa k-ième écriture, trace des écritures de
+  chaque page, coupures au hasard des opérations du banc de charge.
+
 ## mod_these 0.26.1 (2026112900) et mod_thesesynthesis 0.8.2 (2026112900) — corrections de la relecture avant production
 
 Corrections des constats de la relecture du 29 novembre 2026

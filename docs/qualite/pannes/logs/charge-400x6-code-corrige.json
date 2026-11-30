@@ -1,0 +1,215 @@
+{
+    "stats": {
+        "cancel": {
+            "ok": 453,
+            "refused": 18,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 9.882330656051636,
+            "max": 1.048043966293335
+        },
+        "changesubject": {
+            "ok": 278,
+            "refused": 162,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 44.762351274490356,
+            "max": 1.8530240058898926
+        },
+        "corrections": {
+            "ok": 30,
+            "refused": 129,
+            "unexpected": 0,
+            "skipped": 117,
+            "time": 1.244286060333252,
+            "max": 0.057034969329833984
+        },
+        "create": {
+            "ok": 329,
+            "refused": 289,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 6.530603647232056,
+            "max": 0.036375999450683594
+        },
+        "daterequest": {
+            "ok": 413,
+            "refused": 31,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 11.665539026260376,
+            "max": 0.2034599781036377
+        },
+        "deleteuser": {
+            "ok": 53,
+            "refused": 1,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 2.7543156147003174,
+            "max": 0.13341188430786133
+        },
+        "documents": {
+            "ok": 299,
+            "refused": 10,
+            "unexpected": 0,
+            "skipped": 58,
+            "time": 347.2710597515106,
+            "max": 6.047814130783081
+        },
+        "editdossier": {
+            "ok": 223,
+            "refused": 1,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 7.554125547409058,
+            "max": 1.0023119449615479
+        },
+        "illegitimate": {
+            "ok": 0,
+            "refused": 409,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 2.130014419555664,
+            "max": 0.03319096565246582
+        },
+        "minutes": {
+            "ok": 63,
+            "refused": 246,
+            "unexpected": 0,
+            "skipped": 56,
+            "time": 10.573561906814575,
+            "max": 2.8853838443756104
+        },
+        "newdate": {
+            "ok": 304,
+            "refused": 114,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 19.486286401748657,
+            "max": 1.9164588451385498
+        },
+        "notifyjury": {
+            "ok": 18,
+            "refused": 81,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 0.3707883358001709,
+            "max": 0.023995161056518555
+        },
+        "privacy": {
+            "ok": 91,
+            "refused": 0,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 8.6735098361969,
+            "max": 1.150780200958252
+        },
+        "refuse": {
+            "ok": 321,
+            "refused": 49,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 34.197365522384644,
+            "max": 1.836555004119873
+        },
+        "reopen": {
+            "ok": 286,
+            "refused": 3,
+            "unexpected": 0,
+            "skipped": 11,
+            "time": 5.987844467163086,
+            "max": 0.2518150806427002
+        },
+        "report": {
+            "ok": 166,
+            "refused": 112,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 5.104151487350464,
+            "max": 0.3015460968017578
+        },
+        "returndossier": {
+            "ok": 626,
+            "refused": 76,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 26.28557562828064,
+            "max": 0.09826493263244629
+        },
+        "review": {
+            "ok": 3193,
+            "refused": 3655,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 471.21274971961975,
+            "max": 2.1033079624176025
+        },
+        "savedefense": {
+            "ok": 1040,
+            "refused": 173,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 229.67569160461426,
+            "max": 0.5665068626403809
+        },
+        "savesubject": {
+            "ok": 893,
+            "refused": 407,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 28.323721885681152,
+            "max": 0.20326995849609375
+        },
+        "sign": {
+            "ok": 1667,
+            "refused": 3,
+            "unexpected": 0,
+            "skipped": 972,
+            "time": 220.6371169090271,
+            "max": 3.4472429752349854
+        },
+        "signtoken": {
+            "ok": 81,
+            "refused": 208,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 5.934859991073608,
+            "max": 1.3338878154754639
+        },
+        "suspend": {
+            "ok": 47,
+            "refused": 3,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 0.09220504760742188,
+            "max": 0.00814509391784668
+        },
+        "tokens": {
+            "ok": 106,
+            "refused": 0,
+            "unexpected": 0,
+            "skipped": 0,
+            "time": 0.22852420806884766,
+            "max": 0.00906991958618164
+        }
+    },
+    "errors": [],
+    "violations": [],
+    "unexpected": 0,
+    "operations": 18374,
+    "elapsed": 316.2337419986725,
+    "options": {
+        "students": "400",
+        "promotions": "3",
+        "populate": "50",
+        "ops": "8000",
+        "seed": "33",
+        "workers": "6",
+        "latency": "15",
+        "norender": true,
+        "json": "\/home\/user\/bench\/these-charge-corrige.json",
+        "focus": 0,
+        "help": false
+    },
+    "dossiers": 382
+}
