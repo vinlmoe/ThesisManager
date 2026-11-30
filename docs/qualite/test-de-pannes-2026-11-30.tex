@@ -69,7 +69,7 @@ Version testée : branche \code{main}, commit \code{218e6f1} (\code{mod_these} 0
 \grav{gray} & Signature sur place : la ligne d'historique «~signé sur place~» est écrite après
   l'opération & corrigé \\
 \grav{gray} & Validation de l'éligibilité : le jury est prévenu après l'opération ; interrompue
-  entre les deux, la notification reste à faire à la main & piste \\
+  entre les deux, la notification reste à faire à la main & corrigé \\
 \grav{gray} & Courriels aux destinataires sans compte : envoyés après la transaction ; un arrêt à
   cet instant les perd & piste \\
 \bottomrule
@@ -169,20 +169,30 @@ enregistre les signatures. Un arrêt entre les deux gardait la signature, avec l
 vérifié l'identité (champ \code{verifiedby}, et ligne «~identité vérifiée~» écrite à l'étape
 précédente), mais sans cette ligne. Elle est maintenant écrite dans l'opération.
 
+\subsection{Notification du jury à la validation de l'éligibilité}
+
+\code{review.php} prévient le jury après l'opération qui valide le dossier. Interrompue entre les
+deux, le dossier est validé et aucun membre n'est prévenu ; rien ne le rattrapait, sinon la DEVE
+depuis la page des liens d'accès du jury. Un arrêt au milieu de l'envoi se reprenait déjà bien :
+chaque membre porte la date de sa notification, et ceux qui l'ont reçue sont sautés.
+
+\textbf{Correction.} L'opération de validation met en file une tâche ponctuelle
+(\texttt{task\textbackslash notify\_jury}), annulée avec elle si elle échoue. La tâche passe cinq
+minutes plus tard et prévient les membres qui ne l'ont pas été ; elle ne fait rien si la page a fini
+son travail, ou si le dossier a été renvoyé, clos ou abandonné entre-temps. Elle ne porte que
+l'identifiant du dossier : les liens d'accès sont créés à l'envoi, jamais stockés.
+
 \subsection{Pistes non corrigées}
 
 \begin{itemize}
-  \item \textbf{Notification du jury à la validation de l'éligibilité} (\code{review.php}). Elle
-    suit l'opération de validation. Interrompue entre les deux, le dossier est validé et aucun
-    membre n'est prévenu ; la page des liens d'accès du jury permet de l'envoyer, et chaque
-    membre porte la date de sa notification. Un arrêt au milieu de l'envoi se reprend bien : les
-    membres déjà prévenus sont sautés.
   \item \textbf{Courriels directs} (\code{messaging::flush_pending()}). Les courriels aux
     destinataires sans compte (signataires extérieurs, jury) sont retenus pendant l'opération et
     envoyés après la validation de la transaction, ce qui évite d'envoyer un lien que
     l'annulation rendrait faux. Un arrêt entre la validation et l'envoi les perd ; le lien de
     signature se renvoie par le bouton prévu, et la relance des signataires par la tâche
-    planifiée le rattrape.
+    planifiée le rattrape. Rendre ces envois durables demanderait de garder les messages en base
+    jusqu'à leur départ, donc d'y écrire en clair des liens de signature dont seule l'empreinte
+    est conservée aujourd'hui : c'est un choix de sécurité, laissé ouvert.
   \item \textbf{Effacement des références d'un membre du personnel}
     (\texttt{privacy\textbackslash provider}). Plusieurs mises à jour sans transaction commune ;
     chacune ne touche que les lignes qui citent encore le compte, donc la relance termine.
@@ -311,7 +321,8 @@ Tableau de bord directeur (20 dossiers) & 0,18~s & 52 \\
   \item Banc de charge sur le code corrigé, machine libre : 400 étudiants, trois promotions, six
     processus, 18\,374 opérations en 316~s, aucune erreur inattendue, aucun invariant violé.
     L'opération \code{savedefense} du banc suit la page corrigée.
-  \item Suites PHPUnit : 334 tests de \code{mod_these} et 37 de \code{mod_thesesynthesis} passent.
+  \item Suites PHPUnit : 337 tests de \code{mod_these}, dont trois nouveaux
+    (\code{interrupted_procedures_test}), et 37 de \code{mod_thesesynthesis} passent.
     \code{phpcs} ne signale rien sur les fichiers modifiés.
   \item Parcours par l'interface (les dix-neuf processus des deux dépôts) : 179 étapes passent sur
     le code corrigé comme sur \code{main}. Les deux étapes en échec sont les mêmes avant et après
@@ -320,8 +331,13 @@ Tableau de bord directeur (20 dossiers) & 0,18~s & 52 \\
     \code{download.moodle.org}, affiche en anglais.
 \end{itemize}
 
-Ne sont pas couverts par un test automatique : l'atomicité elle-même, qu'un test PHPUnit, exécuté
-dans une transaction, ne peut pas observer. Elle est vérifiée par le banc de pannes.
+L'atomicité est désormais couverte par des tests automatiques
+(\code{interrupted_procedures_test}) : une base de données de test qui échoue à sa $k$-ième écriture
+(\code{tests/fixtures/failing_database.php}) est placée devant la vraie le temps d'un appel, et le
+test vérifie que rien n'a été écrit. Les tests de la validation des études et de la création d'un
+dossier échouent sur le code d'avant correction ; un troisième vérifie la tâche de notification du
+jury. Les réponses au questionnaire, enregistrées par la page \code{defense.php}, ne sont
+vérifiées que par le banc de pannes.
 
 \section{Reproduire}
 

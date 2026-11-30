@@ -89,6 +89,9 @@ class reviews {
                 defense_scheduled::create_from_dossier($dossier, $context, $userid, [
                     'defensedate' => (int) $dossier->defensedate,
                 ])->trigger();
+                // Le jury est prévenu par la page, après cette opération : si elle n'y parvient pas,
+                // cette tâche, mise en file avec la validation, prévient les membres restants.
+                \mod_these\task\notify_jury::queue((int) $dossier->id);
             }
             signatures::refresh_signatures($context, $dossier);
             $agentdoctypes = [];

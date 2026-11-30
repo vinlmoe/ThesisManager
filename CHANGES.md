@@ -37,6 +37,16 @@ procédure s'arrête en cours de route. Pas de changement de schéma ;
   relance avec le même fichier.
 - **Signature sur place : ligne d'historique écrite dans l'opération** qui
   enregistre les signatures, et non après.
+- **Jury prévenu même si la page de validation s'arrête.** La validation de
+  l'éligibilité met en file, dans son opération, une tâche ponctuelle
+  (`task\notify_jury`) qui passe cinq minutes plus tard et prévient les
+  membres du jury que la page n'aurait pas prévenus. Elle ne fait rien si tous
+  l'ont été, ou si le dossier a été renvoyé, clos ou abandonné. Elle ne porte
+  que l'identifiant du dossier : aucun lien d'accès n'est stocké.
+- Tests `interrupted_procedures_test` : une base de données de test qui échoue
+  à sa k-ième écriture (`tests/fixtures/failing_database.php`) vérifie qu'une
+  validation des études ou une création de dossier interrompues ne laissent
+  rien.
 - Banc d'injection de pannes (`docs/qualite/pannes/`) : pilote de base de
   données qui arrête un traitement à sa k-ième écriture, trace des écritures de
   chaque page, coupures au hasard des opérations du banc de charge.
