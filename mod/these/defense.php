@@ -133,22 +133,27 @@ $mform->set_data($formdata);
 if ($mform->is_cancelled()) {
     redirect($viewurl);
 } else if ($data = $mform->get_data()) {
-    // Réponses au questionnaire, enregistrées avec le brouillon comme à la soumission.
-    if ($questions) {
-        these_save_answers($dossier, $questions, $data);
-    }
     $submit = !empty($data->submitdefense);
-    // Manuscrit enregistré dans l'opération, sous le verrou du dossier (double envoi du formulaire).
-    these_save_defense(
-        $these,
-        $cm,
-        $dossier,
-        $data,
-        $submit,
-        $USER->id,
-        $submit ? these_signature_from_form($data) : null,
-        ['manuscript' => $data->manuscript]
-    );
+    // Réponses au questionnaire et dossier de soutenance enregistrés dans une même opération, sous le
+    // verrou du dossier : un formulaire périmé (dossier soumis ou validé entre-temps) est refusé
+    // avant d'avoir modifié les réponses, et un enregistrement interrompu n'en écrit aucune.
+    these_dossier_operation($dossier, function () use ($these, $cm, $dossier, $questions, $data, $submit, $USER) {
+        // Réponses au questionnaire, enregistrées avec le brouillon comme à la soumission.
+        if ($questions) {
+            these_save_answers($dossier, $questions, $data);
+        }
+        // Manuscrit enregistré dans l'opération (double envoi du formulaire).
+        these_save_defense(
+            $these,
+            $cm,
+            $dossier,
+            $data,
+            $submit,
+            $USER->id,
+            $submit ? these_signature_from_form($data) : null,
+            ['manuscript' => $data->manuscript]
+        );
+    });
     redirect(
         $viewurl,
         get_string($submit ? 'defensesubmittedmsg' : 'draftsaved', 'mod_these'),

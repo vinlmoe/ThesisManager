@@ -1,0 +1,346 @@
+% Test de pannes de mod_these : procédures interrompues en cours de route, et montée en charge.
+% Compilation : latexmk -pdf test-de-pannes-2026-11-30.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,xcolor,hyperref}
+\usepackage[margin=2.2cm]{geometry}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\grav}[1]{\textbf{\textcolor{#1}{\textbullet}}}
+\title{Test de pannes de \code{mod_these} : procédures interrompues et forte charge}
+\author{Sébastien Lefebvre}
+\date{30 novembre 2026}
+
+\begin{document}
+\maketitle
+
+\section{Question posée}
+
+Le banc de charge (\code{tools/stresstest}) et le test des parcours éprouvent le circuit quand
+chaque action va au bout. Ce test pose la question inverse : que reste-t-il en base quand une
+procédure \emph{ne va pas au bout} ? Une requête peut s'arrêter au milieu pour des raisons
+banales : délai d'exécution dépassé, mémoire épuisée, serveur redémarré, erreur de la base, dossier
+retenu par une autre personne au même instant. La seconde partie rejoue le banc de charge à un
+volume supérieur.
+
+Version testée : branche \code{main}, commit \code{218e6f1} (\code{mod_these} 0.26.1,
+\code{mod_thesesynthesis} 0.8.2, 2026112900), sur Moodle~4.5.16, PHP~8.3, PostgreSQL~16.
+
+\section{Méthode}
+
+\begin{itemize}
+  \item \textbf{Pilote d'injection.} Un pilote de base de données dérivé de celui de Moodle
+    (\code{pannes/faulty_native_moodle_database.php}) compte les écritures de chaque traitement,
+    note si une transaction est ouverte, et peut l'arrêter juste avant la $k$-ième écriture :
+    processus tué (\code{SIGKILL}), script terminé comme par un délai d'exécution dépassé, ou
+    erreur d'écriture renvoyée au code appelant. Le module n'est pas modifié pour le test.
+  \item \textbf{Carte des écritures.} Les dix parcours \code{these1} à \code{these10} du test des
+    parcours (Playwright, par l'interface) ont été rejoués avec la trace activée : 49 requêtes qui
+    écrivent, sur 17 pages, 608 écritures. Une page dont les écritures dans les tables du module se
+    font en plusieurs temps est une candidate. Une lecture statique complète la trace
+    (\code{pannes/static_scan.php} : fonctions à plusieurs écritures sans transaction, appelants
+    remontés à la main).
+  \item \textbf{Coupures au hasard.} \code{pannes/these_fault.php} tire des opérations du banc de
+    charge (dépôt, validations, renvois, signatures par toutes les voies, documents,
+    procès-verbal, corrections, abandon, effacement RGPD\ldots) et arrête chacune, dans son propre
+    processus, à une écriture tirée au hasard. Après chaque arrêt, les invariants du banc sont
+    relus sur tous les dossiers, ainsi que les dossiers sans historique et les verrous restants.
+  \item \textbf{Coupures ciblées.} Les candidates de la carte sont rejouées une à une, coupées à
+    l'endroit qui sépare leurs écritures.
+\end{itemize}
+
+\section{Synthèse}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+& \textbf{Constat} & \textbf{État} \\
+\midrule
+\grav{red} & Validation des études (A6, DEFV) modifiée alors que le dossier est retenu par une autre
+  opération, ou requête interrompue : la validation est enregistrée, les signatures des documents
+  qui l'impriment restent valides, et l'enregistrer de nouveau ne les invalide plus & corrigé \\
+\grav{orange} & Dossier de soutenance : les réponses au questionnaire sont écrites avant
+  l'opération du dossier ; un formulaire périmé les efface sur un dossier qui n'est plus
+  modifiable & corrigé \\
+\grav{orange} & Import CSV des dossiers interrompu : une partie des lignes créée sans compte rendu,
+  un dossier sans historique & corrigé \\
+\grav{orange} & Création d'un dossier interrompue : dossier sans ligne «~créé~» à l'historique
+  & corrigé \\
+\grav{gray} & Signature sur place : la ligne d'historique «~signé sur place~» est écrite après
+  l'opération & corrigé \\
+\grav{gray} & Validation de l'éligibilité : le jury est prévenu après l'opération ; interrompue
+  entre les deux, la notification reste à faire à la main & corrigé \\
+\grav{gray} & Courriels aux destinataires sans compte : envoyés après la transaction ; un arrêt à
+  cet instant les perd & piste \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\grav{red}~intégrité des signatures, sans panne nécessaire ;
+\grav{orange}~état incohérent après un arrêt en cours de requête ou un formulaire périmé ;
+\grav{gray}~sans conséquence sur les données du dossier.
+
+\medskip
+Le cœur du circuit tient : sur 485 opérations arrêtées au hasard, toutes celles qui passent par
+\code{dossier_operation()} ne laissent rien, et le verrou du dossier est rendu. Les constats sont
+tous à la périphérie de cette façade : ce qui s'écrit juste avant d'y entrer, juste après en être
+sorti, ou sans y passer.
+
+\section{Constats}
+
+\subsection{Validation des études enregistrée sans invalider les signatures}
+
+La fiche signalétique et la partie administrative de la fiche d'agréments impriment la validation
+des études de l'étudiant (A6, DEFV), lue dans \code{these_a6}. Quand elle change,
+\code{a6::set_for_user()} invalide les signatures de ces documents sur les dossiers de l'étudiant
+(correctif de la version 0.26.1). Mais l'enregistrement de la validation et l'invalidation
+étaient deux écritures indépendantes : la première était validée avant que la seconde ne
+commence, dossier par dossier, sous le verrou de chacun.
+
+\textbf{Reproduction sans panne} (\code{pannes/a6_coupe.php}). Un dossier dont un document est
+signé et non scellé est retenu par une autre opération, par exemple un signataire en train de
+signer. La DEVE modifie la date de l'A6 : après dix secondes d'attente du verrou, la page répond
+«~Ce dossier est en cours de traitement par une autre action. Réessayez dans un instant.~». La validation est pourtant enregistrée avec la
+nouvelle date, et la signature est toujours valide. La DEVE recommence, comme le message l'y
+invite : l'enregistrement réussit, mais la valeur n'a plus changé, donc rien n'est invalidé. Le
+document signé n'imprime plus ce que le signataire a vu, sans trace.
+
+\textbf{Reproduction par coupure.} Même résultat quand le processus est tué après la première
+écriture : six signatures restées valides sur le dossier d'essai, et toujours valides après un
+nouvel enregistrement de la même valeur.
+
+\textbf{Correction.} La validation, l'invalidation des signatures et les lignes d'historique sont
+écrites dans une même transaction, annulée si l'une échoue.
+
+\textbf{Second passage.} Dossier retenu : la page répond que le dossier est en cours de
+traitement et la validation n'est pas enregistrée. Processus tué après la première écriture :
+rien n'est enregistré. Enregistrement normal ensuite : date modifiée et signatures invalidées.
+La validation groupée (\code{a6.php}) et l'import (\code{a6import.php}) traitent toujours les
+étudiants un par un ; arrêtés en cours de route, ils sont à relancer, ce qui termine désormais
+correctement l'étudiant sur lequel ils s'étaient arrêtés.
+
+\subsection{Réponses au questionnaire écrites avant l'opération}
+
+\code{defense.php} appelait \code{these_save_answers()}, puis \code{these_save_defense()}. Seule
+la seconde s'exécute sous le verrou du dossier, dans une transaction, après avoir vérifié que le
+dossier est encore dans l'état où l'étudiant l'a vu.
+
+\textbf{Reproduction} (\code{pannes/reponses_formulaire_perime.php}). Un formulaire lu quand le
+dossier était modifiable est envoyé alors que la soutenance a été déposée entre-temps (autre
+onglet, double envoi) : l'enregistrement est refusé (\code{dossierchanged}), mais les réponses du
+dossier ont déjà été remplacées par celles du formulaire périmé, ici effacées. Par coupure : la
+trace des parcours montre les trois réponses écrites une à une hors transaction avant
+l'opération ; un arrêt entre les deux les garde sans le reste du formulaire. Les réponses ne sont
+imprimées sur aucun document signé : le défaut touche les statistiques du questionnaire, pas les
+signatures.
+
+\textbf{Correction.} Les deux appels sont dans une même opération du dossier.
+
+\textbf{Second passage.} Le formulaire périmé est refusé et les réponses sont inchangées.
+
+\subsection{Import des dossiers interrompu}
+
+\code{import::import_rows()} crée les dossiers ligne par ligne ; chaque ligne insérait le dossier,
+puis sa ligne d'historique, sans transaction.
+
+\textbf{Reproduction} (\code{pannes/import_coupe.php}). Import de quarante dossiers, processus tué
+à la vingt-deuxième écriture : onze dossiers sont créés, le onzième sans historique (l'invariant
+«~historique vide~» du banc de charge). L'utilisateur n'a pas de compte rendu. Le même fichier
+importé de nouveau refuse les onze étudiants («~a déjà un dossier~») et crée les vingt-neuf
+autres ; le dossier sans historique le reste.
+
+\textbf{Correction.} Le dossier et sa ligne d'historique sont créés dans une transaction.
+L'import reste volontairement ligne par ligne : interrompu, il se relance avec le même fichier.
+
+\textbf{Second passage.} Dix dossiers créés, aucun sans historique ; la relance crée les trente
+autres.
+
+\subsection{Création d'un dossier}
+
+\code{dossiers::create_dossier()} (\code{create.php}, premier enregistrement du sujet par
+l'étudiant dans \code{subject.php}) insérait le dossier, puis la ligne «~créé~». Les deux
+campagnes de coupures au hasard l'ont trouvé seules : deux dossiers à l'historique vide. Les deux
+insertions sont désormais dans une transaction.
+
+\subsection{Signature sur place}
+
+Dans \code{sign.php}, la ligne d'historique «~signé sur place~» était écrite après l'opération qui
+enregistre les signatures. Un arrêt entre les deux gardait la signature, avec le compte qui a
+vérifié l'identité (champ \code{verifiedby}, et ligne «~identité vérifiée~» écrite à l'étape
+précédente), mais sans cette ligne. Elle est maintenant écrite dans l'opération.
+
+\subsection{Notification du jury à la validation de l'éligibilité}
+
+\code{review.php} prévient le jury après l'opération qui valide le dossier. Interrompue entre les
+deux, le dossier est validé et aucun membre n'est prévenu ; rien ne le rattrapait, sinon la DEVE
+depuis la page des liens d'accès du jury. Un arrêt au milieu de l'envoi se reprenait déjà bien :
+chaque membre porte la date de sa notification, et ceux qui l'ont reçue sont sautés.
+
+\textbf{Correction.} L'opération de validation met en file une tâche ponctuelle
+(\texttt{task\textbackslash notify\_jury}), annulée avec elle si elle échoue. La tâche passe cinq
+minutes plus tard et prévient les membres qui ne l'ont pas été ; elle ne fait rien si la page a fini
+son travail, ou si le dossier a été renvoyé, clos ou abandonné entre-temps. Elle ne porte que
+l'identifiant du dossier : les liens d'accès sont créés à l'envoi, jamais stockés.
+
+\subsection{Pistes non corrigées}
+
+\begin{itemize}
+  \item \textbf{Courriels directs} (\code{messaging::flush_pending()}). Les courriels aux
+    destinataires sans compte (signataires extérieurs, jury) sont retenus pendant l'opération et
+    envoyés après la validation de la transaction, ce qui évite d'envoyer un lien que
+    l'annulation rendrait faux. Un arrêt entre la validation et l'envoi les perd ; le lien de
+    signature se renvoie par le bouton prévu, et la relance des signataires par la tâche
+    planifiée le rattrape. Rendre ces envois durables demanderait de garder les messages en base
+    jusqu'à leur départ, donc d'y écrire en clair des liens de signature dont seule l'empreinte
+    est conservée aujourd'hui : c'est un choix de sécurité, laissé ouvert.
+  \item \textbf{Effacement des références d'un membre du personnel}
+    (\texttt{privacy\textbackslash provider}). Plusieurs mises à jour sans transaction commune ;
+    chacune ne touche que les lignes qui citent encore le compte, donc la relance termine.
+\end{itemize}
+
+\section{Ce qui tient}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}X r r r@{}}
+\toprule
+\textbf{Campagne de coupures au hasard} & \textbf{Opérations tirées} & \textbf{Arrêts effectifs}
+  & \textbf{Écarts} \\
+\midrule
+Graine 5, écriture 1 à 30 & 2\,500 & 194 & 0 \\
+Graine 9, écritures 1 à 6 privilégiées & 1\,500 & 291 & 2 (création) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Un arrêt n'est effectif que si l'opération tirée écrit au moins $k$ fois : les opérations refusées
+ou sans dossier dans l'état voulu n'en produisent pas. La première campagne a signalé une fois un
+verrou restant, relu aussitôt après l'arrêt du processus ; il ne reparaît pas quand le contrôle
+attend 0,3~s que PostgreSQL ferme la connexion tuée, ce qui rend le verrou.
+
+Sur les 17 pages tracées par les parcours, celles qui écrivent en plusieurs temps sont les cinq des
+constats (\code{a6import.php}, \code{defense.php}, \code{import.php}, \code{sign.php},
+\code{subject.php}) et l'import de l'annuaire du jury, dont chaque ligne est indépendante. Les
+validations et renvois (\code{review.php}), le rapport, les documents (génération et
+transmission), le procès-verbal, les corrections, la modification du dossier, les signatures par
+«~Mes signatures~» et par scan, et le transfert des paramètres écrivent en une transaction.
+
+\section{Forte charge}
+
+\subsection{Circuit : 1\,500 dossiers, huit processus}
+
+\code{tools/stresstest/stress.php} a été lancé sur un site neuf avec 1\,500 étudiants répartis en six
+promotions, huit processus simultanés, un délai aléatoire de 0 à 15~ms entre la lecture d'une page
+et son écriture, et le peuplement qui mène chaque dossier à une étape tirée au hasard :
+
+\begin{center}
+\code{stress.php --students=1500 --promotions=6 --populate=60 --ops=24000}\\
+\code{--seed=21 --workers=8 --latency=15 --norender}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+Opérations exécutées (peuplement compris) & 68\,124 \\
+\quad dont enregistrées & 41\,880 \\
+\quad dont refusées par un contrôle attendu (statut, acteur, dossier changé ou occupé\ldots) & 23\,143 \\
+\quad dont sans dossier dans l'état voulu & 3\,101 \\
+Erreurs inattendues (exception, avertissement PHP, \code{debugging()}) & 0 \\
+Invariants violés (par dossier après chaque opération, puis tous à la fin) & 0 \\
+Dossiers en fin de test (après suppressions de comptes et effacements RGPD) & 1\,449 \\
+Lignes d'historique, signatures, fichiers du module & 86\,119, 9\,829, 17\,493 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le test a duré 38 minutes sur quatre cœurs, que le banc de charge des stages occupait en même
+temps (charge moyenne de 26 à 35) : les durées par opération sont donc celles d'une machine
+saturée, et ne valent que par comparaison entre elles.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}X r r r r@{}}
+\toprule
+\textbf{Opération} & \textbf{Enregistrées} & \textbf{Refusées} & \textbf{Moyenne} & \textbf{Maximum} \\
+\midrule
+Validation d'une étape (\code{review}) & 12\,361 & 15\,513 & 0,16~s & 2,3~s \\
+Signature, toutes voies (\code{sign}) & 6\,529 & 43 & 0,25~s & 8,1~s \\
+Dossier de soutenance (\code{savedefense}) & 4\,032 & 545 & 0,56~s & 2,0~s \\
+Sujet (\code{savesubject}) & 3\,163 & 1\,292 & 0,04~s & 0,3~s \\
+Renvoi (\code{returndossier}) & 2\,297 & 122 & 0,09~s & 0,9~s \\
+Abandon (\code{cancel}) & 1\,836 & 52 & 0,04~s & 5,8~s \\
+Documents de soutenance (\code{documents}) & 1\,002 & 80 & 4,2~s & 18,1~s \\
+Procès-verbal (\code{minutes}) & 216 & 804 & 0,06~s & 6,4~s \\
+Demande RGPD (\code{privacy}) & 295 & 0 & 0,48~s & 23,1~s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Deux opérations sortent du lot. La génération des documents de soutenance produit plusieurs PDF
+sous le verrou du dossier : 4~s en moyenne et jusqu'à 18~s ici, pendant lesquelles toute autre
+action sur ce dossier attend, puis est refusée au bout de dix secondes (\og dossier en cours de
+traitement\fg{}). Les maxima de plusieurs secondes de l'abandon, du procès-verbal et de la
+signature s'expliquent vraisemblablement par ces attentes, que le banc ne distingue pas du
+traitement. Sur la machine libre (second passage, section~\ref{sec:verif}), la génération reste l'opération la
+plus longue du circuit : 0,95~s en moyenne, 6~s au maximum. C'est le premier endroit à regarder si
+des utilisateurs signalent ce message.
+L'effacement RGPD d'un étudiant prend lui aussi le verrou de chacun de ses dossiers.
+
+\subsection{Pages lourdes sur ce jeu de données}
+
+\code{tools/stresstest/perf.php}, lancé ensuite sur la machine libre (1\,449 dossiers, six promotions,
+moyenne de trois essais après une requête de chauffe) :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}X r r@{}}
+\toprule
+\textbf{Page} & \textbf{Temps} & \textbf{Lectures en base} \\
+\midrule
+Tableau de bord DEVE d'une promotion (238 dossiers) & 0,31~s & 63 \\
+Tableau de bord DEVE, filtre ou recherche & 0,27~s & 62 \\
+Planning & 0,24~s & 58 \\
+Export du registre (CSV) & 0,24~s & -- \\
+Dossier au plus long historique (211 entrées) & 0,28~s & 127 \\
+Suivi des thèses, six promotions & 0,36~s & 158 \\
+Suivi des thèses (agent DEVE) & 0,35~s & 169 \\
+Suivi : planning & 0,29~s & 137 \\
+Mes signatures (DEVE, agent, directeur) & 0,14 à 0,25~s & 28 à 72 \\
+Tableau de bord directeur (20 dossiers) & 0,18~s & 52 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+À ce volume, aucune page ne dépasse 0,4~s ni 170 lectures en base.
+
+
+
+\section{Vérifications après correction}
+\label{sec:verif}
+
+\begin{itemize}
+  \item Les reproductions des constats, rejouées sur le code corrigé, donnent les seconds passages
+    décrits plus haut.
+  \item Banc de charge sur le code corrigé, machine libre : 400 étudiants, trois promotions, six
+    processus, 18\,374 opérations en 316~s, aucune erreur inattendue, aucun invariant violé.
+    L'opération \code{savedefense} du banc suit la page corrigée.
+  \item Suites PHPUnit : 337 tests de \code{mod_these}, dont trois nouveaux
+    (\code{interrupted_procedures_test}), et 37 de \code{mod_thesesynthesis} passent.
+    \code{phpcs} ne signale rien sur les fichiers modifiés.
+  \item Parcours par l'interface (les dix-neuf processus des deux dépôts) : 179 étapes passent sur
+    le code corrigé comme sur \code{main}. Les deux étapes en échec sont les mêmes avant et après
+    correction ; elles cherchent un bouton au libellé français de Moodle (\og Modifier\fg{},
+    \og Télécharger\fg{}), que le site de test, installé sans paquet de langue faute d'accès à
+    \code{download.moodle.org}, affiche en anglais.
+\end{itemize}
+
+L'atomicité est désormais couverte par des tests automatiques
+(\code{interrupted_procedures_test}) : une base de données de test qui échoue à sa $k$-ième écriture
+(\code{tests/fixtures/failing_database.php}) est placée devant la vraie le temps d'un appel, et le
+test vérifie que rien n'a été écrit. Les tests de la validation des études et de la création d'un
+dossier échouent sur le code d'avant correction ; un troisième vérifie la tâche de notification du
+jury. Les réponses au questionnaire, enregistrées par la page \code{defense.php}, ne sont
+vérifiées que par le banc de pannes.
+
+\section{Reproduire}
+
+Le pilote, les scripts et leur mode d'emploi sont dans \code{docs/qualite/pannes/}.
+
+\end{document}

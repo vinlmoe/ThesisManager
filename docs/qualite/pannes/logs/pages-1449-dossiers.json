@@ -1,0 +1,167 @@
+{
+    "dossiers": 1449,
+    "pages": [
+        {
+            "user": "stressdeve",
+            "page": "Tableau de bord DEVE (promotion 1)",
+            "path": "\/mod\/these\/dashboard.php?id=2",
+            "time": 0.3134166399637858,
+            "reads": 63,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Tableau de bord DEVE, filtre « actif »",
+            "path": "\/mod\/these\/dashboard.php?id=2&status=40",
+            "time": 0.2622194290161133,
+            "reads": 62,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Tableau de bord DEVE, recherche",
+            "path": "\/mod\/these\/dashboard.php?id=2&search=Etude",
+            "time": 0.26541439692179364,
+            "reads": 62,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Planning",
+            "path": "\/mod\/these\/planning.php?id=2",
+            "time": 0.2434233029683431,
+            "reads": 58,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Export du registre (CSV)",
+            "path": "\/mod\/these\/export.php?id=2&dataformat=csv",
+            "time": 0.24063332875569662,
+            "reads": null,
+            "writes": null,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Mes signatures (DEVE)",
+            "path": "\/mod\/these\/mysignatures.php",
+            "time": 0.18342034022013345,
+            "reads": 28,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Dossier au plus long historique (211 entrées)",
+            "path": "\/mod\/these\/dossier.php?id=5&dossierid=42",
+            "time": 0.27940527598063153,
+            "reads": 127,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Suivi des thèses",
+            "path": "\/mod\/thesesynthesis\/view.php?id=1",
+            "time": 0.3608563741048177,
+            "reads": 158,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Suivi des thèses, recherche",
+            "path": "\/mod\/thesesynthesis\/search.php?id=1&q=Etude&search=1",
+            "time": 0.3075864315032959,
+            "reads": 119,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdeve",
+            "page": "Suivi : planning",
+            "path": "\/mod\/thesesynthesis\/planning.php?id=1",
+            "time": 0.28868428866068524,
+            "reads": 137,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressagent1",
+            "page": "Mes signatures (agent DEVE)",
+            "path": "\/mod\/these\/mysignatures.php",
+            "time": 0.24627105394999185,
+            "reads": 72,
+            "writes": 1,
+            "status": 200
+        },
+        {
+            "user": "stressagent1",
+            "page": "Suivi des thèses (agent DEVE)",
+            "path": "\/mod\/thesesynthesis\/view.php?id=1",
+            "time": 0.34872786204020184,
+            "reads": 169,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stresslib",
+            "page": "Tableau de bord bibliothèque",
+            "path": "\/mod\/these\/dashboard.php?id=2",
+            "time": 0.24136503537495932,
+            "reads": 52,
+            "writes": 1,
+            "status": 200
+        },
+        {
+            "user": "stressviewall",
+            "page": "Tableau de bord scolarité (viewall)",
+            "path": "\/mod\/these\/dashboard.php?id=2",
+            "time": 0.1737689177195231,
+            "reads": 59,
+            "writes": 1,
+            "status": 200
+        },
+        {
+            "user": "stressdir41",
+            "page": "Tableau de bord directeur (20 dossiers)",
+            "path": "\/mod\/these\/dashboard.php?id=2",
+            "time": 0.182970921198527,
+            "reads": 52,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdir41",
+            "page": "Mes signatures (directeur)",
+            "path": "\/mod\/these\/mysignatures.php",
+            "time": 0.13597710927327475,
+            "reads": 28,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stressdir41",
+            "page": "Suivi des thèses (directeur)",
+            "path": "\/mod\/thesesynthesis\/view.php?id=1",
+            "time": 0.22983773549397787,
+            "reads": 116,
+            "writes": 0,
+            "status": 200
+        },
+        {
+            "user": "stresss100",
+            "page": "Mon dossier (étudiant au plus long historique)",
+            "path": "\/mod\/these\/view.php?id=5",
+            "time": 0.20985802014668783,
+            "reads": 69,
+            "writes": 1,
+            "status": 200
+        }
+    ]
+}

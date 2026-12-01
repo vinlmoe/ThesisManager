@@ -86,8 +86,11 @@ class dossiers {
             'timecreated' => $now,
             'timemodified' => $now,
         ];
+        // Le dossier et la première ligne de son historique sont créés ensemble.
+        $transaction = $DB->start_delegated_transaction();
         $dossier->id = $DB->insert_record('these_dossier', $dossier);
         self::log($dossier->id, $actorid, 'created', THESE_STATUS_DRAFT, THESE_STATUS_DRAFT);
+        $transaction->allow_commit();
 
         $dossier = $DB->get_record('these_dossier', ['id' => $dossier->id], '*', MUST_EXIST);
         if ($context = dossier_event::context_for($dossier)) {
