@@ -30,3 +30,11 @@ docs/ged/*.toc
 .idea/
 .vscode/
 *.swp
+
+# Études : PDF et fichiers de compilation non versionnés.
+docs/etudes/*.pdf
+docs/etudes/*.aux
+docs/etudes/*.log
+docs/etudes/*.out
+docs/etudes/*.fls
+docs/etudes/*.fdb_latexmk
