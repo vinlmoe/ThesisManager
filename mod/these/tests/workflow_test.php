@@ -144,10 +144,10 @@ final class workflow_test extends these_testcase {
         $sink->clear();
 
         // Étape 5 : confirmation de soutenance de l'étudiant, une convocation par membre du jury, PV, et
-        // les documents de l'établissement disponibles (ici le dépôt de sujet et l'attestation de
-        // conformité, les autres n'ayant pas été renseignés par ce raccourci de test).
+        // les documents de l'établissement disponibles (ici le dépôt de sujet, les autres n'ayant pas été
+        // renseignés par ce raccourci de test ; l'attestation de conformité est une option du circuit).
         $files = these_generate_documents($this->these, $this->context, $dossier, $this->deve->id);
-        $this->assertCount(8, $files);
+        $this->assertCount(7, $files);
         $names = array_map(function ($file) {
             return $file->get_filename();
         }, $files);
@@ -186,6 +186,35 @@ final class workflow_test extends these_testcase {
         $this->assertStringContainsString(\core_text::strtolower(get_string('mentionfelicitations', 'mod_these')), $body);
         $this->assertNull(these_step_actor($dossier->status));
         $this->assertTrue($DB->record_exists('these_log', ['dossierid' => $dossier->id, 'logaction' => 'closed']));
+    }
+
+    /**
+     * Attestation de conformité de la bibliothèque : une option du circuit, désactivée d'origine. Sans
+     * elle, aucun document n'est produit ni attendu ; avec elle, l'attestation est disponible dès que le
+     * manuscrit est déclaré conforme et fait partie des documents générés.
+     */
+    public function test_conformity_attestation_is_optional(): void {
+        $this->setup_activity();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_CONFORM, 'directorid' => $this->director->id,
+            'defensedate' => time() + 10 * DAYSECS,
+        ]);
+        $names = function () use ($dossier): array {
+            return array_map(function ($file) {
+                return $file->get_filename();
+            }, these_generate_documents($this->these, $this->context, $dossier, $this->deve->id));
+        };
+
+        $this->assertFalse(\mod_these\local\scopesettings::conformity_attestation($dossier));
+        $this->assertSame([], \mod_these\local\signatures::document_slots($dossier, 'conformity'));
+        $this->assertFalse(these_document_available($dossier, 'conformity'));
+        $this->assertNotContains(these_document_filename('conformity'), $names());
+
+        \mod_these\local\scopesettings::set(these_settings_scope($this->these), ['conformityattestation' => 1]);
+        $this->assertTrue(\mod_these\local\scopesettings::conformity_attestation($dossier));
+        $this->assertSame(['library'], \mod_these\local\signatures::document_slots($dossier, 'conformity'));
+        $this->assertTrue(these_document_available($dossier, 'conformity'));
+        $this->assertContains(these_document_filename('conformity'), $names());
     }
 
     /**

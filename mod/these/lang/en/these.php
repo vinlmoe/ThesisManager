@@ -347,8 +347,7 @@ $string['reviewdevedefense'] = 'Validate the defence file (registrar)';
 $string['reviewdevedefense_help'] = 'Assign the number, set the date, room and jury: the manuscript then goes to the library. '
     . 'If the proposed time is not available, ask the student for another date ("Request another date") without returning the file.';
 $string['reviewlibraryconformity'] = 'Check manuscript compliance';
-$string['reviewlibraryconformity_help'] = 'Check the manuscript format, presentation standards and legal deposit requirements. '
-    . 'Validation issues the compliance certificate; a non-compliant manuscript is returned to the student with the reason.';
+$string['reviewlibraryconformity_help'] = 'Check the manuscript format, presentation standards and legal deposit requirements. A non-compliant manuscript is returned to the student with the reason. When the circuit provides for it, validation issues the compliance certificate.';
 $string['validatedirectorsubject'] = 'Approve the subject';
 $string['validatedevesubject'] = 'Register the subject';
 $string['validatelibrarysubject'] = 'Record the handling';
@@ -1610,3 +1609,9 @@ $string['ba6school'] = 'In which school did you validate your A6?';
 $string['ba6notyet'] = 'I have not validated my A6 yet.';
 $string['contractagreed'] = 'I confirm that the confidentiality, the embargo and the diffusion terms of my thesis have been discussed and validated with my thesis supervisor.';
 $string['contractagreedrequired'] = 'Confirm that these choices have been validated with your thesis supervisor.';
+
+// Optional compliance certificate.
+$string['settingsconformity'] = 'Manuscript compliance';
+$string['settingsconformityattestation'] = 'Compliance certificate';
+$string['settingsconformityattestationlabel'] = 'The library issues a signed compliance certificate';
+$string['settingsconformityattestation_help'] = 'When ticked, the validation of the manuscript compliance by the library signs a compliance certificate, added to the file. Otherwise the library validates compliance without a certificate.';

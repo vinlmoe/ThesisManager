@@ -85,6 +85,15 @@ class scopesettings_form extends base_form {
         $mform->setType('defenserooms', PARAM_TEXT);
         $mform->addHelpButton('defenserooms', 'settingsdefenserooms', 'mod_these');
 
+        $mform->addElement('header', 'conformityheader', get_string('settingsconformity', 'mod_these'));
+        $mform->addElement(
+            'advcheckbox',
+            'conformityattestation',
+            get_string('settingsconformityattestation', 'mod_these'),
+            get_string('settingsconformityattestationlabel', 'mod_these')
+        );
+        $mform->addHelpButton('conformityattestation', 'settingsconformityattestation', 'mod_these');
+
         $mform->addElement('header', 'digestheader', get_string('settingsdigest', 'mod_these'));
         $mform->addElement(
             'advcheckbox',

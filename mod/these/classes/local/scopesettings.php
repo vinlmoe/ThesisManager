@@ -90,6 +90,8 @@ class scopesettings {
             'datenoticeweeks' => 8,
             'defenserooms' => '',
             'weeklydigest' => 1,
+            // Attestation de conformité du manuscrit délivrée par la bibliothèque : document facultatif.
+            'conformityattestation' => 0,
         ] + self::text_defaults();
     }
 
@@ -363,6 +365,24 @@ class scopesettings {
         global $DB;
         $these = $DB->get_record('these', ['id' => $dossier->theseid], '*', MUST_EXIST);
         return self::for_these($these);
+    }
+
+    /**
+     * La bibliothèque délivre-t-elle une attestation de conformité du manuscrit, signée à son contrôle ?
+     * Sans cette option, elle déclare seulement le manuscrit conforme : aucun document n'est produit
+     * ni attendu.
+     *
+     * @param stdClass $dossier
+     * @return bool
+     */
+    public static function conformity_attestation(stdClass $dossier) {
+        $key = 'conformity_' . (int) $dossier->theseid;
+        $enabled = self::cache()->get($key);
+        if ($enabled === false) {
+            $enabled = empty(self::for_dossier($dossier)['conformityattestation']) ? 0 : 1;
+            self::cache()->set($key, $enabled);
+        }
+        return (bool) $enabled;
     }
 
     /**

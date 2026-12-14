@@ -351,8 +351,7 @@ $string['reviewdevedefense_help'] = "Attribuez le numéro, arrêtez la date, la 
     . "bibliothèque. Si l'horaire proposé n'est pas disponible, demandez une autre date à l'étudiant (« Demander une autre date ») "
     . "sans renvoyer le dossier.";
 $string['reviewlibraryconformity'] = 'Contrôler la conformité du manuscrit';
-$string['reviewlibraryconformity_help'] = "Vérifiez la forme du manuscrit, les normes de présentation et les conditions du dépôt légal. "
-    . "La validation délivre l'attestation de conformité ; un manuscrit non conforme est renvoyé à l'étudiant avec le motif.";
+$string['reviewlibraryconformity_help'] = 'Vérifiez la forme du manuscrit, les normes de présentation et les conditions du dépôt légal. Un manuscrit non conforme est renvoyé à l\'étudiant avec le motif. Si le circuit le prévoit, la validation délivre l\'attestation de conformité.';
 $string['validatedirectorsubject'] = 'Valider le sujet';
 $string['validatedevesubject'] = 'Enregistrer le sujet';
 $string['validatelibrarysubject'] = 'Enregistrer la prise en charge';
@@ -1621,3 +1620,9 @@ $string['ba6school'] = 'Dans quelle école avez-vous validé votre A6 ?';
 $string['ba6notyet'] = 'Je n\'ai pas encore validé mon A6.';
 $string['contractagreed'] = 'Je confirme que la confidentialité, l\'embargo et les modalités de diffusion de ma thèse ont été discutés et validés avec mon directeur de thèse.';
 $string['contractagreedrequired'] = 'Confirmez que ces choix ont été validés avec votre directeur de thèse.';
+
+// Attestation de conformité en option.
+$string['settingsconformity'] = 'Conformité du manuscrit';
+$string['settingsconformityattestation'] = 'Attestation de conformité';
+$string['settingsconformityattestationlabel'] = 'La bibliothèque délivre une attestation de conformité signée';
+$string['settingsconformityattestation_help'] = 'Si la case est cochée, la validation de la conformité du manuscrit par la bibliothèque signe une attestation de conformité, jointe au dossier. Sinon, la bibliothèque valide la conformité sans attestation.';
