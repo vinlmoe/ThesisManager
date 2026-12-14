@@ -252,7 +252,7 @@ $string['juryjuror'] = 'Teacher of the institution';
 $string['juryjuror_help'] = 'If the member is a teacher of the institution, choose them in this list, kept by the registrar: their name, status, institution and email are taken from the directory, with nothing to type. For anyone else (another institution, university, practitioner, guest), leave "Someone else" and fill in the fields that follow.';
 $string['juryexternal'] = '— Someone else (to enter below) —';
 $string['jurystatus'] = 'Status';
-$string['jurystatus_help'] = 'Body of the jury member. Among academic staff, only HDR associate professors, professors and emeriti can chair; for a hospital professor, a research fellow or a research director, the registrar checks eligibility.';
+$string['jurystatus_help'] = 'Body of the jury member. Among academic staff, only HDR associate professors, professors and emeriti can chair; for a hospital practitioner, a research fellow or a research director, the registrar checks eligibility.';
 $string['jurystatusir'] = 'Research engineer';
 $string['jurystatusmcf'] = 'Associate professor';
 $string['jurystatusmcfhdr'] = 'Associate professor (HDR)';
@@ -1527,7 +1527,7 @@ $string['messageprovider:juryconvocation'] = 'Defence notices and jury designati
 $string['messageprovider:digest'] = 'Registrar weekly digest';
 
 // Manually entered jury: closed list of statuses.
-$string['jurymemberstatusph'] = 'Hospital professor (PH), with or without HDR';
+$string['jurymemberstatusph'] = 'Hospital practitioner (PH), with or without HDR';
 $string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
 $string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
 

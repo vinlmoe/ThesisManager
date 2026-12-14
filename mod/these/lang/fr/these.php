@@ -253,7 +253,7 @@ $string['juryjuror'] = 'Enseignant de l\'établissement';
 $string['juryjuror_help'] = 'Si le membre est un enseignant de l\'établissement, choisissez-le dans cette liste, tenue par la DEVE : son nom, son statut, son établissement et son courriel sont repris de l\'annuaire, sans ressaisie. Pour toute autre personne (autre établissement, université, praticien, invité), laissez « Autre personne » et renseignez les champs qui suivent.';
 $string['juryexternal'] = '— Autre personne (à saisir ci-dessous) —';
 $string['jurystatus'] = 'Statut';
-$string['jurystatus_help'] = 'Corps du membre du jury. Parmi les enseignants-chercheurs, seuls les maîtres de conférences HDR, les professeurs et les émérites peuvent présider ; pour un professeur hospitalier, un chargé ou un directeur de recherche, la DEVE vérifie l\'éligibilité.';
+$string['jurystatus_help'] = 'Corps du membre du jury. Parmi les enseignants-chercheurs, seuls les maîtres de conférences HDR, les professeurs et les émérites peuvent présider ; pour un praticien hospitalier, un chargé ou un directeur de recherche, la DEVE vérifie l\'éligibilité.';
 $string['jurystatusir'] = 'Ingénieur de recherche';
 $string['jurystatusmcf'] = 'Maître de conférences';
 $string['jurystatusmcfhdr'] = 'Maître de conférences HDR';
@@ -1538,7 +1538,7 @@ $string['messageprovider:juryconvocation'] = 'Convocations de soutenance et dés
 $string['messageprovider:digest'] = 'Récapitulatif hebdomadaire de la DEVE';
 
 // Jury saisi à la main : liste fermée des statuts.
-$string['jurymemberstatusph'] = 'Professeur hospitalier (PH), avec ou sans HDR';
+$string['jurymemberstatusph'] = 'Praticien hospitalier (PH), avec ou sans HDR';
 $string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
 $string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
 

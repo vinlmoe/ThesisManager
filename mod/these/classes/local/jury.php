@@ -447,7 +447,7 @@ class jury {
      * Éligibilité d'un membre du jury à son rôle : un invité ou le directeur ne votent pas ; un statut
      * de l'annuaire qui ne permet pas de présider (voir jurors::can_preside()) est refusé à la
      * présidence ; l'éligibilité des autres membres votants est validée par la DEVE, y compris celle
-     * d'un président professeur hospitalier, chargé ou directeur de recherche. Seul un membre repris de
+     * d'un président praticien hospitalier, chargé ou directeur de recherche. Seul un membre repris de
      * l'annuaire avant la saisie manuelle est éligible d'office.
      *
      * @param stdClass $member

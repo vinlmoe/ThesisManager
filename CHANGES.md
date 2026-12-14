@@ -50,7 +50,7 @@ délai du circuit et l'attestation de conformité ; `mod_thesesynthesis` est inc
   courriel repris de sa fiche, éligible d'office) ; toute autre personne se
   saisit : nom, statut, établissement et courriel. Le statut
   est demandé à tous (seul un invité peut ne pas en avoir), dans la liste des
-  statuts de l'annuaire, à laquelle s'ajoutent professeur hospitalier (PH),
+  statuts de l'annuaire, à laquelle s'ajoutent praticien hospitalier (PH),
   chargé de recherche (CR) et directeur de recherche (DR) ; pas de statut
   libre. La règle de présidence de l'annuaire est conservée (maître de
   conférences HDR, professeur, émérites) ; pour un PH, un CR ou un DR, la DEVE
