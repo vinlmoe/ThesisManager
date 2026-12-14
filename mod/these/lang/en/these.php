@@ -334,7 +334,6 @@ $string['jurorprefillconfirm'] = 'Add {$a} non-editing teacher(s) enrolled in th
     . 'not included, nor teachers already present (same address, or same names).';
 $string['jurorprefilldone'] = '{$a} teacher(s) added to the directory. Check their title and status.';
 $string['jurorprefillnone'] = 'All non-editing teachers enrolled in the course are already in the directory.';
-$string['jurysheet'] = 'Jury sheet';
 
 // Review steps.
 $string['reviewdirectorsubject'] = 'Review the subject proposal';
@@ -377,9 +376,7 @@ $string['notyourstep'] = 'This workflow step is not assigned to you.';
 
 // Defence documents and minutes.
 $string['documents'] = 'Defence documents';
-$string['documentsintro'] = 'Generate the notices (student and each jury member), the jury sheet and the minutes to sign, check '
-    . 'them, then send them: each jury member receives a notice, the student too, and the university receives all documents. '
-    . 'The first sending schedules the defence.';
+$string['documentsintro'] = 'Generate the student\'s defence confirmation, the notice of each jury member and the minutes to sign, check them, then send them: each jury member receives their notice, the student their defence confirmation, and the university all the documents. The first sending schedules the defence.';
 $string['generatedocuments'] = 'Generate documents';
 $string['regeneratedocuments'] = 'Regenerate documents';
 $string['transmitdocuments'] = 'Send to the jury and the university';
@@ -497,7 +494,7 @@ $string['emailbody'] = 'Custom body';
 $string['emailkeyactionrequired'] = 'File waiting (director, registrar, library)';
 $string['emailkeyreturned'] = 'File returned (student or director)';
 $string['emailkeysubjectactive'] = 'Subject registered, file open (student and director)';
-$string['emailkeyconvocation'] = 'Notice (student and jury members)';
+$string['emailkeyconvocation'] = 'Jury notices and defence confirmation (student)';
 $string['emailkeyuniversity'] = 'Sending to the university';
 $string['emailkeyclosed'] = 'File closed (student and director)';
 $string['emailkeyreminder'] = 'Reminder';
@@ -530,9 +527,9 @@ Open the file: {$a->url}';
 $string['emailconvocationsubject'] = 'Notice for the thesis defence of {$a->student}';
 $string['emailconvocationbody'] = 'Hello {$a->name},
 
-You are invited to the defence of the thesis of {$a->student}, entitled "{$a->title}", on {$a->date}, {$a->location}.
+The defence of the thesis of {$a->student}, entitled "{$a->title}", will take place on {$a->date}, {$a->location}.
 
-Please find your notice attached.';
+Attached is the document meant for you: the notice for a jury member, the defence confirmation for the student.';
 $string['emailuniversitysubject'] = 'Thesis defence of {$a->student}';
 $string['emailuniversitybody'] = 'Hello,
 
@@ -1170,8 +1167,7 @@ $string['doctplconclusions'] = 'Conclusions';
 $string['doctplcontractdata'] = "Distribution contract (E04): author's data and choices page";
 $string['doctplcontractsign'] = 'Distribution contract (E04): signature page';
 $string['doctplconformity'] = 'Conformity certificate (library)';
-$string['doctplconvocation'] = 'Defence notice';
-$string['doctpljurysheet'] = 'Jury sheet';
+$string['doctplconvocation'] = 'Jury notice and defence confirmation';
 $string['doctplminutes'] = 'Defence minutes';
 $string['doctplplanning'] = 'Defence schedule';
 $string['doctplteachinglist'] = 'Teaching staff list';

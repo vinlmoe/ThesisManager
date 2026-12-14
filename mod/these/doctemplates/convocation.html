@@ -10,7 +10,7 @@
 <!--@body-->
 <div style="text-align:right;font-size:9pt;"><b>Direction des Études et de la Vie Étudiante</b></div>
 <br />
-<div style="text-align:center;font-size:14pt;font-weight:bold;">CONVOCATION À LA SOUTENANCE<br /><span style="font-size:11pt;">Thèse d’exercice vétérinaire</span></div>
+<div style="text-align:center;font-size:14pt;font-weight:bold;">{{#recipient.jury}}CONVOCATION À LA SOUTENANCE{{/recipient.jury}}{{^recipient.jury}}CONFIRMATION DE SOUTENANCE{{/recipient.jury}}<br /><span style="font-size:11pt;">Thèse d’exercice vétérinaire</span></div>
 <br />
 <table cellpadding="0">
   <tr>
@@ -21,7 +21,7 @@
 <br /><br />
 Madame, Monsieur,<br /><br />
 {{#recipient.jury}}<div style="text-align:justify;">Nous avons l’honneur de vous convoquer, en qualité de <b>{{recipient.rolelabel}}</b>, à la soutenance de la thèse d’exercice vétérinaire de <b>{{student.firstname}} {{student.lastname}}</b>, qui aura lieu le <b>{{defense.longdate}}</b> à <b>{{defense.time}}</b>, {{defense.location}}.</div>{{/recipient.jury}}
-{{^recipient.jury}}<div style="text-align:justify;">Nous avons l’honneur de vous convoquer à la soutenance de votre thèse d’exercice vétérinaire, qui aura lieu le <b>{{defense.longdate}}</b> à <b>{{defense.time}}</b>, {{defense.location}}.</div>{{/recipient.jury}}
+{{^recipient.jury}}<div style="text-align:justify;">Nous avons l’honneur de vous confirmer que la soutenance de votre thèse d’exercice vétérinaire aura lieu le <b>{{defense.longdate}}</b> à <b>{{defense.time}}</b>, {{defense.location}}.</div>{{/recipient.jury}}
 <br />
 <table cellpadding="4">
   <tr>

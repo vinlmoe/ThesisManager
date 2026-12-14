@@ -338,7 +338,6 @@ $string['jurorprefillconfirm'] = "Ajouter à l'annuaire {\$a} enseignant(s) non 
     . "pas reprises, ni les enseignants déjà présents (même adresse, ou mêmes nom et prénom).";
 $string['jurorprefilldone'] = "{\$a} enseignant(s) ajouté(s) à l'annuaire. Vérifiez leur titre et leur statut.";
 $string['jurorprefillnone'] = "Tous les enseignants non éditeurs inscrits au cours sont déjà dans l'annuaire.";
-$string['jurysheet'] = 'Feuille de jury';
 
 // Étapes de validation.
 $string['reviewdirectorsubject'] = 'Examiner la proposition de sujet';
@@ -382,9 +381,7 @@ $string['notyourstep'] = "Cette étape du circuit ne vous est pas attribuée.";
 
 // Documents de soutenance et procès-verbal.
 $string['documents'] = 'Documents de soutenance';
-$string['documentsintro'] = "Générez les convocations (étudiant et chaque membre du jury), la feuille de jury et le procès-verbal à "
-    . "signer, vérifiez-les, puis transmettez-les : chaque membre du jury reçoit sa convocation, l'étudiant la sienne, et "
-    . "l'université l'ensemble des documents. La première transmission programme la soutenance.";
+$string['documentsintro'] = 'Générez la confirmation de soutenance de l\'étudiant, la convocation de chaque membre du jury et le procès-verbal à signer, vérifiez-les, puis transmettez-les : chaque membre du jury reçoit sa convocation, l\'étudiant sa confirmation de soutenance, et l\'université l\'ensemble des documents. La première transmission programme la soutenance.';
 $string['generatedocuments'] = 'Générer les documents';
 $string['regeneratedocuments'] = 'Régénérer les documents';
 $string['transmitdocuments'] = 'Transmettre au jury et à l\'université';
@@ -505,7 +502,7 @@ $string['emailbody'] = 'Corps personnalisé';
 $string['emailkeyactionrequired'] = 'Dossier en attente (directeur, DEVE, bibliothèque)';
 $string['emailkeyreturned'] = 'Dossier renvoyé (étudiant ou directeur)';
 $string['emailkeysubjectactive'] = 'Sujet enregistré, dossier ouvert (étudiant et directeur)';
-$string['emailkeyconvocation'] = 'Convocation (étudiant et membres du jury)';
+$string['emailkeyconvocation'] = 'Convocation des membres du jury et confirmation de soutenance (étudiant)';
 $string['emailkeyuniversity'] = "Transmission à l'université";
 $string['emailkeyclosed'] = 'Dossier clôturé (étudiant et directeur)';
 $string['emailkeyreminder'] = 'Relance';
@@ -538,9 +535,9 @@ Accéder au dossier : {$a->url}';
 $string['emailconvocationsubject'] = 'Convocation à la soutenance de thèse de {$a->student}';
 $string['emailconvocationbody'] = 'Bonjour {$a->name},
 
-Vous êtes convoqué(e) à la soutenance de la thèse de {$a->student}, intitulée « {$a->title} », le {$a->date}, {$a->location}.
+La soutenance de la thèse de {$a->student}, intitulée « {$a->title} », aura lieu le {$a->date}, {$a->location}.
 
-Vous trouverez votre convocation en pièce jointe.';
+Vous trouverez en pièce jointe le document qui vous est destiné : la convocation pour un membre du jury, la confirmation de soutenance pour l\'étudiant.';
 $string['emailuniversitysubject'] = 'Soutenance de thèse de {$a->student}';
 $string['emailuniversitybody'] = 'Bonjour,
 
@@ -1177,8 +1174,7 @@ $string['doctplconclusions'] = 'Conclusions';
 $string['doctplcontractdata'] = "Contrat de diffusion (E04) : page des données et choix de l'auteur";
 $string['doctplcontractsign'] = 'Contrat de diffusion (E04) : page de signatures';
 $string['doctplconformity'] = 'Attestation de conformité (bibliothèque)';
-$string['doctplconvocation'] = 'Convocation à la soutenance';
-$string['doctpljurysheet'] = 'Feuille de jury';
+$string['doctplconvocation'] = 'Convocation du jury et confirmation de soutenance';
 $string['doctplminutes'] = 'Procès-verbal de soutenance';
 $string['doctplplanning'] = 'Planning des soutenances';
 $string['doctplteachinglist'] = 'Liste du corps enseignant';
