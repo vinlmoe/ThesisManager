@@ -13,6 +13,63 @@ de version recalés sur la date. Les numéros entre parenthèses des sections de
 développement ne correspondent à aucune version installable ; 0.11.2 n'a jamais
 été étiquetée.
 
+## mod_these 0.27.0 (2026121400) — retours de l'équipe (DEVE et bibliothèque)
+
+Prise en compte du bilan des remarques de l'équipe de décembre 2026. Pas de
+changement de schéma : deux nouveaux statuts, une étape de mise à jour pour le
+délai du circuit ; `mod_thesesynthesis` est inchangé.
+
+- **Date de soutenance proposée avant le dépôt du dossier.** Nouvelle étape en
+  tête de la phase 2 : l'étudiant propose sa date (au moins 8 semaines à
+  l'avance, paramètre « Préavis de la proposition de date »), après l'avoir
+  convenue avec son jury (case à cocher, et accord du jury sur la
+  visioconférence quand elle est demandée) ; la DEVE arrête la date, l'heure et
+  le lieu et réserve la salle, ou refuse la date avec un motif. L'étudiant et
+  son directeur reçoivent une confirmation (courriel modifiable « Date de
+  soutenance arrêtée ») qui précise qu'elle ne porte que sur la salle et
+  rappelle la date limite du dépôt. Nouveaux statuts « Date de soutenance
+  proposée à la DEVE » (45) et « Date de soutenance arrêtée, dossier à
+  déposer » (47) ; la frise compte deux étapes de plus. La date arrêtée figure
+  au planning dès sa confirmation.
+- **Dépôt du dossier 5 semaines avant la soutenance.** Le délai du circuit
+  (4 semaines après le dépôt) devient le délai de dépôt avant la date retenue,
+  de 5 semaines par défaut : le dossier se prépare en brouillon à tout moment,
+  mais ne se soumet qu'une fois la date arrêtée et avant la date limite,
+  rappelée dans le dossier et en tête du dépôt. Les portées restées à 4 semaines
+  passent à 5 à la mise à jour. `defenses::save_defense()` accepte toujours une
+  date transmise avec le dépôt (imports, outils).
+- **Dépôt de soutenance par l'étudiant.** Cursus déclaré par l'étudiant (date
+  du DEFV, date de validation de l'A6 ou « Je n'ai pas encore validé mon A6 »),
+  tant que la DEVE ne l'a pas saisi ; nombre de volumes retiré (toujours 1) ;
+  5 mots-clés au plus ; grille de conformité retirée du dépôt (le directeur la
+  remplit à sa validation) ; case confirmant que confidentialité, embargo et
+  diffusion ont été validés avec le directeur.
+- **Jury saisi à la main.** Plus de choix dans l'annuaire ni de champ « Titre ou
+  qualité » : nom, statut, établissement et courriel de chaque membre. Le statut
+  est demandé à tous (seul un invité peut ne pas en avoir), dans une liste
+  fermée : maître de conférences, professeur, professeur hospitalier (PH),
+  ingénieur de recherche titulaire, chargé de recherche, directeur de recherche.
+  La civilité des documents se déduit du statut ; l'éligibilité de chaque membre
+  votant est vérifiée par la DEVE. Les jurys déjà enregistrés gardent leurs
+  données.
+- **Dépôt du sujet.** Résumé retiré ; grade du directeur extérieur choisi dans
+  une liste, avec une case attestant qu'il a été vérifié auprès de lui ; rappel
+  de contacter la DEVE quand le directeur ne figure pas dans la liste ; liens
+  vers les thèses en cours et les thèses soutenues (adresses modifiables dans
+  les paramètres du circuit) pour vérifier que le sujet n'a pas été traité.
+- **Sujet : DEVE et bibliothèque.** La DEVE renvoie un sujet à l'étudiant, sans
+  choix du destinataire. La bibliothèque coche « Pris en charge par la BU » :
+  plus de référence de notice ; l'étudiant et son directeur sont prévenus.
+- **Changement de sujet.** Plus de motif demandé. Jusqu'à sa prise en charge par
+  la bibliothèque, le dossier est signalé « Changement de sujet » dans le
+  tableau de bord et sur les pages de validation, avec le titre du sujet
+  remplacé.
+- **Documents générés.** L'étudiant reçoit une « confirmation de soutenance »
+  (`confirmation-etudiant.pdf`) au lieu d'une convocation ; la feuille de jury
+  n'est plus générée (modèle retiré).
+- **Frise.** « dossier dormant » devient « rédaction de la thèse ».
+- Guide : version 2.24 ; les captures des écrans modifiés restent à régénérer.
+
 ## mod_these 0.26.2 (2026113000) — corrections du test de pannes
 
 Corrections des constats du test de pannes du 30 novembre 2026
