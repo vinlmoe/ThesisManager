@@ -111,6 +111,7 @@ function these_save_jury($dossierid, array $members, $userid = 0) {
  * @param int $count Nombre de lignes déjà renseignées.
  * @param bool $eligibility Ajouter la validation d'éligibilité par la DEVE.
  * @param string $warning Avertissement affiché en tête de la rubrique (HTML).
+ * @param int[] $keep Enseignants de l'annuaire à proposer même s'ils ne sont plus actifs.
  * @return void
  */
 function these_add_jury_fields(
@@ -118,9 +119,10 @@ function these_add_jury_fields(
     MoodleQuickForm $mform,
     $count,
     $eligibility = false,
-    $warning = ''
+    $warning = '',
+    array $keep = []
 ) {
-    return \mod_these\local\juryform::add_jury_fields($form, $mform, $count, $eligibility, $warning);
+    return \mod_these\local\juryform::add_jury_fields($form, $mform, $count, $eligibility, $warning, $keep);
 }
 
 /**

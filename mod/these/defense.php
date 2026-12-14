@@ -81,6 +81,7 @@ if (!\mod_these\local\defenses::defense_submittable($dossier)) {
 $studiesrecorded = $DB->record_exists('these_a6', ['userid' => $dossier->userid]);
 $mform = new defense_form($PAGE->url, [
     'jurycount' => count($jury),
+    'jurorids' => array_map('intval', array_column($jury, 'jurorid')),
     'minjury' => $these->minjury,
     // L'étudiant ne peut pas figurer dans son jury (voir jury::validate_jury()).
     'studentid' => (int) $dossier->userid,

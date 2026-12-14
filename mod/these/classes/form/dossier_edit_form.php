@@ -80,7 +80,8 @@ class dossier_edit_form extends base_form {
             $mform,
             $this->_customdata['jurycount'] ?? 0,
             true,
-            $this->_customdata['juryconflicts'] ?? ''
+            $this->_customdata['juryconflicts'] ?? '',
+            array_map('intval', array_column($this->_customdata['jury'] ?? [], 'jurorid'))
         );
         juryform::jury_readonly($mform, array_values($this->_customdata['jury'] ?? []));
 

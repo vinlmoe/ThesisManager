@@ -493,8 +493,8 @@ class dossiers {
         $invalidated = [];
         $operation = function () use ($these, $cm, $dossier, $fields, $newjury, $userid, &$invalidated) {
             $jury = jury::get_jury($dossier->id);
-            // Le titre et la fiche de l'annuaire d'un membre ne sont plus saisis : un jury inchangé se
-            // reconnaît au rôle, au nom, à l'établissement, à l'adresse et au statut de la liste fermée.
+            // Un jury inchangé se reconnaît au rôle, au nom, à l'établissement, à l'adresse et au statut,
+            // que le membre soit saisi ou repris de l'annuaire.
             $signature = function ($member) {
                 return [$member->juryrole, $member->fullname, $member->institution, $member->email,
                     jury::normalise_status($member->jurystatus ?? '')];

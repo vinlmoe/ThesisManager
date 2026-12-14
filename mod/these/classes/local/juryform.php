@@ -36,9 +36,10 @@ class juryform {
     const FIXED_ROLES = ['president', 'director'];
 
     /**
-     * Ajoute à un formulaire les lignes répétables de saisie du jury : chaque membre est saisi (nom,
-     * statut choisi dans la liste fermée, établissement, adresse), qu'il soit de l'établissement ou non ;
-     * aucune liste de noms n'est proposée. Les deux premières lignes ont leur fonction figée :
+     * Ajoute à un formulaire les lignes répétables de saisie du jury : chaque membre est soit un
+     * enseignant de l'établissement choisi dans l'annuaire (nom, statut, établissement et adresse en sont
+     * repris), soit saisi (nom, statut choisi dans la liste, établissement, adresse) : aucune liste de
+     * noms n'est proposée hors de l'établissement. Les deux premières lignes ont leur fonction figée :
      * président, puis directeur de thèse ; les suivantes sont des membres du jury ou des invités.
      *
      * @param moodleform $form
@@ -46,6 +47,7 @@ class juryform {
      * @param int $count Nombre de lignes déjà renseignées.
      * @param bool $eligibility Ajouter la validation d'éligibilité par la DEVE.
      * @param string $warning Avertissement affiché en tête de la rubrique (HTML, voir render_jury_conflicts()).
+     * @param int[] $keep Enseignants de l'annuaire à proposer même s'ils ne sont plus actifs.
      * @return void
      */
     public static function add_jury_fields(
@@ -53,7 +55,8 @@ class juryform {
         MoodleQuickForm $mform,
         $count,
         $eligibility = false,
-        $warning = ''
+        $warning = '',
+        array $keep = []
     ) {
         $mform->addElement('header', 'juryheader', get_string('jury', 'mod_these'));
         $mform->setExpanded('juryheader');
@@ -67,6 +70,8 @@ class juryform {
         $repeat = [];
         $repeat[] = $mform->createElement('static', 'jurymemberlabel', '', html_writer::tag('hr', ''));
         $repeat[] = $mform->createElement('select', 'juryrole', get_string('juryrole', 'mod_these'), workflow::jury_role_options());
+        $jurors = [0 => get_string('juryexternal', 'mod_these')] + jurors::options(false, $keep);
+        $repeat[] = $mform->createElement('select', 'jurorid', get_string('juryjuror', 'mod_these'), $jurors);
         $repeat[] = $mform->createElement('text', 'juryname', get_string('juryname', 'mod_these'), ['size' => 48]);
         $repeat[] = $mform->createElement(
             'select',
@@ -80,11 +85,14 @@ class juryform {
             $repeat[] = $mform->createElement('advcheckbox', 'juryeligible', '', get_string('juryeligiblecheck', 'mod_these'));
         }
 
+        // Un enseignant de l'annuaire n'est pas ressaisi : ses champs sont masqués.
+        $manual = ['jurorid', 'neq', 0];
         $options = [
-            'juryname' => ['type' => PARAM_TEXT],
-            'jurystatus' => ['type' => PARAM_ALPHA],
-            'juryinstitution' => ['type' => PARAM_TEXT],
-            'juryemail' => ['type' => PARAM_RAW_TRIMMED],
+            'jurorid' => ['type' => PARAM_INT, 'helpbutton' => ['juryjuror', 'mod_these']],
+            'juryname' => ['type' => PARAM_TEXT, 'hideif' => $manual],
+            'jurystatus' => ['type' => PARAM_ALPHA, 'hideif' => $manual],
+            'juryinstitution' => ['type' => PARAM_TEXT, 'hideif' => $manual],
+            'juryemail' => ['type' => PARAM_RAW_TRIMMED, 'hideif' => $manual],
         ];
         $form->repeat_elements(
             $repeat,
@@ -123,10 +131,10 @@ class juryform {
                 get_string('juryrole', 'mod_these'),
                 html_writer::tag('strong', $roles[$role])
             );
-            $mform->insertElementBefore($label, "juryname[$i]");
+            $mform->insertElementBefore($label, "jurorid[$i]");
             // QuickForm garde une référence à la variable : la libérer avant la ligne suivante.
             unset($label);
-            $mform->insertElementBefore($mform->createElement('hidden', "juryrole[$i]", $role), "juryname[$i]");
+            $mform->insertElementBefore($mform->createElement('hidden', "juryrole[$i]", $role), "jurorid[$i]");
             $mform->setType("juryrole[$i]", PARAM_ALPHA);
             $mform->setConstant("juryrole[$i]", $role);
         }
@@ -178,7 +186,8 @@ class juryform {
         $mform->insertElementBefore($toggle, $first);
         $mform->hideIf('jurysummary', 'juryedit', 'checked');
 
-        $fields = ['jurymemberlabel', 'juryrolelabel', 'juryrole', 'juryname', 'jurystatus', 'juryinstitution', 'juryemail'];
+        $fields = ['jurymemberlabel', 'juryrolelabel', 'juryrole', 'jurorid', 'juryname', 'jurystatus', 'juryinstitution',
+            'juryemail'];
         for ($i = 0; $mform->elementExists("juryrole[$i]"); $i++) {
             foreach ($fields as $field) {
                 if ($mform->elementExists("{$field}[$i]")) {
@@ -209,10 +218,12 @@ class juryform {
      * @return array
      */
     public static function jury_form_data(array $members) {
-        $data = ['juryrole' => [], 'juryname' => [], 'jurystatus' => [], 'juryinstitution' => [], 'juryemail' => [],
-            'juryeligible' => []];
+        $data = ['juryrole' => [], 'jurorid' => [], 'juryname' => [], 'jurystatus' => [], 'juryinstitution' => [],
+            'juryemail' => [], 'juryeligible' => []];
         foreach (self::form_rows($members) as $i => $member) {
             $data['juryrole'][$i] = $member->juryrole;
+            // Enseignant de l'annuaire : proposé tant que sa fiche existe, sinon la ligne redevient une saisie.
+            $data['jurorid'][$i] = jurors::get((int) ($member->jurorid ?? 0)) ? (int) $member->jurorid : 0;
             $data['juryname'][$i] = $member->fullname;
             // Statut d'avant la liste fermée (annuaire) : ramené à celui de la liste qui lui correspond.
             $data['jurystatus'][$i] = jury::normalise_status($member->jurystatus ?? '');
@@ -225,9 +236,10 @@ class juryform {
     }
 
     /**
-     * Extrait des données soumises les membres du jury renseignés : les lignes au nom non vide. Le
-     * statut est celui de la liste fermée ; le titre de civilité imprimé sur les documents en est déduit
-     * (voir jury::title_for_status()).
+     * Extrait des données soumises les membres du jury renseignés : un enseignant choisi dans l'annuaire
+     * (ses titre, nom, établissement, adresse et statut en sont repris), ou une ligne au nom non vide. Le
+     * statut d'un membre saisi est celui de la liste ; le titre de civilité imprimé sur les documents en
+     * est déduit (voir jury::title_for_status()).
      *
      * @param stdClass|array $data
      * @param bool $witheligibility Reprendre la validation d'éligibilité de la DEVE.
@@ -236,7 +248,10 @@ class juryform {
     public static function extract_submitted_jury($data, $witheligibility = false) {
         $data = (array) $data;
         $members = [];
-        $rows = array_keys((array) ($data['juryname'] ?? []));
+        $rows = array_unique(array_merge(
+            array_keys((array) ($data['juryname'] ?? [])),
+            array_keys((array) ($data['jurorid'] ?? []))
+        ));
         sort($rows);
         foreach ($rows as $i) {
             $role = $data['juryrole'][$i] ?? 'member';
@@ -245,20 +260,33 @@ class juryform {
             if ($i >= count(self::FIXED_ROLES) && in_array($role, self::FIXED_ROLES, true)) {
                 $role = 'member';
             }
-            $name = trim((string) ($data['juryname'][$i] ?? ''));
-            if ($name === '') {
-                continue;
+            $juror = jurors::get((int) ($data['jurorid'][$i] ?? 0));
+            if ($juror) {
+                $member = (object) [
+                    'juryrole' => $role,
+                    'fullname' => jurors::fullname($juror),
+                    'jurytitle' => $juror->title,
+                    'institution' => (string) $juror->institution,
+                    'email' => (string) $juror->email,
+                    'jurorid' => (int) $juror->id,
+                    'jurystatus' => $juror->status,
+                ];
+            } else {
+                $name = trim((string) ($data['juryname'][$i] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $status = jury::normalise_status($data['jurystatus'][$i] ?? '');
+                $member = (object) [
+                    'juryrole' => $role,
+                    'fullname' => $name,
+                    'jurytitle' => jury::title_for_status($status),
+                    'institution' => trim((string) ($data['juryinstitution'][$i] ?? '')),
+                    'email' => trim((string) ($data['juryemail'][$i] ?? '')),
+                    'jurorid' => 0,
+                    'jurystatus' => $status,
+                ];
             }
-            $status = jury::normalise_status($data['jurystatus'][$i] ?? '');
-            $member = (object) [
-                'juryrole' => $role,
-                'fullname' => $name,
-                'jurytitle' => jury::title_for_status($status),
-                'institution' => trim((string) ($data['juryinstitution'][$i] ?? '')),
-                'email' => trim((string) ($data['juryemail'][$i] ?? '')),
-                'jurorid' => 0,
-                'jurystatus' => $status,
-            ];
             if ($witheligibility) {
                 $member->eligible = !empty($data['juryeligible'][$i]);
             }

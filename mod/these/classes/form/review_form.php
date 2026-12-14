@@ -155,7 +155,8 @@ class review_form extends base_form {
                     $mform,
                     $jurycount,
                     true,
-                    $this->_customdata['juryconflicts'] ?? ''
+                    $this->_customdata['juryconflicts'] ?? '',
+                    array_map('intval', array_column($this->_customdata['jury'] ?? [], 'jurorid'))
                 );
                 juryform::jury_readonly($mform, array_values($this->_customdata['jury'] ?? []));
                 $mform->addElement('static', 'juryeligiblehelp', '', get_string('juryeligiblehelp', 'mod_these'));

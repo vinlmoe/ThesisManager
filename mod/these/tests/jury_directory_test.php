@@ -95,16 +95,63 @@ final class jury_directory_test extends these_testcase {
     }
 
     /**
-     * Saisie manuelle du jury : nom et statut de chaque membre (liste fermée), titre déduit du statut,
-     * éligibilité des membres votants vérifiée par la DEVE ; un membre repris de l'annuaire avant la
-     * saisie manuelle garde le contrôle d'origine.
+     * Enseignant de l'établissement choisi dans l'annuaire : ses nom, titre, statut, établissement et
+     * adresse en sont repris, quoi que portent les champs de saisie ; il est éligible d'office, sauf à
+     * la présidence si son statut ne l'y autorise pas. Une fiche inconnue laisse la ligne à la saisie.
+     */
+    public function test_jury_member_from_directory(): void {
+        $this->resetAfterTest();
+        $pr = $this->juror('Martin', 'pr');
+        $mcf = $this->juror('Durand', 'mcf', 'Dr');
+        $data = [
+            'juryrole' => [0 => 'president', 1 => 'director', 2 => 'member'],
+            'jurorid' => [0 => $pr, 1 => 0, 2 => $mcf],
+            'juryname' => [0 => 'ignoré', 1 => 'Jean Bernard', 2 => ''],
+            'jurystatus' => [0 => 'mcf', 1 => 'mcf', 2 => ''],
+            'juryinstitution' => [0 => '', 1 => 'VetAgro Sup', 2 => ''],
+            'juryemail' => [0 => '', 1 => 'bernard@example.org', 2 => ''],
+        ];
+        $members = these_extract_submitted_jury($data);
+        $this->assertCount(3, $members);
+        $this->assertSame('Jean MARTIN', $members[0]->fullname);
+        $this->assertSame('Pr', $members[0]->jurytitle);
+        $this->assertSame('pr', $members[0]->jurystatus);
+        $this->assertSame('VetAgro Sup', $members[0]->institution);
+        $this->assertSame('martin@example.org', $members[0]->email);
+        $this->assertSame($pr, (int) $members[0]->jurorid);
+        $this->assertSame(0, (int) $members[1]->jurorid);
+        $this->assertSame('Jean DURAND', $members[2]->fullname);
+        $this->assertNull(these_validate_jury($members, 2));
+        $this->assertSame('ok', these_jury_eligibility($members[0]));
+        $this->assertSame('ok', these_jury_eligibility($members[2]));
+
+        // Le formulaire repropose l'enseignant de l'annuaire ; le même enseignant ne siège pas deux fois.
+        $form = \mod_these\local\juryform::jury_form_data($members);
+        $this->assertSame([$pr, 0, $mcf], $form['jurorid']);
+        $twice = $data;
+        $twice['jurorid'][2] = $pr;
+        $this->assertStringContainsString('Jean MARTIN', these_validate_jury(these_extract_submitted_jury($twice), 2));
+        // Un maître de conférences sans HDR ne préside pas.
+        $data['jurorid'][0] = $mcf;
+        $data['jurorid'][2] = $pr;
+        $this->assertStringContainsString('Jean DURAND', these_validate_jury(these_extract_submitted_jury($data), 2));
+        // Fiche inconnue : la ligne est une saisie.
+        $data['jurorid'][0] = $pr + $mcf + 1000;
+        $data['juryname'][0] = 'Paul Saisi';
+        $data['jurystatus'][0] = 'pr';
+        $manual = these_extract_submitted_jury($data)[0];
+        $this->assertSame('Paul Saisi', $manual->fullname);
+        $this->assertSame(0, (int) $manual->jurorid);
+    }
+
+    /**
+     * Saisie manuelle du jury : nom et statut de chaque membre (liste des statuts), titre déduit du
+     * statut, éligibilité des membres votants vérifiée par la DEVE.
      */
     public function test_jury_composition(): void {
         $this->resetAfterTest();
         $data = [
             'juryrole' => [0 => 'president', 1 => 'director', 2 => 'member', 3 => 'guest'],
-            // Un ancien formulaire qui transmettrait un enseignant de l'annuaire : ignoré.
-            'jurorid' => [0 => $this->juror('Martin', 'pr')],
             'juryname' => [0 => 'Jean Martin', 1 => 'Jean Bernard', 2 => 'Claire Dupont', 3 => 'Luc Invité'],
             'jurystatus' => [0 => 'pr', 1 => 'mcf', 2 => 'ph', 3 => ''],
             'juryinstitution' => [0 => 'VetAgro Sup', 1 => 'VetAgro Sup', 2 => 'Hospices civils', 3 => ''],

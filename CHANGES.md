@@ -44,15 +44,18 @@ délai du circuit et l'attestation de conformité ; `mod_thesesynthesis` est inc
   5 mots-clés au plus ; grille de conformité retirée du dépôt (le directeur la
   remplit à sa validation) ; case confirmant que confidentialité, embargo et
   diffusion ont été validés avec le directeur.
-- **Jury saisi à la main.** Plus de choix dans l'annuaire ni de champ « Titre ou
-  qualité » : nom, statut, établissement et courriel de chaque membre. Le statut
+- **Jury saisi à la main, annuaire pour l'établissement.** Plus de champ « Titre
+  ou qualité ». Un enseignant de l'établissement se choisit dans l'annuaire
+  (liste « Enseignant de l'établissement » : nom, statut, établissement et
+  courriel repris de sa fiche, éligible d'office) ; toute autre personne se
+  saisit : nom, statut, établissement et courriel. Le statut
   est demandé à tous (seul un invité peut ne pas en avoir), dans la liste des
   statuts de l'annuaire, à laquelle s'ajoutent professeur hospitalier (PH),
   chargé de recherche (CR) et directeur de recherche (DR) ; pas de statut
   libre. La règle de présidence de l'annuaire est conservée (maître de
   conférences HDR, professeur, émérites) ; pour un PH, un CR ou un DR, la DEVE
-  tranche. La civilité des documents se déduit du statut ; l'éligibilité de
-  chaque membre votant est vérifiée par la DEVE. Les jurys déjà enregistrés
+  tranche. La civilité d'un membre saisi se déduit de son statut ; l'éligibilité
+  de chaque membre votant saisi est vérifiée par la DEVE. Les jurys déjà enregistrés
   gardent leurs données.
 - **Attestation de conformité en option.** Nouveau paramètre du circuit
   « Attestation de conformité », décoché d'origine : sans lui, la bibliothèque

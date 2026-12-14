@@ -39,7 +39,7 @@ use mod_these\local\juryform;
  *
  * customdata : dateinfo (HTML), submittable (date arrêtée ou dossier renvoyé), deadlinepassed (date
  * limite du dépôt dépassée, message), studiesrecorded (cursus saisi par la DEVE), defvlabel, a6label,
- * jurycount, minjury, studentid, teachinglisturl, these, context, submitlabel, signername, questions.
+ * jurycount, jurorids, minjury, studentid, teachinglisturl, these, context, submitlabel, signername, questions.
  *
  * @package   mod_these
  * @copyright 2026 Sébastien Lefebvre
@@ -81,7 +81,14 @@ class defense_form extends base_form {
             'alert alert-info mb-0'
         ));
 
-        juryform::add_jury_fields($this, $mform, $this->_customdata['jurycount'] ?? 0);
+        juryform::add_jury_fields(
+            $this,
+            $mform,
+            $this->_customdata['jurycount'] ?? 0,
+            false,
+            '',
+            $this->_customdata['jurorids'] ?? []
+        );
 
         // Identité et coordonnées : communes au bordereau ABES, à la fiche signalétique et au
         // contrat de diffusion.
