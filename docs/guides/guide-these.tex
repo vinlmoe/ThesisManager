@@ -180,7 +180,9 @@ annulées. Pièce scellée pour l'université épargnée par une retouche de mod
 2.24 & 14 décembre 2026 & Retours de l'équipe : date de soutenance proposée par
 l'étudiant puis arrêtée par la DEVE (salle réservée) avant le dépôt du dossier,
 à déposer 5 semaines au moins avant la date retenue ; jury saisi à la main, avec
-une liste fermée de statuts ; cursus déclaré par l'étudiant ; grille de
+les statuts de l'annuaire complétés (PH, CR, DR) ; attestation de conformité de
+la bibliothèque en option ; champs de l'étudiant formulés en questions ; cursus
+déclaré par l'étudiant ; grille de
 conformité remplie par le seul directeur ; prise en charge du sujet par la
 bibliothèque d'une simple case ; changement de sujet sans motif, signalé à la
 bibliothèque ; confirmation de soutenance pour l'étudiant, feuille de jury
@@ -455,6 +457,11 @@ bibliothèque et le questionnaire sont facultatifs.
         modification du dossier ; l'étudiant ne choisit pas la salle). Elles remplacent
         l'ancien \og lieu de soutenance proposé par défaut\fg{} des réglages
         de l'activité, repris tant qu'aucune salle n'est saisie.
+  \item[Conformité du manuscrit] \textbf{attestation de conformité} : case à
+        cocher, décochée par défaut. Cochée, la bibliothèque signe une
+        attestation de conformité à son contrôle du manuscrit, jointe au
+        dossier ; décochée, elle déclare seulement le manuscrit conforme, sans
+        document.
   \item[Agents de la bibliothèque] agents de la bibliothèque, choisis parmi
         les personnels inscrits et les détenteurs du rôle de la bibliothèque,
         sans rôle à attribuer (section~\ref{sec:roles}).
@@ -727,12 +734,15 @@ arrêtée (la réservation de la salle tombe).}
         un). Les lignes suivantes sont des \og membres du jury\fg{} ou des
         \og membres invités\fg{}. Saisissez le \textbf{nom} de chaque membre
         et choisissez son \textbf{statut} dans la liste, y compris pour les
-        enseignants de l'établissement : maître de conférences, professeur,
-        professeur hospitalier (PH, avec ou sans HDR), ingénieur de recherche
-        titulaire, chargé de recherche, directeur de recherche ; indiquez aussi
-        son établissement et son adresse. Seul un invité peut ne pas avoir de
-        statut. Un jury sans président ou sans directeur est refusé ; la DEVE
-        vérifie ensuite l'éligibilité de chaque membre.
+        enseignants de l'établissement : les statuts de l'annuaire du jury
+        (section~\ref{sec:annuaire}), auxquels s'ajoutent professeur
+        hospitalier (PH, avec ou sans HDR), chargé de recherche (CR) et
+        directeur de recherche (DR) ; indiquez aussi son établissement et son
+        adresse. Seul un invité peut ne pas avoir de statut. Un jury sans
+        président ou sans directeur est refusé, de même qu'un président dont le
+        statut ne permet pas de présider (maître de conférences sans HDR,
+        stagiaire, ingénieur de recherche) ; la DEVE vérifie ensuite
+        l'éligibilité de chaque membre.
   \item Renseignez votre \textbf{cursus} : date d'obtention du DEFV (fin de
         A5), date de validation de l'A6, ou case \og Je n'ai pas encore validé
         mon A6\fg{}. Une fois ces dates saisies par la DEVE
@@ -1452,15 +1462,17 @@ prévenus par courriel.}
         cliquez sur \bouton{Contrôler la conformité du manuscrit}.
   \item Vérifiez la forme du manuscrit, les normes de présentation et les
         conditions du dépôt légal.
-  \item Conforme : cochez l'attestation, signez et cliquez sur
-        \bouton{Attester la conformité}.
+  \item Conforme : cochez la case de conformité et cliquez sur
+        \bouton{Attester la conformité} ; si le circuit prévoit l'attestation
+        de conformité (paramètres du circuit, section~\ref{sec:parametres}),
+        signez-la au même moment.
   \item Non conforme : écrivez le motif et cliquez sur \bouton{Renvoyer le
         dossier} ; les signatures de la soutenance sont révoquées, et le
         nouveau dépôt de l'étudiant repassera par le directeur et la DEVE avant
         de vous revenir.
 \end{etapes}
-\ensuite{l'attestation de conformité est disponible en PDF dans le dossier ; la
-DEVE génère les documents de soutenance.}
+\ensuite{la DEVE génère les documents de soutenance ; l'attestation de
+conformité, quand le circuit la prévoit, est disponible en PDF dans le dossier.}
 \end{procedure}
 
 \capture[0.85\linewidth]{72_biblio_conformite}{Contrôle de conformité : renvoi avec motif ou attestation.}
@@ -1532,7 +1544,7 @@ l'empreinte SHA-256 du contenu signé ; un emplacement non signé reste vierge.
 Le contrat de diffusion électronique suit le modèle des conventions de stage :
 une page de données et de choix de l'auteur, puis le contrat officiel déposé
 dans les paramètres du circuit, puis une page de signatures. L'attestation de
-conformité de la bibliothèque, la confirmation de soutenance, les convocations
+conformité de la bibliothèque (en option), la confirmation de soutenance, les convocations
 et le procès-verbal reprennent la même présentation.
 
 \begin{center}
@@ -1554,7 +1566,7 @@ Contrat de diffusion (E04) & Étudiant (choix des articles 2 et 4) & Auteur,
 visa du directeur, direction générale, présidence de l'université \\
 Conclusions & Étudiant & Directeur, président du jury, direction générale,
 CCEM \\
-Attestation de conformité & Bibliothèque & Bibliothèque \\
+Attestation de conformité (en option) & Bibliothèque & Bibliothèque \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1854,7 +1866,7 @@ Validation du dossier (DEVE) & bordereau, grille ; agréments,
 contrat, conclusions : directeur \\
 Conformité (bibliothèque) & agréments, fiche signalétique, contrat,
 conclusions : toutes, sauf l'université \\
-Transmission des documents & idem, plus l'attestation de conformité \\
+Transmission des documents & idem, plus l'attestation de conformité si le circuit la prévoit \\
 Procès-verbal & toutes, université comprise \\
 \bottomrule
 \end{tabularx}
@@ -2024,6 +2036,10 @@ Professeur émérite, maître de conférences émérite & oui & oui \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+Dans la composition d'un jury, la liste des statuts compte en plus professeur
+hospitalier (PH), chargé de recherche (CR) et directeur de recherche (DR) : la
+DEVE vérifie alors si le membre peut présider.
 
 \capture[0.85\linewidth]{47_annuaire_jury}{Annuaire du jury.}
 

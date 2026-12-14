@@ -17,7 +17,7 @@ développement ne correspondent à aucune version installable ; 0.11.2 n'a jamai
 
 Prise en compte du bilan des remarques de l'équipe de décembre 2026. Pas de
 changement de schéma : deux nouveaux statuts, une étape de mise à jour pour le
-délai du circuit ; `mod_thesesynthesis` est inchangé.
+délai du circuit et l'attestation de conformité ; `mod_thesesynthesis` est inchangé.
 
 - **Date de soutenance proposée avant le dépôt du dossier.** Nouvelle étape en
   tête de la phase 2 : l'étudiant propose sa date (au moins 8 semaines à
@@ -46,12 +46,24 @@ délai du circuit ; `mod_thesesynthesis` est inchangé.
   diffusion ont été validés avec le directeur.
 - **Jury saisi à la main.** Plus de choix dans l'annuaire ni de champ « Titre ou
   qualité » : nom, statut, établissement et courriel de chaque membre. Le statut
-  est demandé à tous (seul un invité peut ne pas en avoir), dans une liste
-  fermée : maître de conférences, professeur, professeur hospitalier (PH),
-  ingénieur de recherche titulaire, chargé de recherche, directeur de recherche.
-  La civilité des documents se déduit du statut ; l'éligibilité de chaque membre
-  votant est vérifiée par la DEVE. Les jurys déjà enregistrés gardent leurs
-  données.
+  est demandé à tous (seul un invité peut ne pas en avoir), dans la liste des
+  statuts de l'annuaire, à laquelle s'ajoutent professeur hospitalier (PH),
+  chargé de recherche (CR) et directeur de recherche (DR) ; pas de statut
+  libre. La règle de présidence de l'annuaire est conservée (maître de
+  conférences HDR, professeur, émérites) ; pour un PH, un CR ou un DR, la DEVE
+  tranche. La civilité des documents se déduit du statut ; l'éligibilité de
+  chaque membre votant est vérifiée par la DEVE. Les jurys déjà enregistrés
+  gardent leurs données.
+- **Attestation de conformité en option.** Nouveau paramètre du circuit
+  « Attestation de conformité », décoché d'origine : sans lui, la bibliothèque
+  déclare le manuscrit conforme sans signer de document, et l'attestation n'est
+  ni générée ni attendue. La mise à jour coche l'option sur un site qui a déjà
+  signé une attestation.
+- **Champs de l'étudiant formulés en questions.** Les libellés des formulaires
+  de l'étudiant (sujet, dépôt de soutenance, corrections, nouvelle date)
+  deviennent des questions ou des consignes (« Quel est le titre de votre
+  thèse ? ») : chaînes `<champ>question`, les libellés d'origine restant ceux
+  du dossier, des exports et des documents.
 - **Dépôt du sujet.** Résumé retiré ; grade du directeur extérieur choisi dans
   une liste, avec une case attestant qu'il a été vérifié auprès de lui ; rappel
   de contacter la DEVE quand le directeur ne figure pas dans la liste ; liens
