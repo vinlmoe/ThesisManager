@@ -234,7 +234,7 @@ $string['roomconflicts'] = 'Room already booked for this slot (overlapping defen
 $string['roomconflict'] = '{$a->location}: defence of {$a->student} on {$a->date} ({$a->activity}).';
 $string['roomconflictshort'] = 'Room booked: {$a->student}, {$a->time}';
 $string['juryhelpdeve'] = 'One row per member: name, status, institution and email.';
-$string['juryhelp'] = 'One row per member: the first is the chair, the second the thesis supervisor (who sits without voting); the following ones are jury members or guests. Type each member\'s name and give their status, including for teachers of the institution, as well as their institution and email. The DEVE then checks each member\'s eligibility; members are then notified by email and receive an access link to the documents of the file.';
+$string['juryhelp'] = 'One line per member: the first is the chair, the second the thesis director (who sits without voting); the following ones are jury members or guests. Enter the name of each member and give their status, including for teachers of the school, together with their institution and email. Among academic staff, only HDR associate professors, professors and emeriti can chair. The registrar then checks the eligibility of each member; members are then notified by email and receive an access link to the documents of the file.';
 $string['juryrole'] = 'Role';
 $string['juryrolepresident'] = 'Chair';
 $string['juryroledirector'] = 'Thesis director (non-voting)';
@@ -253,7 +253,7 @@ $string['juryjuror_help'] = 'Teacher chosen from the jury directory kept by the 
     . 'institution, practitioner) or a guest, choose "External member or guest" and fill in the fields that appear.';
 $string['juryexternal'] = '— External member or guest (to fill in) —';
 $string['jurystatus'] = 'Status';
-$string['jurystatus_help'] = 'Body of the jury member. Not every status allows sitting on or chairing a jury: the DEVE checks each member\'s eligibility.';
+$string['jurystatus_help'] = 'Body of the jury member. Among academic staff, only HDR associate professors, professors and emeriti can chair; for a hospital professor, a research fellow or a research director, the registrar checks eligibility.';
 $string['jurystatusir'] = 'Research engineer';
 $string['jurystatusmcf'] = 'Associate professor';
 $string['jurystatusmcfhdr'] = 'Associate professor (HDR)';
@@ -1529,10 +1529,7 @@ $string['messageprovider:juryconvocation'] = 'Defence notices and jury designati
 $string['messageprovider:digest'] = 'Registrar weekly digest';
 
 // Manually entered jury: closed list of statuses.
-$string['jurymemberstatusmcf'] = 'Maître de conférences (MC)';
-$string['jurymemberstatuspr'] = 'Professor';
 $string['jurymemberstatusph'] = 'Hospital professor (PH), with or without HDR';
-$string['jurymemberstatusir'] = 'Tenured research engineer (IR)';
 $string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
 $string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
 

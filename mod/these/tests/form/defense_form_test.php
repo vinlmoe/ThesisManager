@@ -262,8 +262,13 @@ final class defense_form_test extends form_testcase {
         $members = $this->generator->default_jury();
         unset($members[2]);
         $this->assertSame($this->jury_error('juryminmembers', 2), $check(array_values($members)));
-        // Tout statut de la liste est accepté à la présidence : la DEVE vérifie l'éligibilité.
-        $this->assertSame([], $check($this->jury_with(0, ['jurystatus' => 'mcf'])));
+        // Parmi les statuts de l'annuaire, seuls certains président ; pour ceux ajoutés à la liste (PH, CR,
+        // DR), la DEVE vérifie l'éligibilité.
+        $this->assertSame(
+            $this->jury_error('jurypresidentnoteligible', 'Paul Président'),
+            $check($this->jury_with(0, ['jurystatus' => 'mcf']))
+        );
+        $this->assertSame([], $check($this->jury_with(0, ['jurystatus' => 'mcfhdr'])));
         $this->assertSame([], $check($this->jury_with(0, ['jurystatus' => 'ph'])));
         // Le statut est demandé à chaque membre, directeur compris ; pas à un invité.
         $this->assertSame(

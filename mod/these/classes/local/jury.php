@@ -71,55 +71,44 @@ class jury {
         return $options;
     }
 
-    /** Statuts admis pour un membre du jury (liste fermée), dans l'ordre de la liste déroulante. */
-    public const MEMBER_STATUSES = ['mcf', 'pr', 'ph', 'ir', 'cr', 'dr'];
-
-    /** Statuts de l'annuaire, ou saisis avant la liste fermée, ramenés à un statut de la liste. */
-    protected const LEGACY_STATUSES = [
-        'mcfhdr' => 'mcf', 'mcfstag' => 'mcf', 'mcfemerite' => 'mcf',
-        'prstag' => 'pr', 'premerite' => 'pr',
-    ];
+    /** Statuts ajoutés à ceux de l'annuaire des enseignants pour un membre du jury. */
+    public const ADDED_STATUSES = ['ph', 'cr', 'dr'];
 
     /**
-     * Statuts proposés pour un membre du jury : liste fermée, sans saisie libre.
+     * Statuts proposés pour un membre du jury : ceux de l'annuaire des enseignants, puis professeur
+     * hospitalier, chargé et directeur de recherche. Liste fermée, sans statut « autre ».
      *
      * @return array clé => libellé
      */
     public static function member_statuses() {
-        $statuses = [];
-        foreach (self::MEMBER_STATUSES as $key) {
+        $statuses = jurors::statuses();
+        foreach (self::ADDED_STATUSES as $key) {
             $statuses[$key] = get_string('jurymemberstatus' . $key, 'mod_these');
         }
         return $statuses;
     }
 
     /**
-     * Statut de la liste fermée correspondant à un statut enregistré : lui-même, ou celui auquel se
-     * ramène un statut de l'annuaire (maître de conférences HDR, professeur émérite...). Chaîne vide
-     * pour un statut hors liste (« autre »).
+     * Statut de la liste fermée correspondant à un statut enregistré : lui-même, ou une chaîne vide
+     * pour un statut hors liste (« autre », enregistré avant la liste fermée).
      *
      * @param string|null $status
      * @return string
      */
     public static function normalise_status($status) {
         $status = (string) $status;
-        $status = self::LEGACY_STATUSES[$status] ?? $status;
-        return in_array($status, self::MEMBER_STATUSES, true) ? $status : '';
+        return array_key_exists($status, self::member_statuses()) ? $status : '';
     }
 
     /**
-     * Libellé du statut d'un membre du jury ; un statut enregistré avant la liste fermée garde son
-     * libellé d'origine.
+     * Libellé du statut d'un membre du jury ; un statut hors liste garde son libellé d'origine.
      *
      * @param string|null $status
      * @return string
      */
     public static function status_label($status) {
         $status = (string) $status;
-        if (in_array($status, self::MEMBER_STATUSES, true)) {
-            return self::member_statuses()[$status];
-        }
-        return jurors::status_label($status);
+        return self::member_statuses()[$status] ?? jurors::status_label($status);
     }
 
     /**
@@ -132,10 +121,10 @@ class jury {
      */
     public static function title_for_status($status) {
         $status = self::normalise_status($status);
-        if ($status === 'pr') {
+        if (in_array($status, ['pr', 'prstag', 'premerite'], true)) {
             return 'Pr';
         }
-        return in_array($status, ['mcf', 'ph', 'cr', 'dr'], true) ? 'Dr' : '';
+        return $status === '' || $status === 'ir' ? '' : 'Dr';
     }
 
     /**
@@ -455,10 +444,11 @@ class jury {
     }
 
     /**
-     * Éligibilité d'un membre du jury à son rôle : un invité ou le directeur ne votent pas ; l'éligibilité
-     * de tout membre votant est validée par la DEVE, la liste fermée des statuts ne distinguant plus
-     * ceux qui peuvent présider. Seul un membre repris de l'annuaire avant la saisie manuelle garde le
-     * contrôle d'origine : éligible d'office, sauf à la présidence si son statut ne l'y autorise pas.
+     * Éligibilité d'un membre du jury à son rôle : un invité ou le directeur ne votent pas ; un statut
+     * de l'annuaire qui ne permet pas de présider (voir jurors::can_preside()) est refusé à la
+     * présidence ; l'éligibilité des autres membres votants est validée par la DEVE, y compris celle
+     * d'un président professeur hospitalier, chargé ou directeur de recherche. Seul un membre repris de
+     * l'annuaire avant la saisie manuelle est éligible d'office.
      *
      * @param stdClass $member
      * @return string 'ok', 'tocheck' (à valider par la DEVE) ou 'ko'
@@ -467,14 +457,14 @@ class jury {
         if (!self::is_voting($member)) {
             return 'ok';
         }
-        if (empty($member->jurorid)) {
-            return 'tocheck';
-        }
         $status = (string) ($member->jurystatus ?? '');
-        if ($member->juryrole === 'president' && !jurors::can_preside($status)) {
+        if (
+            $member->juryrole === 'president' && !jurors::can_preside($status)
+            && !in_array($status, self::ADDED_STATUSES, true)
+        ) {
             return 'ko';
         }
-        return 'ok';
+        return empty($member->jurorid) ? 'tocheck' : 'ok';
     }
 
     /**

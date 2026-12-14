@@ -126,17 +126,27 @@ final class jury_directory_test extends these_testcase {
         $this->assertSame('tocheck', these_jury_eligibility($members[2]));
         $this->assertSame('ok', these_jury_eligibility($members[3]));
 
-        // Liste fermée des statuts ; ceux de l'annuaire d'avant sont ramenés à la liste.
-        $this->assertSame(['mcf', 'pr', 'ph', 'ir', 'cr', 'dr'], array_keys(\mod_these\local\jury::member_statuses()));
-        $this->assertSame('pr', \mod_these\local\jury::normalise_status('premerite'));
+        // Liste des statuts : ceux de l'annuaire, puis ceux ajoutés (PH, CR, DR) ; pas de statut libre.
+        $this->assertSame(
+            array_merge(array_keys(\mod_these\local\jurors::statuses()), ['ph', 'cr', 'dr']),
+            array_keys(\mod_these\local\jury::member_statuses())
+        );
+        $this->assertSame('premerite', \mod_these\local\jury::normalise_status('premerite'));
         $this->assertSame('', \mod_these\local\jury::normalise_status('other'));
 
-        // Un membre repris de l'annuaire (jury d'avant) : éligible d'office, sauf un maître de conférences
-        // à la présidence.
-        $legacy = (object) ['juryrole' => 'president', 'fullname' => 'Jean BERNARD', 'jurystatus' => 'mcf', 'jurorid' => 12];
-        $this->assertSame('ko', these_jury_eligibility($legacy));
-        $legacy->jurystatus = 'pr';
-        $this->assertSame('ok', these_jury_eligibility($legacy));
+        // Présidence : un maître de conférences sans HDR ne préside pas, qu'il vienne de l'annuaire ou non ;
+        // un statut ajouté à la liste est laissé à la vérification de la DEVE.
+        $president = (object) ['juryrole' => 'president', 'fullname' => 'Jean BERNARD', 'jurystatus' => 'mcf', 'jurorid' => 12];
+        $this->assertSame('ko', these_jury_eligibility($president));
+        $president->jurorid = 0;
+        $this->assertSame('ko', these_jury_eligibility($president));
+        $president->jurystatus = 'mcfhdr';
+        $this->assertSame('tocheck', these_jury_eligibility($president));
+        $president->jurystatus = 'ph';
+        $this->assertSame('tocheck', these_jury_eligibility($president));
+        $president->jurystatus = 'pr';
+        $president->jurorid = 12;
+        $this->assertSame('ok', these_jury_eligibility($president));
 
         // Chaque membre déclare son statut, directeur compris ; seul un invité peut ne pas en avoir.
         $nostatus = $data;
