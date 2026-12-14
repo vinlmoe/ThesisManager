@@ -237,12 +237,8 @@ $string['juryeligiblecheckof'] = 'Eligibility of {$a} checked (registrar)';
 $string['roomconflicts'] = 'Room already booked for this slot (overlapping defences):';
 $string['roomconflict'] = '{$a->location}: defence of {$a->student} on {$a->date} ({$a->activity}).';
 $string['roomconflictshort'] = 'Room booked: {$a->student}, {$a->time}';
-$string['juryhelpdeve'] = "One row per member, preferably chosen from the jury directory.";
-$string['juryhelp'] = 'One row per member: the first is the chair, the second the thesis director (who sits without voting); '
-    . 'the following ones are jury members or guests. Preferably choose the teacher from the jury directory: title, status, institution '
-    . 'and address are taken from it. For an external member or a guest, choose "External member or guest" and fill in the row '
-    . '(the status is required for a voting member). Only HDR associate professors, professors and emeriti may chair. The registrar '
-    . 'then validates the eligibility of each member; members are then notified by email and receive a link to the file documents.';
+$string['juryhelpdeve'] = 'One row per member: name, status, institution and email.';
+$string['juryhelp'] = 'One row per member: the first is the chair, the second the thesis supervisor (who sits without voting); the following ones are jury members or guests. Type each member\'s name and give their status, including for teachers of the institution, as well as their institution and email. The DEVE then checks each member\'s eligibility; members are then notified by email and receive an access link to the documents of the file.';
 $string['juryrole'] = 'Role';
 $string['juryrolepresident'] = 'Chair';
 $string['juryroledirector'] = 'Thesis director (non-voting)';
@@ -261,8 +257,7 @@ $string['juryjuror_help'] = 'Teacher chosen from the jury directory kept by the 
     . 'institution, practitioner) or a guest, choose "External member or guest" and fill in the fields that appear.';
 $string['juryexternal'] = '— External member or guest (to fill in) —';
 $string['jurystatus'] = 'Status';
-$string['jurystatus_help'] = 'Rank of the teacher. All may supervise a thesis or sit on the jury; only HDR associate professors, '
-    . 'professors and emeriti (professors and associate professors) may chair.';
+$string['jurystatus_help'] = 'Body of the jury member. Not every status allows sitting on or chairing a jury: the DEVE checks each member\'s eligibility.';
 $string['jurystatusir'] = 'Research engineer';
 $string['jurystatusmcf'] = 'Associate professor';
 $string['jurystatusmcfhdr'] = 'Associate professor (HDR)';
@@ -272,7 +267,7 @@ $string['jurystatuspr'] = 'Professor';
 $string['jurystatuspremerite'] = 'Emeritus professor';
 $string['jurystatusmcfemerite'] = 'Emeritus associate professor';
 $string['jurystatusother'] = 'Other (practitioner, researcher...)';
-$string['jurystatusrequired'] = 'Give the status of {$a} (external member).';
+$string['jurystatusrequired'] = 'Give the status of {$a}.';
 $string['jurystudentemail'] = 'The student cannot be a member of their own jury: {$a} has the student\'s email address or account.';
 $string['juryduplicate'] = '{$a} appears twice in the jury.';
 $string['jurypresidentnoteligible'] = '{$a} cannot chair the jury: only HDR associate professors, professors and emeriti can.';
@@ -1550,3 +1545,11 @@ $string['messageprovider:statuschanged'] = 'Thesis file returned, registered, cl
 $string['messageprovider:signaturerequest'] = 'Signature requested or refused on a thesis document';
 $string['messageprovider:juryconvocation'] = 'Defence notices and jury designation';
 $string['messageprovider:digest'] = 'Registrar weekly digest';
+
+// Manually entered jury: closed list of statuses.
+$string['jurymemberstatusmcf'] = 'Maître de conférences (MC)';
+$string['jurymemberstatuspr'] = 'Professor';
+$string['jurymemberstatusph'] = 'Hospital professor (PH), with or without HDR';
+$string['jurymemberstatusir'] = 'Tenured research engineer (IR)';
+$string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
+$string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';

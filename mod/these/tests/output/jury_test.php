@@ -47,23 +47,23 @@ final class jury_test extends output_testcase {
 
         $public = (new jury($members, false))->export_for_template($this->renderer());
         $this->assertTrue($public['hasmembers']);
-        $this->assertCount(5, $public['table']['head']);
+        $this->assertCount(4, $public['table']['head']);
         $this->assertStringNotContainsString('president@example.com', json_encode($public));
 
         $staff = (new jury($members, true, true))->export_for_template($this->renderer());
-        $this->assertCount(7, $staff['table']['head']);
-        $this->assertSame(get_string('juryeligiblecheck', 'mod_these'), $staff['table']['head'][6]['text']);
+        $this->assertCount(6, $staff['table']['head']);
+        $this->assertSame(get_string('juryeligiblecheck', 'mod_these'), $staff['table']['head'][5]['text']);
         $cells = $staff['table']['rows'][0]['cells'];
-        $this->assertSame('president@example.com', $cells[5]['parts'][0]['ptext']['value']);
-        $this->assertSame('badge badge-success bg-success', $cells[6]['parts'][0]['pbadge']['class']);
-        $this->assertNotFalse($cells[6]['parts'][1]['pmuted']);
+        $this->assertSame('president@example.com', $cells[4]['parts'][0]['ptext']['value']);
+        $this->assertSame('badge badge-success bg-success', $cells[5]['parts'][0]['pbadge']['class']);
+        $this->assertNotFalse($cells[5]['parts'][1]['pmuted']);
         // Compte rattaché, ou accès par lien sans compte.
         $account = get_string('juryuseraccount', 'mod_these', fullname($this->director));
-        $this->assertSame($account, $cells[6]['parts'][2]['pmuted']['value']);
-        $guest = end($staff['table']['rows'])['cells'][6];
+        $this->assertSame($account, $cells[5]['parts'][2]['pmuted']['value']);
+        $guest = end($staff['table']['rows'])['cells'][5];
         $this->assertSame(get_string('jurynoaccount', 'mod_these'), $guest['parts'][1]['pmuted']['value']);
         // Invité : pas d'éligibilité.
-        $this->assertSame('-', end($staff['table']['rows'])['cells'][6]['parts'][0]['ptext']['value']);
+        $this->assertSame('-', end($staff['table']['rows'])['cells'][5]['parts'][0]['ptext']['value']);
 
         $this->assertFalse((new jury([]))->export_for_template($this->renderer())['hasmembers']);
     }

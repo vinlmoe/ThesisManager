@@ -71,6 +71,90 @@ class jury {
         return $options;
     }
 
+    /** Statuts admis pour un membre du jury (liste fermée), dans l'ordre de la liste déroulante. */
+    public const MEMBER_STATUSES = ['mcf', 'pr', 'ph', 'ir', 'cr', 'dr'];
+
+    /** Statuts de l'annuaire, ou saisis avant la liste fermée, ramenés à un statut de la liste. */
+    protected const LEGACY_STATUSES = [
+        'mcfhdr' => 'mcf', 'mcfstag' => 'mcf', 'mcfemerite' => 'mcf',
+        'prstag' => 'pr', 'premerite' => 'pr',
+    ];
+
+    /**
+     * Statuts proposés pour un membre du jury : liste fermée, sans saisie libre.
+     *
+     * @return array clé => libellé
+     */
+    public static function member_statuses() {
+        $statuses = [];
+        foreach (self::MEMBER_STATUSES as $key) {
+            $statuses[$key] = get_string('jurymemberstatus' . $key, 'mod_these');
+        }
+        return $statuses;
+    }
+
+    /**
+     * Statut de la liste fermée correspondant à un statut enregistré : lui-même, ou celui auquel se
+     * ramène un statut de l'annuaire (maître de conférences HDR, professeur émérite...). Chaîne vide
+     * pour un statut hors liste (« autre »).
+     *
+     * @param string|null $status
+     * @return string
+     */
+    public static function normalise_status($status) {
+        $status = (string) $status;
+        $status = self::LEGACY_STATUSES[$status] ?? $status;
+        return in_array($status, self::MEMBER_STATUSES, true) ? $status : '';
+    }
+
+    /**
+     * Libellé du statut d'un membre du jury ; un statut enregistré avant la liste fermée garde son
+     * libellé d'origine.
+     *
+     * @param string|null $status
+     * @return string
+     */
+    public static function status_label($status) {
+        $status = (string) $status;
+        if (in_array($status, self::MEMBER_STATUSES, true)) {
+            return self::member_statuses()[$status];
+        }
+        return jurors::status_label($status);
+    }
+
+    /**
+     * Titre de civilité imprimé devant le nom d'un membre du jury sur les documents, déduit de son
+     * statut puisqu'il n'est plus saisi : « Pr » pour un professeur, « Dr » pour les autres statuts de
+     * la liste, sauf l'ingénieur de recherche ; aucun sans statut (invité).
+     *
+     * @param string|null $status
+     * @return string
+     */
+    public static function title_for_status($status) {
+        $status = self::normalise_status($status);
+        if ($status === 'pr') {
+            return 'Pr';
+        }
+        return in_array($status, ['mcf', 'ph', 'cr', 'dr'], true) ? 'Dr' : '';
+    }
+
+    /**
+     * Statut de la liste fermée d'un directeur de thèse, pour préremplir sa ligne du jury : le grade
+     * du directeur extérieur, sinon le statut de l'enseignant dans l'annuaire.
+     *
+     * @param stdClass $dossier
+     * @param string $email Adresse du directeur interne.
+     * @return string Chaîne vide si le statut n'est pas connu.
+     */
+    public static function director_status(stdClass $dossier, $email = '') {
+        if (!empty($dossier->externaldirector)) {
+            $key = array_search(trim((string) $dossier->extdirectorgrade), subjects::EXTERNAL_GRADES, true);
+            return $key === false ? '' : self::normalise_status($key === 'mc' ? 'mcf' : $key);
+        }
+        $juror = jurors::find_by_email($email);
+        return $juror ? self::normalise_status($juror->status) : '';
+    }
+
     /**
      * Membres du jury d'un dossier, dans leur ordre.
      *
@@ -179,6 +263,26 @@ class jury {
         $sortorder = 0;
         foreach ($members as $member) {
             $old = $previous[self::jury_member_key($member)] ?? null;
+            if (!$old) {
+                // Membre repris de l'annuaire avant la saisie manuelle : reconnu à son adresse ou à son nom.
+                foreach ($previous as $candidate) {
+                    if (self::same_member($candidate, $member)) {
+                        $old = $candidate;
+                        break;
+                    }
+                }
+            }
+            // Membre inchangé (même nom, même statut) : son titre, son statut d'origine et sa fiche de
+            // l'annuaire, que la saisie manuelle ne porte plus, sont conservés.
+            if (
+                $old && empty($member->jurorid) && (string) $old->fullname === (string) $member->fullname
+                    && self::normalise_status($old->jurystatus) === self::normalise_status($member->jurystatus ?? '')
+            ) {
+                $member = clone $member;
+                $member->jurorid = (int) $old->jurorid;
+                $member->jurytitle = $old->jurytitle;
+                $member->jurystatus = $old->jurystatus;
+            }
             $record = (object) [
                 'dossierid' => $dossierid,
                 'juryrole' => $member->juryrole,
@@ -351,10 +455,10 @@ class jury {
     }
 
     /**
-     * Éligibilité d'un membre du jury à son rôle : un invité ne vote pas ; seuls les maîtres de
-     * conférences HDR, les professeurs et les émérites peuvent présider ; un enseignant de l'annuaire
-     * est éligible d'office aux autres rôles ; un membre extérieur l'est sous réserve de validation par
-     * la DEVE.
+     * Éligibilité d'un membre du jury à son rôle : un invité ou le directeur ne votent pas ; l'éligibilité
+     * de tout membre votant est validée par la DEVE, la liste fermée des statuts ne distinguant plus
+     * ceux qui peuvent présider. Seul un membre repris de l'annuaire avant la saisie manuelle garde le
+     * contrôle d'origine : éligible d'office, sauf à la présidence si son statut ne l'y autorise pas.
      *
      * @param stdClass $member
      * @return string 'ok', 'tocheck' (à valider par la DEVE) ou 'ko'
@@ -363,11 +467,14 @@ class jury {
         if (!self::is_voting($member)) {
             return 'ok';
         }
+        if (empty($member->jurorid)) {
+            return 'tocheck';
+        }
         $status = (string) ($member->jurystatus ?? '');
         if ($member->juryrole === 'president' && !jurors::can_preside($status)) {
             return 'ko';
         }
-        return !empty($member->jurorid) ? 'ok' : 'tocheck';
+        return 'ok';
     }
 
     /**
@@ -381,11 +488,10 @@ class jury {
     }
 
     /**
-     * Vérifie la composition d'un jury : un et un seul président, éligible à la présidence, un et un
-     * seul directeur de thèse, au moins
-     * $minjury membres votants (le directeur de thèse et les invités ne votent pas), un statut déclaré pour chaque membre
-     * extérieur votant, pas deux fois le même enseignant, et des adresses de courriel valides lorsqu'elles
-     * sont données.
+     * Vérifie la composition d'un jury : un et un seul président, un et un seul directeur de thèse, au
+     * moins $minjury membres votants (le directeur de thèse et les invités ne votent pas), un statut
+     * déclaré pour chaque membre, de l'établissement ou non (seul un invité peut ne pas en avoir), pas
+     * deux fois la même personne, et des adresses de courriel valides lorsqu'elles sont données.
      *
      * L'étudiant du dossier, s'il est donné, ne peut pas être membre de son jury, ni sous sa propre
      * adresse ni sous une adresse rattachée à son compte (voir is_student()).
@@ -412,16 +518,16 @@ class jury {
             }
             if (self::is_voting($member)) {
                 $voting++;
-                if (empty($member->jurorid) && (string) ($member->jurystatus ?? '') === '') {
-                    return get_string('jurystatusrequired', 'mod_these', s($member->fullname));
-                }
             }
-            if (!empty($member->jurorid)) {
-                if (isset($seen[$member->jurorid])) {
+            if ($member->juryrole !== 'guest' && (string) ($member->jurystatus ?? '') === '') {
+                return get_string('jurystatusrequired', 'mod_these', s($member->fullname));
+            }
+            foreach ($seen as $other) {
+                if (self::same_member($member, $other)) {
                     return get_string('juryduplicate', 'mod_these', s($member->fullname));
                 }
-                $seen[$member->jurorid] = true;
             }
+            $seen[] = $member;
             if ($member->juryrole === 'president' && self::jury_eligibility($member) === 'ko') {
                 return get_string('jurypresidentnoteligible', 'mod_these', s($member->fullname));
             }

@@ -240,13 +240,8 @@ $string['juryeligiblecheckof'] = 'Éligibilité de {$a} vérifiée (DEVE)';
 $string['roomconflicts'] = 'Salle déjà occupée sur ce créneau (soutenances qui se chevauchent) :';
 $string['roomconflict'] = '{$a->location} : soutenance de {$a->student} le {$a->date} ({$a->activity}).';
 $string['roomconflictshort'] = 'Salle occupée : {$a->student}, {$a->time}';
-$string['juryhelpdeve'] = "Une ligne par membre, choisi de préférence dans l'annuaire du jury.";
-$string['juryhelp'] = "Une ligne par membre : la première est celle du président, la deuxième celle du directeur de thèse (il siège "
-    . "sans voter) ; les suivantes, des membres du jury ou des invités. Choisissez de préférence l'enseignant dans l'annuaire du jury : son "
-    . "titre, son statut, son établissement et son adresse en sont repris. Pour un membre extérieur ou un invité, choisissez « Membre extérieur "
-    . "ou invité » et renseignez la ligne (le statut est demandé pour un membre votant). Seuls les maîtres de conférences HDR, les "
-    . "professeurs et les émérites peuvent présider. La DEVE valide ensuite l'éligibilité de chaque membre ; les membres sont alors "
-    . "prévenus par courriel et reçoivent un lien d'accès aux documents du dossier.";
+$string['juryhelpdeve'] = 'Une ligne par membre : nom, statut, établissement et courriel.';
+$string['juryhelp'] = 'Une ligne par membre : la première est celle du président, la deuxième celle du directeur de thèse (il siège sans voter) ; les suivantes, des membres du jury ou des invités. Saisissez le nom de chaque membre et indiquez son statut, y compris pour les enseignants de l\'établissement, ainsi que son établissement et son courriel. La DEVE vérifie ensuite l\'éligibilité de chaque membre ; les membres sont alors prévenus par courriel et reçoivent un lien d\'accès aux documents du dossier.';
 $string['juryrole'] = 'Rôle';
 $string['juryrolepresident'] = 'Président';
 $string['juryroledirector'] = 'Directeur de thèse (non votant)';
@@ -265,8 +260,7 @@ $string['juryjuror_help'] = "Enseignant choisi dans l'annuaire du jury tenu par 
     . "établissement, praticien) ou un invité, choisissez « Membre extérieur ou invité » et renseignez les champs qui apparaissent.";
 $string['juryexternal'] = '— Membre extérieur ou invité (à renseigner) —';
 $string['jurystatus'] = 'Statut';
-$string['jurystatus_help'] = "Corps de l'enseignant. Tous peuvent diriger une thèse ou être membre du jury ; seuls les maîtres de "
-    . "conférences HDR, les professeurs et les émérites (professeurs et maîtres de conférences) peuvent présider.";
+$string['jurystatus_help'] = 'Corps du membre du jury. Tous les statuts ne permettent pas de siéger ou de présider : la DEVE vérifie l\'éligibilité de chaque membre.';
 $string['jurystatusir'] = 'Ingénieur de recherche';
 $string['jurystatusmcf'] = 'Maître de conférences';
 $string['jurystatusmcfhdr'] = 'Maître de conférences HDR';
@@ -276,7 +270,7 @@ $string['jurystatuspr'] = 'Professeur';
 $string['jurystatuspremerite'] = 'Professeur émérite';
 $string['jurystatusmcfemerite'] = 'Maître de conférences émérite';
 $string['jurystatusother'] = 'Autre (praticien, chercheur...)';
-$string['jurystatusrequired'] = 'Indiquez le statut de {$a} (membre extérieur).';
+$string['jurystatusrequired'] = 'Indiquez le statut de {$a}.';
 $string['jurystudentemail'] = 'L\'étudiant ne peut pas faire partie de son jury : {$a} a l\'adresse ou le compte de l\'étudiant.';
 $string['juryduplicate'] = '{$a} figure deux fois dans le jury.';
 $string['jurypresidentnoteligible'] = "{\$a} ne peut pas présider le jury : seuls les maîtres de conférences HDR, les professeurs et "
@@ -1565,3 +1559,11 @@ $string['messageprovider:statuschanged'] = 'Dossier de thèse renvoyé, enregist
 $string['messageprovider:signaturerequest'] = 'Signature demandée ou refusée sur un document de thèse';
 $string['messageprovider:juryconvocation'] = 'Convocations de soutenance et désignation du jury';
 $string['messageprovider:digest'] = 'Récapitulatif hebdomadaire de la DEVE';
+
+// Jury saisi à la main : liste fermée des statuts.
+$string['jurymemberstatusmcf'] = 'Maître de conférences (MC)';
+$string['jurymemberstatuspr'] = 'Professeur';
+$string['jurymemberstatusph'] = 'Professeur hospitalier (PH), avec ou sans HDR';
+$string['jurymemberstatusir'] = 'Ingénieur de recherche (IR) titulaire';
+$string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
+$string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
