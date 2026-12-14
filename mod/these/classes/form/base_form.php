@@ -29,6 +29,22 @@ require_once($CFG->libdir . '/formslib.php');
  */
 abstract class base_form extends \moodleform {
     /**
+     * Libellé d'un champ rempli par l'étudiant, formulé comme une question ou une consigne : la chaîne
+     * « <clé>question » quand elle existe, sinon le libellé commun (celui du dossier et des documents).
+     *
+     * @param string $key Chaîne de mod_these.
+     * @param mixed $a
+     * @return string
+     */
+    protected static function question(string $key, $a = null): string {
+        $question = $key . 'question';
+        if (get_string_manager()->string_exists($question, 'mod_these')) {
+            return get_string($question, 'mod_these', $a);
+        }
+        return get_string($key, 'mod_these', $a);
+    }
+
+    /**
      * Ajoute les champs cachés qui identifient la page : id (module de cours), dossierid si demandé,
      * puis d'autres champs cachés éventuels, dans cet ordre.
      *

@@ -71,6 +71,11 @@ class scopesettings_form extends base_form {
         $mform->addRule('mindelayweeks', null, 'required', null, 'client');
         $mform->addRule('mindelayweeks', null, 'numeric', null, 'client');
         $mform->addHelpButton('mindelayweeks', 'settingsmindelayweeks', 'mod_these');
+        $mform->addElement('text', 'datenoticeweeks', get_string('settingsdatenoticeweeks', 'mod_these'), ['size' => 5]);
+        $mform->setType('datenoticeweeks', PARAM_INT);
+        $mform->addRule('datenoticeweeks', null, 'required', null, 'client');
+        $mform->addRule('datenoticeweeks', null, 'numeric', null, 'client');
+        $mform->addHelpButton('datenoticeweeks', 'settingsdatenoticeweeks', 'mod_these');
         $mform->addElement(
             'textarea',
             'defenserooms',
@@ -79,6 +84,15 @@ class scopesettings_form extends base_form {
         );
         $mform->setType('defenserooms', PARAM_TEXT);
         $mform->addHelpButton('defenserooms', 'settingsdefenserooms', 'mod_these');
+
+        $mform->addElement('header', 'conformityheader', get_string('settingsconformity', 'mod_these'));
+        $mform->addElement(
+            'advcheckbox',
+            'conformityattestation',
+            get_string('settingsconformityattestation', 'mod_these'),
+            get_string('settingsconformityattestationlabel', 'mod_these')
+        );
+        $mform->addHelpButton('conformityattestation', 'settingsconformityattestation', 'mod_these');
 
         $mform->addElement('header', 'digestheader', get_string('settingsdigest', 'mod_these'));
         $mform->addElement(
@@ -153,8 +167,10 @@ class scopesettings_form extends base_form {
         if ((int) ($data['defenseduration'] ?? 0) < 1) {
             $errors['defenseduration'] = get_string('settingsdefensedurationinvalid', 'mod_these');
         }
-        if ((int) ($data['mindelayweeks'] ?? 0) < 0) {
-            $errors['mindelayweeks'] = get_string('settingsmindelayweeksinvalid', 'mod_these');
+        foreach (['mindelayweeks', 'datenoticeweeks'] as $field) {
+            if ((int) ($data[$field] ?? 0) < 0) {
+                $errors[$field] = get_string('settingsmindelayweeksinvalid', 'mod_these');
+            }
         }
         return $errors;
     }

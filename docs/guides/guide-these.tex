@@ -177,6 +177,17 @@ son affichage et l'envoi : la page présente les documents à jour. Modification
 du dossier par la DEVE : signatures des documents modifiés annulées aussitôt et
 signalées ; président ou directeur remplacé : ses signatures non scellées
 annulées. Pièce scellée pour l'université épargnée par une retouche de modèle. \\
+2.24 & 14 décembre 2026 & Retours de l'équipe : date de soutenance proposée par
+l'étudiant puis arrêtée par la DEVE (salle réservée) avant le dépôt du dossier,
+à déposer 5 semaines au moins avant la date retenue ; jury saisi à la main hors
+de l'établissement (ses enseignants se choisissent dans l'annuaire), avec les
+statuts de l'annuaire complétés (PH, CR, DR) ; attestation de conformité de
+la bibliothèque en option ; champs de l'étudiant formulés en questions ; cursus
+déclaré par l'étudiant ; grille de
+conformité remplie par le seul directeur ; prise en charge du sujet par la
+bibliothèque d'une simple case ; changement de sujet sans motif, signalé à la
+bibliothèque ; confirmation de soutenance pour l'étudiant, feuille de jury
+retirée. Les captures d'écran de ces écrans restent à régénérer. \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -191,14 +202,16 @@ circuit décrit dans le document de travail \og Circuit de dépôt du sujet et d
 la soutenance\fg{}. Quatre acteurs y interviennent :
 
 \begin{itemize}
-  \item l'\textbf{étudiant}, qui dépose son sujet puis ses documents de soutenance ;
+  \item l'\textbf{étudiant}, qui dépose son sujet, propose sa date de soutenance
+        puis dépose ses documents de soutenance ;
   \item le \textbf{directeur de thèse}, qui valide le sujet, puis la soutenance
         en y joignant son rapport ;
-  \item la \textbf{DEVE}, qui enregistre le sujet, valide le dossier complet et
+  \item la \textbf{DEVE}, qui enregistre le sujet, arrête la date de soutenance
+        et réserve la salle, valide le dossier complet et
         lui attribue son numéro, génère les documents de soutenance et dépose le
         procès-verbal ;
-  \item la \textbf{bibliothèque}, qui inscrit le sujet au référentiel
-        documentaire puis atteste la conformité du manuscrit.
+  \item la \textbf{bibliothèque}, qui prend en charge le sujet puis atteste la
+        conformité du manuscrit.
 \end{itemize}
 
 Les membres du jury consultent les documents et le président signe les siens ;
@@ -222,29 +235,38 @@ l'étudiant dépose un nouveau dossier, qui suit de nouveau tout le circuit.
   \node[etape] (s1) {\textbf{1. Étudiant}\\dépôt du sujet};
   \node[etape, right=of s1] (s2) {\textbf{2. Directeur}\\validation};
   \node[etape, right=of s2] (s3) {\textbf{3. DEVE}\\enregistrement};
-  \node[etape, right=of s3] (s4) {\textbf{4. Bibliothèque}\\notice};
-  \node[etape, below=8mm of s1] (d1) {\textbf{1. Étudiant}\\manuscrit, jury};
-  \node[etape, right=of d1] (d2) {\textbf{2. Directeur}\\validation\\+ rapport};
-  \node[etape, right=of d2] (d3) {\textbf{3. DEVE}\\dossier complet\\+ numéro};
-  \node[etape, right=of d3] (d4) {\textbf{4. Bibliothèque}\\conformité};
-  \node[etape, below=6mm of d4] (d5) {\textbf{5. DEVE}\\documents};
-  \node[etape, left=of d5] (d6) {\textbf{6. DEVE}\\procès-verbal};
-  \node[etape, left=of d6] (d7) {\textbf{7. Corrections}\\si demandées};
+  \node[etape, right=of s3] (s4) {\textbf{4. Bibliothèque}\\prise en charge};
+  \node[etape, below=8mm of s1] (d0) {\textbf{1. Étudiant}\\date proposée};
+  \node[etape, right=of d0] (d1) {\textbf{2. DEVE}\\date arrêtée,\\salle réservée};
+  \node[etape, right=of d1] (d2) {\textbf{3. Étudiant}\\manuscrit, jury};
+  \node[etape, right=of d2] (d3) {\textbf{4. Directeur}\\validation\\+ rapport};
+  \node[etape, below=6mm of d3] (d4) {\textbf{5. DEVE}\\dossier complet\\+ numéro};
+  \node[etape, left=of d4] (d5) {\textbf{6. Bibliothèque}\\conformité};
+  \node[etape, left=of d5] (d6) {\textbf{7. DEVE}\\documents};
+  \node[etape, left=of d6] (d7) {\textbf{8. DEVE}\\procès-verbal};
+  \node[etape, below=6mm of d7] (d8) {\textbf{9. Corrections}\\si demandées};
   \draw[fleche] (s1) -- (s2); \draw[fleche] (s2) -- (s3); \draw[fleche] (s3) -- (s4);
-  \draw[fleche, dashed] (s4.south) -- node[right, font=\scriptsize\itshape]{dossier dormant} ++(0,-4mm) -| (d1.north);
-  \draw[fleche] (d1) -- (d2); \draw[fleche] (d2) -- (d3); \draw[fleche] (d3) -- (d4);
-  \draw[fleche] (d4) -- (d5);
-  \draw[fleche] (d5) -- (d6);
-  \draw[fleche, dashed] (d6) -- (d7);
+  \draw[fleche, dashed] (s4.south) -- node[right, font=\scriptsize\itshape]{rédaction de la thèse} ++(0,-4mm) -| (d0.north);
+  \draw[fleche] (d0) -- (d1); \draw[fleche] (d1) -- (d2); \draw[fleche] (d2) -- (d3);
+  \draw[fleche] (d3) -- (d4);
+  \draw[fleche] (d4) -- (d5); \draw[fleche] (d5) -- (d6); \draw[fleche] (d6) -- (d7);
+  \draw[fleche, dashed] (d7) -- (d8);
   \node[font=\footnotesize\bfseries\sffamily, left=2mm of s1, rotate=90, anchor=south] {Sujet};
-  \node[font=\footnotesize\bfseries\sffamily, left=2mm of d1, rotate=90, anchor=south] {Soutenance};
+  \node[font=\footnotesize\bfseries\sffamily, left=2mm of d0, rotate=90, anchor=south] {Soutenance};
 \end{tikzpicture}
 \caption{Les deux phases du circuit.}
 \end{figure}
 
-Entre les deux phases, le dossier reste \statut{Dossier actif}, \og dormant\fg{},
-parfois plusieurs années, jusqu'à ce que l'étudiant dépose ses documents de
-soutenance. Aucune relance n'est envoyée pendant cette période.
+Entre les deux phases, pendant la rédaction de la thèse, le dossier reste
+\statut{Dossier actif}, parfois plusieurs années, jusqu'à ce que l'étudiant
+propose sa date de soutenance. Aucune relance n'est envoyée pendant cette
+période (la frise l'indique par la mention \og rédaction de la thèse\fg{}).
+
+La phase de soutenance commence par la date : l'étudiant la propose au moins
+8~semaines à l'avance, après l'avoir convenue avec son jury ; la DEVE l'arrête
+et réserve la salle ; l'étudiant dépose ensuite son dossier complet, au moins
+5~semaines avant la date retenue (délais modifiables dans les paramètres du
+circuit).
 
 \subsection{Statuts d'un dossier}
 
@@ -259,11 +281,13 @@ soutenance. Aucune relance n'est envoyée pendant cette période.
 \statut{Sujet renvoyé à l'étudiant} & À corriger puis soumettre de nouveau & Étudiant \\
 \statut{Sujet validé par le directeur} & Phase 1, étape 3 & DEVE \\
 \statut{Sujet enregistré par la DEVE} & Phase 1, étape 4 & Bibliothèque \\
-\statut{Dossier actif} & Sujet enregistré, dossier dormant & Étudiant \\
-\statut{Soutenance proposée au directeur} & Phase 2, étape 2 & Directeur \\
+\statut{Dossier actif} & Sujet enregistré, thèse en cours de rédaction & Étudiant \\
+\statut{Date de soutenance proposée à la DEVE} & Phase 2, étape 2 & DEVE \\
+\statut{Date de soutenance arrêtée, dossier à déposer} & Phase 2, étape 3 & Étudiant \\
+\statut{Soutenance proposée au directeur} & Phase 2, étape 4 & Directeur \\
 \statut{Dossier de soutenance renvoyé} & À corriger puis soumettre de nouveau & Étudiant \\
-\statut{Soutenance validée par le directeur} & Phase 2, étape 3 & DEVE \\
-\statut{Dossier validé par la DEVE} & Phase 2, étape 4 & Bibliothèque \\
+\statut{Soutenance validée par le directeur} & Phase 2, étape 5 & DEVE \\
+\statut{Dossier validé par la DEVE} & Phase 2, étape 6 & Bibliothèque \\
 \statut{Manuscrit conforme} & Documents à générer et transmettre & DEVE \\
 \statut{Soutenance programmée} & Procès-verbal attendu & DEVE \\
 \statut{Corrections demandées par le jury} & Manuscrit corrigé à déposer & Étudiant \\
@@ -287,7 +311,8 @@ Chaque étape de validation propose, à côté du bouton de validation, un bouto
         soutenance en phase 2) sont \textbf{révoqués}. À sa nouvelle soumission,
         le dossier refait toute la phase (directeur, DEVE, bibliothèque) et
         chaque signature est redemandée à son étape ;
-  \item renvoyé \textbf{au directeur} (possible pour la DEVE uniquement), le
+  \item renvoyé \textbf{au directeur} (possible pour la DEVE, à la validation
+        du dossier de soutenance ; un sujet à corriger est renvoyé à l'étudiant), le
         dossier revient à l'étape de validation du directeur de la même phase,
         par exemple pour un rapport à reprendre ; seules les signatures de
         l'étudiant (et du directeur extérieur sur le dépôt de sujet) sont
@@ -298,6 +323,11 @@ La révocation est inscrite à l'historique (\og Signatures révoquées, à
 redemander\fg{}) ; les liens de signature déjà envoyés et les demandes aux
 agents DEVE ne valent plus. Pendant les corrections, sans document signé, le
 dépôt renvoyé revient directement à l'étape qui l'a renvoyé.
+
+Une \textbf{date de soutenance refusée} par la DEVE n'est pas un renvoi de
+dossier : aucun document n'est encore signé, le dossier redevient
+\statut{Dossier actif} avec le motif du refus, et l'étudiant propose une autre
+date. Un dossier de soutenance renvoyé garde sa date arrêtée.
 
 \capture[0.85\linewidth]{68_directeur_renvoi}{Renvoi par le directeur : le motif est saisi dans \bouton{Commentaire}.}
 
@@ -415,14 +445,24 @@ bibliothèque et le questionnaire sont facultatifs.
         s'il y en a, ils signent par délégation depuis \bouton{Mes
         signatures}, quel que soit le mode (section~\ref{sec:universite}).
   \item[Soutenances] durée d'une soutenance, en minutes (60 par défaut), pour
-        détecter les conflits de jury ; \textbf{délai minimal entre le dépôt et
-        la soutenance}, en semaines (4 par défaut, 0 pour aucun délai) : la date
-        proposée par l'étudiant, au dépôt comme quand la DEVE en demande une
-        autre, ne peut pas être plus proche ; \textbf{salles de soutenance}, une par
+        détecter les conflits de jury ; \textbf{préavis de la proposition de
+        date}, en semaines (8 par défaut, 0 pour aucun préavis) : l'étudiant
+        propose sa date au moins ce délai à l'avance ; \textbf{délai de dépôt du
+        dossier avant la soutenance}, en semaines (5 par défaut, 0 pour aucun
+        délai) : le dossier complet se dépose au moins ce délai avant la date
+        retenue, et une autre date demandée par la DEVE ne peut pas être plus
+        proche ; \textbf{adresses du répertoire des thèses en cours et du
+        catalogue des thèses soutenues}, proposées à l'étudiant pour vérifier
+        que son sujet n'a pas déjà été traité ; \textbf{salles de soutenance}, une par
         ligne, proposées à la DEVE quand elle attribue la salle (validation et
         modification du dossier ; l'étudiant ne choisit pas la salle). Elles remplacent
         l'ancien \og lieu de soutenance proposé par défaut\fg{} des réglages
         de l'activité, repris tant qu'aucune salle n'est saisie.
+  \item[Conformité du manuscrit] \textbf{attestation de conformité} : case à
+        cocher, décochée par défaut. Cochée, la bibliothèque signe une
+        attestation de conformité à son contrôle du manuscrit, jointe au
+        dossier ; décochée, elle déclare seulement le manuscrit conforme, sans
+        document.
   \item[Agents de la bibliothèque] agents de la bibliothèque, choisis parmi
         les personnels inscrits et les détenteurs du rôle de la bibliothèque,
         sans rôle à attribuer (section~\ref{sec:roles}).
@@ -508,7 +548,7 @@ rien créer.
 L'activité \og Gestion des thèses\fg{} ouvre sur \og Mon dossier de thèse\fg{}.
 La frise en haut du dossier indique à tout moment l'étape atteinte et qui doit
 agir ; les boutons bleus sous la frise sont les actions qui vous attendent. Sur
-un téléphone, seule l'étape en cours est affichée (\og Étape 5 sur 11\fg{} et
+un téléphone, seule l'étape en cours est affichée (\og Étape 5 sur 13\fg{} et
 l'acteur attendu) ; \bouton{Voir toutes les étapes} déplie la frise complète.
 
 \capture[0.85\linewidth]{01_etudiant_accueil}{Accueil de l'activité : \og Mon dossier de thèse\fg{}.}
@@ -532,18 +572,26 @@ liste du corps enseignant en PDF (enseignants de l'établissement seulement).
   \item Ouvrez l'activité \og Gestion des thèses\fg{} de votre cours, puis
         cliquez sur \bouton{Proposer un sujet de thèse}.
   \item Remplissez la fiche : titre (et titre anglais), année d'études,
-        confidentialité éventuelle, résumé, 3 à 5 mots-clés (liens vers HeTOP).
+        confidentialité éventuelle, 3 à 5 mots-clés (liens vers HeTOP). Aucun
+        résumé n'est demandé à ce stade.
         Cochez \bouton{Thèse confidentielle} si le sujet ne doit pas être
         divulgué (voir l'encadré ci-dessous).
   \item Choisissez votre directeur de thèse dans la liste. Son titre (Dr, Pr)
         est repris de l'annuaire des enseignants : vous n'avez pas à le saisir.
+        Si son nom n'apparaît pas, contactez la DEVE, qui l'ajoutera.
   \item Si votre directeur est extérieur à l'école, cochez \bouton{Le
         directeur de thèse est extérieur à l'établissement}, saisissez ses
-        coordonnées et choisissez un \textbf{examinateur interne}, enseignant de
+        coordonnées, choisissez son \textbf{grade} dans la liste (maître de
+        conférences, professeur, ingénieur de recherche titulaire, chargé de
+        recherche, directeur de recherche) et cochez que vous l'avez vérifié
+        auprès de lui : tous les grades ne permettent pas de diriger une thèse.
+        Choisissez enfin un \textbf{examinateur interne}, enseignant de
         l'établissement : c'est lui qui fera les démarches dans le module
         (validations, rapport, signatures en qualité de membre). Le directeur
         extérieur signe le formulaire depuis un lien reçu par courriel.
-  \item Cochez les engagements du formulaire E01.
+  \item Cochez les engagements du formulaire E01. Avant de cocher que le
+        sujet n'a pas déjà été traité, vérifiez-le par les deux liens proposés :
+        thèses en cours de rédaction et thèses soutenues.
   \item Signez : tracez votre signature à la souris ou au doigt. Laissez
         cochée \bouton{Enregistrer cette signature pour mes prochaines
         signatures} : elle sera reprise d'office la prochaine fois. Cochez la
@@ -592,26 +640,28 @@ de nouveau à son étape.}
   \item Dans votre dossier (statut \statut{Dossier actif} : sujet enregistré,
         soutenance pas encore déposée, ou \statut{Dossier abandonné}), cliquez
         sur \bouton{Changer de sujet de thèse}.
-  \item Expliquez le \textbf{motif du changement} (obligatoire).
-  \item Saisissez le nouveau sujet : titre, résumé, mots-clés, année d'études ;
+  \item Saisissez le nouveau sujet : titre, mots-clés, année d'études (aucun
+        motif n'est demandé) ;
         choisissez au besoin un autre directeur de thèse.
   \item Prenez de nouveau les engagements, signez (votre signature enregistrée
         est proposée) et cliquez sur \bouton{Soumettre le nouveau sujet}.
 \end{etapes}
 \ensuite{l'ancien sujet est archivé dans le dossier (rubrique \og Sujets
-précédents\fg{} : date, titre, directeur, motif et PDF du dépôt de sujet
+précédents\fg{} : date, titre, directeur et PDF du dépôt de sujet
 signé) ; votre ancien directeur, la DEVE et la bibliothèque reçoivent un
-courriel avec l'ancien et le nouveau titre et le motif. Tous les documents
+courriel avec l'ancien et le nouveau titre. Jusqu'à sa prise en charge par la
+bibliothèque, le dossier est signalé \og Changement de sujet\fg{} à la DEVE et
+à la bibliothèque : le nouveau sujet remplace le précédent. Tous les documents
 signés de l'ancien sujet sont révoqués (dépôt de sujet, et documents de
 soutenance d'un dossier abandonné) ; leurs signatures sont redemandées au fil du
 circuit. Le nouveau sujet repasse
 toute la phase~1 : validation par le directeur, enregistrement par la DEVE (visa
-de l'agent DEVE), notice de la bibliothèque. Le dossier redevient ensuite
+de l'agent DEVE), prise en charge par la bibliothèque. Le dossier redevient ensuite
 actif. Un dossier abandonné est ainsi relancé : il ne peut plus être rouvert
 dans le statut atteint lors de son abandon.}
 \end{procedure}
 
-\capture[0.85\linewidth]{84_changement_sujet}{Changement de sujet : motif, nouveau sujet et signature.}
+\capture[0.85\linewidth]{84_changement_sujet}{Changement de sujet : nouveau sujet et signature.}
 
 \begin{procedure}{Remplir le questionnaire préalable au jury}{Étudiant, au dépôt de la soutenance}
 \begin{etapes}
@@ -631,9 +681,39 @@ comptée à compléter dans l'avancement du dépôt, et la soumission est refus�
 
 \capture[0.8\linewidth]{52_questionnaire_etudiant}{Questionnaire préalable au jury.}
 
-\begin{procedure}{Déposer le dossier de soutenance (phase 2)}{Étudiant}
+\begin{procedure}{Proposer sa date de soutenance (phase 2)}{Étudiant, dossier actif}
 \begin{etapes}
-  \item Cliquez sur \bouton{Déposer les documents de soutenance}. L'encadré
+  \item Convenez d'abord d'une date et d'une heure avec les membres de votre
+        jury.
+  \item Dans votre dossier, cliquez sur \bouton{Proposer ma date de
+        soutenance}.
+  \item Indiquez la date et l'heure convenues. La proposition se fait
+        \textbf{au moins 8~semaines à l'avance} (préavis des paramètres du
+        circuit) : une date plus proche est refusée.
+  \item Cochez \og J'ai échangé avec les membres de mon jury et convenu avec
+        eux de cette date de soutenance\fg{}. Si la soutenance a recours à la
+        visioconférence, cochez-le, ainsi que \og J'ai obtenu l'accord des
+        membres de mon jury concernant le recours à la visioconférence\fg{}.
+  \item Cliquez sur \bouton{Transmettre ma proposition à la DEVE}.
+\end{etapes}
+\ensuite{le dossier passe en \statut{Date de soutenance proposée à la DEVE}.
+La DEVE arrête la date et réserve la salle : vous recevez, avec votre
+directeur, une confirmation. \textbf{Attention : cette confirmation concerne
+uniquement la réservation de votre salle de soutenance. Vous devez
+impérativement déposer votre dossier de soutenance complet au minimum
+5~semaines avant la date retenue} ; la date limite est rappelée dans le
+courriel, dans votre dossier et en tête du dépôt. Si la DEVE refuse la date,
+son motif s'affiche et vous en proposez une autre. Tant que le dossier n'est
+pas déposé, \bouton{Proposer une autre date de soutenance} remplace la date
+arrêtée (la réservation de la salle tombe).}
+\end{procedure}
+
+\begin{procedure}{Déposer le dossier de soutenance (phase 2)}{Étudiant, date arrêtée}
+\begin{etapes}
+  \item Cliquez sur \bouton{Déposer les documents de soutenance}. Le dépôt
+        peut se préparer et s'enregistrer en brouillon dès que le sujet est
+        enregistré, mais ne se \textbf{soumet} qu'une fois la date arrêtée par
+        la DEVE, et avant la date limite. L'encadré
         \og Avancement du dépôt\fg{} liste les rubriques et le nombre de champs
         qui restent à compléter ; les rubriques complètes sont repliées, les
         autres dépliées. Il se met à jour à chaque \bouton{Enregistrer le
@@ -643,12 +723,9 @@ comptée à compléter dans l'avancement du dépôt, et la soumission est refus�
         par le lien proposé.
   \item Déposez le \textbf{manuscrit} (PDF, obligatoire) : c'est le seul
         document déposé.
-  \item Proposez la date et l'heure de la soutenance (cochez
-        \bouton{Activer}, puis choisissez-les : aucune date n'est proposée
-        d'office). Elles doivent avoir été \textbf{convenues au préalable avec
-        les membres du jury et la DEVE}, et se situer au moins le délai minimal
-        des paramètres du circuit après le dépôt (4 semaines par défaut) : une
-        date plus proche est refusée. La salle est attribuée par la DEVE.
+  \item La rubrique \og Date et lieu de la soutenance\fg{} rappelle la date et
+        la salle arrêtées par la DEVE, et la date limite du dépôt : il n'y a
+        rien à y saisir.
   \item Composez le jury : au moins le nombre de membres votants fixé par
         l'activité (deux par défaut), président compris. Les deux premières
         lignes ont leur fonction \textbf{figée} : la première est celle du
@@ -656,28 +733,38 @@ comptée à compléter dans l'avancement du dépôt, et la soumission est refus�
         qui siège \textbf{sans voter} (il ne compte pas parmi les membres
         votants) et y est proposé d'office (le directeur extérieur s'il y en a
         un). Les lignes suivantes sont des \og membres du jury\fg{} ou des
-        \og membres invités\fg{}. Choisissez chaque enseignant dans
-        l'annuaire ; pour un membre extérieur ou un invité, choisissez
-        \og Membre extérieur ou invité\fg{} et saisissez nom, titre, statut,
-        établissement et adresse. Un jury sans président ou sans directeur est
-        refusé.
-  \item Remplissez les données du bordereau ABES (identité, mots-clés,
-        résumés), le titre anglais et les \textbf{conclusions} (une page au plus
-        avec les signatures). Le cursus (obtention du DEFV, validation de l'A6)
-        n'est pas à saisir : la DEVE l'enregistre, et le formulaire le rappelle.
+        \og membres invités\fg{}. Un \textbf{enseignant de l'établissement}
+        se choisit dans la liste du même nom : son nom, son statut, son
+        établissement et son adresse sont repris de l'annuaire du jury, sans
+        ressaisie. Pour toute autre personne (université, autre établissement,
+        praticien), laissez \og Autre personne\fg{}, saisissez son
+        \textbf{nom} et choisissez son \textbf{statut} dans la liste : les
+        statuts de l'annuaire du jury
+        (section~\ref{sec:annuaire}), auxquels s'ajoutent praticien
+        hospitalier (PH, avec ou sans HDR), chargé de recherche (CR) et
+        directeur de recherche (DR) ; indiquez aussi son établissement et son
+        adresse. Seul un invité peut ne pas avoir de statut. Un jury sans
+        président ou sans directeur est refusé, de même qu'un président dont le
+        statut ne permet pas de présider (maître de conférences sans HDR,
+        stagiaire, ingénieur de recherche) ; la DEVE vérifie ensuite
+        l'éligibilité des membres saisis.
+  \item Renseignez votre \textbf{cursus} : date d'obtention du DEFV (fin de
+        A5), date de validation de l'A6, ou case \og Je n'ai pas encore validé
+        mon A6\fg{}. Une fois ces dates saisies par la DEVE
+        (section~\ref{sec:a6}), le formulaire les rappelle sans les redemander.
+  \item Remplissez les données du bordereau ABES (identité, résumés, 5
+        mots-clés au plus ; le nombre de volumes n'est pas demandé), le titre
+        anglais et les \textbf{conclusions} (une page au plus avec les
+        signatures).
   \item Indiquez vos choix pour le contrat de diffusion (confidentialité,
         diffusion sur internet). Pour différer la diffusion, cochez
         \bouton{Je demande un embargo de diffusion à compter de la soutenance},
         choisissez sa durée (\textbf{un an au plus}, d'un à douze mois) et
         indiquez-en le motif (brevet, publication en cours, données
         sensibles\ldots) : la date de fin, calculée depuis la date de
-        soutenance, est reportée au contrat, que votre directeur vise.
-  \item Remplissez la \textbf{grille de conformité} : numéro d'avis du comité
-        d'éthique s'il existe, puis cochez chaque élément respecté par le
-        manuscrit (les éléments \og selon la thèse\fg{} peuvent rester non
-        cochés). Cochez enfin \og J'atteste que mon manuscrit respecte les points
-        cochés de la grille de conformité\fg{}. Votre directeur remplit sa
-        propre grille (non préremplie) et la signe.
+        soutenance, est reportée au contrat, que votre directeur vise. Cochez
+        enfin que la confidentialité, l'embargo et les modalités de diffusion
+        ont été discutés et validés avec votre directeur de thèse.
   \item Répondez au questionnaire préalable au jury, signez, puis cliquez sur
         \bouton{Soumettre au directeur de thèse}.
 \end{etapes}
@@ -691,8 +778,6 @@ directeur dépose son rapport puis valide.}
 
 \capture[0.85\linewidth]{115_jury_depot}{Jury du dépôt : président et directeur de thèse sur leurs lignes figées, puis membres du jury ou invités.}
 
-\capture[0.85\linewidth]{101_etudiant_grille_conformite}{Grille de conformité remplie par l'étudiant au dépôt, avec son attestation.}
-
 \capture[0.85\linewidth]{91_embargo_depot}{Demande d'embargo de diffusion (un an au plus), avec sa durée et son motif, au dépôt de la soutenance.}
 
 \capture[0.85\linewidth]{92_dossier_diffusion}{Rubrique \og Diffusion\fg{} du dossier : embargo demandé et date de fin.}
@@ -700,7 +785,8 @@ directeur dépose son rapport puis valide.}
 \begin{attention}
 Des conclusions trop longues pour tenir sur une page avec les signatures sont
 refusées au dépôt. Le rapport de votre directeur ne vous est pas communiqué ;
-votre directeur remplit sa propre grille de conformité. Toute modification d'un document déjà signé annule
+la grille de conformité du manuscrit est remplie par votre directeur, pas par
+vous. Toute modification d'un document déjà signé annule
 les signatures concernées.
 \end{attention}
 
@@ -730,11 +816,12 @@ dossier.}
 \begin{etapes}
   \item Ouvrez le courriel \og soutenance ajournée\fg{} ou votre dossier : il
         est revenu en \statut{Dossier actif}, avec un message orange.
+  \item Proposez une nouvelle date de soutenance (\bouton{Proposer ma date de
+        soutenance}) et attendez que la DEVE l'arrête.
   \item Cliquez sur \bouton{Déposer les documents de soutenance} : vos données
         précédentes sont reprises.
-  \item Remplacez le manuscrit par la version retravaillée, proposez une
-        nouvelle date et, au besoin, un nouveau jury ; mettez à jour le
-        questionnaire.
+  \item Remplacez le manuscrit par la version retravaillée et, au besoin,
+        composez un nouveau jury ; mettez à jour le questionnaire.
   \item Signez et soumettez.
 \end{etapes}
 \ensuite{le dossier repart dans tout le circuit : rapport et validation du
@@ -928,14 +1015,33 @@ aussi directement depuis \og À traiter\fg{}.
         cliquez sur \bouton{Enregistrer le sujet (DEVE)}.
   \item Vérifiez le sujet et le PDF du dépôt de sujet signé par l'étudiant et
         le directeur.
-  \item Cliquez sur \bouton{Enregistrer le sujet}, ou renvoyez à l'étudiant ou
-        au directeur avec un motif.
+  \item Cliquez sur \bouton{Enregistrer le sujet}, ou renvoyez le sujet à
+        l'étudiant avec un motif.
 \end{etapes}
 \ensuite{le sujet passe à la bibliothèque ; les agents DEVE sont invités à viser
 le dépôt de sujet. Le numéro d'enregistrement n'est pas encore attribué.}
 \end{procedure}
 
 \capture[0.85\linewidth]{63_deve_enregistre_sujet}{Enregistrement du sujet par l'équipe DEVE, sans signature quand un agent est désigné.}
+
+\begin{procedure}{Arrêter la date de soutenance et réserver la salle}{Équipe DEVE}
+\begin{etapes}
+  \item Ouvrez le dossier (statut \statut{Date de soutenance proposée à la
+        DEVE}) et cliquez sur \bouton{Arrêter la date de soutenance}.
+  \item Vérifiez la date et l'heure proposées par l'étudiant (corrigez-les au
+        besoin) et indiquez la \textbf{salle réservée} : les salles des
+        paramètres sont proposées, et un conflit de salle s'affiche sous le lieu.
+  \item Cliquez sur \bouton{Arrêter la date et confirmer la salle}. Si la date
+        ne convient pas, écrivez le motif et cliquez sur \bouton{Refuser la
+        date} : le dossier redevient actif et l'étudiant en propose une autre.
+\end{etapes}
+\ensuite{la date, l'heure et le lieu arrêtés sont reportés dans le dossier, le
+planning et la fiche signalétique. L'étudiant et son directeur reçoivent une
+confirmation, qui précise qu'elle ne porte que sur la réservation de la salle
+et rappelle la date limite de dépôt du dossier complet (5~semaines avant la
+date retenue par défaut). Le dossier passe en \statut{Date de soutenance
+arrêtée, dossier à déposer}.}
+\end{procedure}
 
 \begin{procedure}{Valider le dossier de soutenance et attribuer le numéro}{Équipe DEVE}
 \begin{etapes}
@@ -950,14 +1056,14 @@ le dépôt de sujet. Le numéro d'enregistrement n'est pas encore attribué.}
         proposé est attribué entre-temps à un autre dossier (deux validations
         au même moment), le dossier reçoit le suivant, indiqué dans le message
         de confirmation ; un numéro saisi déjà pris est refusé.
-  \item Arrêtez la date et l'heure (celles proposées par l'étudiant sont
-        reprises) et \textbf{attribuez la salle} : l'étudiant ne la choisit
-        pas, les salles des paramètres sont proposées. Un conflit de salle
-        s'affiche sous le lieu.
-  \item Vérifiez le jury, présenté en tableau. Seuls les membres dont
-        l'éligibilité est à vérifier (membres extérieurs votants) ont leur case
-        \bouton{Éligibilité de \ldots{} vérifiée (DEVE)} ; elle est déjà validée
-        pour les enseignants de l'annuaire dont le statut convient. Pour changer
+  \item Contrôlez la date, l'heure et la salle : ce sont celles arrêtées avant
+        le dépôt, encore modifiables ici (date, heure et lieu définitifs,
+        reportés dans la fiche signalétique). Un conflit de salle s'affiche
+        sous le lieu.
+  \item Vérifiez le jury, présenté en tableau. Chaque membre votant, de
+        l'établissement ou non, a sa case \bouton{Éligibilité de \ldots{}
+        vérifiée (DEVE)} : le statut déclaré par l'étudiant est à contrôler,
+        tous ne permettant pas de siéger ou de présider. Pour changer
         un membre, cochez \bouton{Modifier la composition du jury} : la saisie
         complète s'ouvre. La validation rattache à chaque membre son compte
         Moodle (celui de sa fiche de l'annuaire, sinon l'unique compte actif à
@@ -1037,9 +1143,9 @@ courriel.}
 \begin{procedure}{Générer et transmettre les documents de soutenance}{Équipe DEVE}
 \begin{etapes}
   \item Une fois le manuscrit déclaré conforme, cliquez sur \bouton{Documents
-        de soutenance}, puis sur \bouton{Générer les documents} : convocations
-        (étudiant et chaque membre du jury), feuille de jury et procès-verbal à
-        cocher et signer le jour de la soutenance.
+        de soutenance}, puis sur \bouton{Générer les documents} : confirmation
+        de soutenance de l'étudiant, convocation de chaque membre du jury et
+        procès-verbal à cocher et signer le jour de la soutenance.
   \item Vérifiez les PDF (liens sous le bouton).
   \item Cliquez sur \bouton{Transmettre au jury et à l'université}.
 \end{etapes}
@@ -1338,18 +1444,22 @@ La signature enregistrée se supprime en bas de la page \bouton{Mes signatures}.
 Les agents de la bibliothèque (désignés dans les paramètres du circuit) arrivent sur le tableau de bord : la file
 \og À traiter\fg{} propose directement le bouton de chaque contrôle attendu.
 
-\begin{procedure}{Enregistrer la notice du sujet (phase 1)}{Bibliothèque}
+\begin{procedure}{Prendre en charge le sujet (phase 1)}{Bibliothèque}
 \begin{etapes}
   \item Ouvrez le dossier (statut \statut{Sujet enregistré par la DEVE}) et
         cliquez sur \bouton{Enregistrer le sujet (bibliothèque)}.
-  \item Saisissez la référence de la notice créée dans le référentiel
-        documentaire et cliquez sur \bouton{Enregistrer la notice}.
+  \item Si le dossier porte l'encadré \og Changement de sujet\fg{}, ce dépôt
+        n'est pas un premier dépôt : il remplace le sujet précédent, dont le
+        titre et la date d'archivage sont rappelés. Le tableau de bord signale
+        ces dossiers par la même mention.
+  \item Cochez \bouton{Pris en charge par la BU} et cliquez sur
+        \bouton{Enregistrer la prise en charge}. Aucun numéro n'est à saisir.
 \end{etapes}
 \ensuite{le dossier devient actif ; l'étudiant et son directeur en sont
-prévenus.}
+prévenus par courriel.}
 \end{procedure}
 
-\capture[0.85\linewidth]{07_bibliotheque_notice}{Notice du sujet : référence saisie par la bibliothèque.}
+\capture[0.85\linewidth]{07_bibliotheque_notice}{Prise en charge du sujet par la bibliothèque.}
 
 \begin{procedure}{Contrôler la conformité du manuscrit (phase 2)}{Bibliothèque}
 \begin{etapes}
@@ -1357,15 +1467,17 @@ prévenus.}
         cliquez sur \bouton{Contrôler la conformité du manuscrit}.
   \item Vérifiez la forme du manuscrit, les normes de présentation et les
         conditions du dépôt légal.
-  \item Conforme : cochez l'attestation, signez et cliquez sur
-        \bouton{Attester la conformité}.
+  \item Conforme : cochez la case de conformité et cliquez sur
+        \bouton{Attester la conformité} ; si le circuit prévoit l'attestation
+        de conformité (paramètres du circuit, section~\ref{sec:parametres}),
+        signez-la au même moment.
   \item Non conforme : écrivez le motif et cliquez sur \bouton{Renvoyer le
         dossier} ; les signatures de la soutenance sont révoquées, et le
         nouveau dépôt de l'étudiant repassera par le directeur et la DEVE avant
         de vous revenir.
 \end{etapes}
-\ensuite{l'attestation de conformité est disponible en PDF dans le dossier ; la
-DEVE génère les documents de soutenance.}
+\ensuite{la DEVE génère les documents de soutenance ; l'attestation de
+conformité, quand le circuit la prévoit, est disponible en PDF dans le dossier.}
 \end{procedure}
 
 \capture[0.85\linewidth]{72_biblio_conformite}{Contrôle de conformité : renvoi avec motif ou attestation.}
@@ -1437,8 +1549,8 @@ l'empreinte SHA-256 du contenu signé ; un emplacement non signé reste vierge.
 Le contrat de diffusion électronique suit le modèle des conventions de stage :
 une page de données et de choix de l'auteur, puis le contrat officiel déposé
 dans les paramètres du circuit, puis une page de signatures. L'attestation de
-conformité de la bibliothèque, les convocations, la feuille de jury et le
-procès-verbal reprennent la même présentation.
+conformité de la bibliothèque (en option), la confirmation de soutenance, les convocations
+et le procès-verbal reprennent la même présentation.
 
 \begin{center}
 \small
@@ -1459,7 +1571,7 @@ Contrat de diffusion (E04) & Étudiant (choix des articles 2 et 4) & Auteur,
 visa du directeur, direction générale, présidence de l'université \\
 Conclusions & Étudiant & Directeur, président du jury, direction générale,
 CCEM \\
-Attestation de conformité & Bibliothèque & Bibliothèque \\
+Attestation de conformité (en option) & Bibliothèque & Bibliothèque \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1759,7 +1871,7 @@ Validation du dossier (DEVE) & bordereau, grille ; agréments,
 contrat, conclusions : directeur \\
 Conformité (bibliothèque) & agréments, fiche signalétique, contrat,
 conclusions : toutes, sauf l'université \\
-Transmission des documents & idem, plus l'attestation de conformité \\
+Transmission des documents & idem, plus l'attestation de conformité si le circuit la prévoit \\
 Procès-verbal & toutes, université comprise \\
 \bottomrule
 \end{tabularx}
@@ -1929,6 +2041,10 @@ Professeur émérite, maître de conférences émérite & oui & oui \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+Dans la composition d'un jury, la liste des statuts compte en plus praticien
+hospitalier (PH), chargé de recherche (CR) et directeur de recherche (DR) : la
+DEVE vérifie alors si le membre peut présider.
 
 \capture[0.85\linewidth]{47_annuaire_jury}{Annuaire du jury.}
 
@@ -2231,10 +2347,10 @@ de la DEVE ou de la bibliothèque télécharge :
 \texttt{reporttemplate} & Modèle Word du rapport du directeur, dans les
 paramètres du circuit (\texttt{itemid} 0) & nom d'origine \\
 \texttt{generated} & Documents de soutenance générés, remplacés à chaque
-génération et supprimés à un ajournement : convocations, feuille de jury,
-procès-verbal à remplir, documents de l'établissement dans leur état de
-signature & \texttt{convocation-etudiant.pdf},
-\texttt{convocation-jury-<n>-<nom>.pdf}, \texttt{feuille-de-jury.pdf},
+génération et supprimés à un ajournement : confirmation de soutenance,
+convocations, procès-verbal à remplir, documents de l'établissement dans leur
+état de signature & \texttt{confirmation-etudiant.pdf},
+\texttt{convocation-jury-<n>-<nom>.pdf},
 \texttt{proces-verbal.pdf}, \texttt{<document>.pdf} \\
 \texttt{sealed} & Documents entièrement signés, figés ; leur empreinte SHA-256
 est à l'historique & \texttt{<document>.pdf} \\

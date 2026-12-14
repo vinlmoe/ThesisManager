@@ -97,6 +97,11 @@ class notifications {
                 'bodystring' => 'emaildateproposedbody',
                 'vars' => ['student', 'activity', 'title', 'date', 'url'],
             ],
+            'dateconfirmed' => [
+                'subjectstring' => 'emaildateconfirmedsubject',
+                'bodystring' => 'emaildateconfirmedbody',
+                'vars' => ['student', 'activity', 'title', 'date', 'location', 'weeks', 'deadline', 'url'],
+            ],
             'adjourned' => [
                 'subjectstring' => 'emailadjournedsubject',
                 'bodystring' => 'emailadjournedbody',
@@ -473,6 +478,27 @@ class notifications {
     }
 
     /**
+     * Confirme à l'étudiant et à son directeur la date de soutenance arrêtée et la salle réservée par
+     * la DEVE, en rappelant que seule la salle est réservée : le dossier de soutenance complet reste à
+     * déposer avant la date limite (délai minimal des paramètres du circuit avant la soutenance).
+     *
+     * @param stdClass $these
+     * @param stdClass $cm
+     * @param stdClass $dossier
+     * @return int
+     */
+    public static function notify_date_confirmed(stdClass $these, stdClass $cm, stdClass $dossier) {
+        $context = \context_module::instance($cm->id);
+        $vars = self::email_base_vars($these, $cm, $dossier);
+        $vars['date'] = userdate($dossier->defensedate, get_string('strftimedaydatetime', 'langconfig'));
+        $vars['location'] = (string) $dossier->defenselocation;
+        $vars['weeks'] = max(0, (int) scopesettings::for_context($context)['mindelayweeks']);
+        $deadline = defenses::deposit_deadline($dossier, $context);
+        $vars['deadline'] = $deadline ? userdate($deadline, get_string('strftimedate', 'langconfig')) : '';
+        return self::send_email($these, 'dateconfirmed', self::get_student_and_director($dossier), $vars, '', '', $dossier);
+    }
+
+    /**
      * Prévient l'étudiant et son directeur de la clôture du dossier.
      *
      * @param stdClass $these
@@ -520,7 +546,8 @@ class notifications {
         global $DB;
 
         $now = $now ?? time();
-        $excluded = [THESE_STATUS_DRAFT, THESE_STATUS_ACTIVE, THESE_STATUS_CLOSED, THESE_STATUS_CANCELLED];
+        $excluded = [THESE_STATUS_DRAFT, THESE_STATUS_ACTIVE, THESE_STATUS_DATE_CONFIRMED, THESE_STATUS_CLOSED,
+            THESE_STATUS_CANCELLED];
         [$notinsql, $params] = $DB->get_in_or_equal($excluded, SQL_PARAMS_NAMED, 'st', false);
         $params['now1'] = $now;
         $params['now2'] = $now;

@@ -116,7 +116,7 @@ $string['stepdocuments'] = 'Documents de soutenance';
 $string['stepminutes'] = 'Procès-verbal';
 $string['progresscurrent'] = 'Étape {$a->position} sur {$a->total} : {$a->label}';
 $string['progressall'] = 'Voir toutes les étapes';
-$string['dormantphase'] = 'dossier dormant';
+$string['dormantphase'] = 'rédaction de la thèse';
 
 // Navigation et listes.
 $string['dashboard'] = 'Tableau de bord';
@@ -170,9 +170,7 @@ $string['subjectsummary_help'] = "Présentation du sujet : contexte, objectifs, 
 $string['subjectkeywords'] = 'Mots-clés';
 $string['subjectkeywords_help'] = "3 à 5 mots-clés séparés par des points-virgules, choisis de préférence dans la terminologie HeTOP.";
 $string['director'] = 'Directeur de thèse';
-$string['director_help'] = "Enseignant qui dirige la thèse. Seuls les enseignants inscrits dans ce cours et autorisés à diriger des "
-    . "thèses sont proposés : si le vôtre n'apparaît pas, contactez la DEVE. Un directeur extérieur à l'établissement se déclare "
-    . "avec la case ci-dessus.";
+$string['director_help'] = 'Enseignant qui dirige la thèse. Tous les enseignants autorisés à diriger une thèse dans l\'établissement sont proposés : si le nom de votre directeur n\'apparaît pas, contactez la DEVE, qui l\'ajoutera. Un directeur extérieur à l\'établissement se déclare avec la case ci-dessus.';
 $string['subjectdocs'] = 'Pièces jointes au sujet';
 $string['savedraft'] = 'Enregistrer le brouillon';
 $string['submitsubject'] = 'Soumettre au directeur de thèse';
@@ -198,10 +196,7 @@ $string['depositdefense'] = 'Déposer les documents de soutenance';
 $string['defenseprogress'] = 'Avancement du dépôt : {$a->complete} rubrique(s) complète(s) sur {$a->total}. Les rubriques à compléter sont dépliées ci-dessous.';
 $string['defensesectioncomplete'] = 'Complète';
 $string['defensesectionmissing'] = '{$a} champ(s) à compléter';
-$string['defenseintro'] = "Déposez votre manuscrit, et proposez une date et la composition du jury (au moins {\$a} membres "
-    . "votants, président compris ; votre directeur siège sans voter). La salle est attribuée par la DEVE ; votre DEFV et votre A6 "
-    . "sont saisis par elle. Vous pouvez préparer ce dépôt en plusieurs fois (« Enregistrer le brouillon ») ; la soumission l'envoie "
-    . "à votre directeur, qui le validera en y joignant son rapport.";
+$string['defenseintro'] = 'Déposez votre manuscrit et la composition du jury (au moins {$a} membres votants, président compris ; votre directeur siège sans voter), puis renseignez les données des documents de l\'établissement. La date de soutenance et la salle sont celles arrêtées par la DEVE. Vous pouvez préparer ce dépôt en plusieurs fois (« Enregistrer le brouillon ») ; la soumission l\'envoie à votre directeur, qui le validera en y joignant son rapport et la grille de conformité du manuscrit.';
 $string['defensedocuments'] = 'Documents de soutenance';
 $string['manuscript'] = 'Manuscrit (PDF)';
 $string['manuscript_help'] = 'Version complète du manuscrit, en un seul fichier PDF.';
@@ -217,8 +212,7 @@ $string['datemustbefuture'] = 'La date de soutenance doit être postérieure à 
 $string['submitdefense'] = 'Soumettre au directeur de thèse';
 $string['resubmitdefense'] = 'Soumettre de nouveau';
 $string['defensesubmittedmsg'] = 'Dossier de soutenance soumis.';
-$string['defensenoteditable'] = "Le dépôt des documents de soutenance n'est possible qu'une fois le sujet enregistré, ou si le dossier "
-    . "de soutenance vous a été renvoyé.";
+$string['defensenoteditable'] = 'Le dépôt des documents de soutenance n\'est possible qu\'une fois le sujet enregistré, ou si le dossier de soutenance vous a été renvoyé.';
 $string['directorreport'] = 'Rapport du directeur';
 $string['directorreport_help'] = "Rapport du directeur de thèse sur le manuscrit, déposé en fichier (PDF ou document Word), "
     . "obligatoire pour valider la proposition de soutenance. Il est communiqué à la DEVE, à la bibliothèque et au jury, mais pas à "
@@ -240,13 +234,8 @@ $string['juryeligiblecheckof'] = 'Éligibilité de {$a} vérifiée (DEVE)';
 $string['roomconflicts'] = 'Salle déjà occupée sur ce créneau (soutenances qui se chevauchent) :';
 $string['roomconflict'] = '{$a->location} : soutenance de {$a->student} le {$a->date} ({$a->activity}).';
 $string['roomconflictshort'] = 'Salle occupée : {$a->student}, {$a->time}';
-$string['juryhelpdeve'] = "Une ligne par membre, choisi de préférence dans l'annuaire du jury.";
-$string['juryhelp'] = "Une ligne par membre : la première est celle du président, la deuxième celle du directeur de thèse (il siège "
-    . "sans voter) ; les suivantes, des membres du jury ou des invités. Choisissez de préférence l'enseignant dans l'annuaire du jury : son "
-    . "titre, son statut, son établissement et son adresse en sont repris. Pour un membre extérieur ou un invité, choisissez « Membre extérieur "
-    . "ou invité » et renseignez la ligne (le statut est demandé pour un membre votant). Seuls les maîtres de conférences HDR, les "
-    . "professeurs et les émérites peuvent présider. La DEVE valide ensuite l'éligibilité de chaque membre ; les membres sont alors "
-    . "prévenus par courriel et reçoivent un lien d'accès aux documents du dossier.";
+$string['juryhelpdeve'] = 'Une ligne par membre : un enseignant de l\'établissement choisi dans la liste, ou nom, statut, établissement et courriel.';
+$string['juryhelp'] = 'Une ligne par membre : la première est celle du président, la deuxième celle du directeur de thèse (il siège sans voter) ; les suivantes, des membres du jury ou des invités. Un enseignant de l\'établissement se choisit dans la liste : ses informations sont reprises de l\'annuaire. Pour toute autre personne, saisissez son nom et indiquez son statut, son établissement et son courriel. Parmi les enseignants-chercheurs, seuls les maîtres de conférences HDR, les professeurs et les émérites peuvent présider. La DEVE vérifie ensuite l\'éligibilité des membres saisis ; les membres sont alors prévenus par courriel et reçoivent un lien d\'accès aux documents du dossier.';
 $string['juryrole'] = 'Rôle';
 $string['juryrolepresident'] = 'Président';
 $string['juryroledirector'] = 'Directeur de thèse (non votant)';
@@ -260,13 +249,11 @@ $string['juryaddmembers'] = 'Ajouter des lignes';
 $string['juryonepresident'] = 'Le jury doit comporter un et un seul président.';
 $string['juryminmembers'] = 'Le jury doit comporter au moins {$a} membres votants (président compris, directeur de thèse et invités exclus).';
 $string['juryinvalidemail'] = 'Adresse de courriel invalide pour {$a}.';
-$string['juryjuror'] = "Enseignant de l'annuaire";
-$string['juryjuror_help'] = "Enseignant choisi dans l'annuaire du jury tenu par la DEVE. Pour un membre extérieur (autre "
-    . "établissement, praticien) ou un invité, choisissez « Membre extérieur ou invité » et renseignez les champs qui apparaissent.";
-$string['juryexternal'] = '— Membre extérieur ou invité (à renseigner) —';
+$string['juryjuror'] = 'Enseignant de l\'établissement';
+$string['juryjuror_help'] = 'Si le membre est un enseignant de l\'établissement, choisissez-le dans cette liste, tenue par la DEVE : son nom, son statut, son établissement et son courriel sont repris de l\'annuaire, sans ressaisie. Pour toute autre personne (autre établissement, université, praticien, invité), laissez « Autre personne » et renseignez les champs qui suivent.';
+$string['juryexternal'] = '— Autre personne (à saisir ci-dessous) —';
 $string['jurystatus'] = 'Statut';
-$string['jurystatus_help'] = "Corps de l'enseignant. Tous peuvent diriger une thèse ou être membre du jury ; seuls les maîtres de "
-    . "conférences HDR, les professeurs et les émérites (professeurs et maîtres de conférences) peuvent présider.";
+$string['jurystatus_help'] = 'Corps du membre du jury. Parmi les enseignants-chercheurs, seuls les maîtres de conférences HDR, les professeurs et les émérites peuvent présider ; pour un praticien hospitalier, un chargé ou un directeur de recherche, la DEVE vérifie l\'éligibilité.';
 $string['jurystatusir'] = 'Ingénieur de recherche';
 $string['jurystatusmcf'] = 'Maître de conférences';
 $string['jurystatusmcfhdr'] = 'Maître de conférences HDR';
@@ -276,7 +263,7 @@ $string['jurystatuspr'] = 'Professeur';
 $string['jurystatuspremerite'] = 'Professeur émérite';
 $string['jurystatusmcfemerite'] = 'Maître de conférences émérite';
 $string['jurystatusother'] = 'Autre (praticien, chercheur...)';
-$string['jurystatusrequired'] = 'Indiquez le statut de {$a} (membre extérieur).';
+$string['jurystatusrequired'] = 'Indiquez le statut de {$a}.';
 $string['jurystudentemail'] = 'L\'étudiant ne peut pas faire partie de son jury : {$a} a l\'adresse ou le compte de l\'étudiant.';
 $string['juryduplicate'] = '{$a} figure deux fois dans le jury.';
 $string['jurypresidentnoteligible'] = "{\$a} ne peut pas présider le jury : seuls les maîtres de conférences HDR, les professeurs et "
@@ -346,17 +333,15 @@ $string['jurorprefillconfirm'] = "Ajouter à l'annuaire {\$a} enseignant(s) non 
     . "pas reprises, ni les enseignants déjà présents (même adresse, ou mêmes nom et prénom).";
 $string['jurorprefilldone'] = "{\$a} enseignant(s) ajouté(s) à l'annuaire. Vérifiez leur titre et leur statut.";
 $string['jurorprefillnone'] = "Tous les enseignants non éditeurs inscrits au cours sont déjà dans l'annuaire.";
-$string['jurysheet'] = 'Feuille de jury';
 
 // Étapes de validation.
 $string['reviewdirectorsubject'] = 'Examiner la proposition de sujet';
 $string['reviewdirectorsubject_help'] = "Validez le sujet pour qu'il soit enregistré par la DEVE, ou renvoyez-le à l'étudiant avec vos "
     . "commentaires : il pourra le corriger et vous le soumettre de nouveau.";
 $string['reviewdevesubject'] = 'Enregistrer le sujet (DEVE)';
-$string['reviewdevesubject_help'] = "Vérifiez le sujet : il passe ensuite à la bibliothèque.";
+$string['reviewdevesubject_help'] = 'Vérifiez le sujet : il passe ensuite à la bibliothèque. Un sujet à corriger est renvoyé à l\'étudiant.';
 $string['reviewlibrarysubject'] = 'Enregistrer le sujet (bibliothèque)';
-$string['reviewlibrarysubject_help'] = "Indiquez la référence de la notice créée dans le référentiel documentaire. L'enregistrement ouvre "
-    . "le dossier, qui reste actif jusqu'au dépôt des documents de soutenance.";
+$string['reviewlibrarysubject_help'] = 'Cochez la prise en charge du sujet par la bibliothèque : l\'étudiant et son directeur en sont prévenus, et le dossier est ouvert jusqu\'au dépôt des documents de soutenance.';
 $string['reviewdirectordefense'] = 'Valider la soutenance et déposer le rapport';
 $string['reviewdirectordefense_help'] = "Validez la proposition de soutenance (date, jury) après avoir déposé votre rapport sur "
     . "le manuscrit (« Déposer le rapport ») et rempli la grille de conformité. Vous pouvez aussi renvoyer le dossier à l'étudiant avec vos commentaires.";
@@ -365,11 +350,10 @@ $string['reviewdevedefense_help'] = "Attribuez le numéro, arrêtez la date, la 
     . "bibliothèque. Si l'horaire proposé n'est pas disponible, demandez une autre date à l'étudiant (« Demander une autre date ») "
     . "sans renvoyer le dossier.";
 $string['reviewlibraryconformity'] = 'Contrôler la conformité du manuscrit';
-$string['reviewlibraryconformity_help'] = "Vérifiez la forme du manuscrit, les normes de présentation et les conditions du dépôt légal. "
-    . "La validation délivre l'attestation de conformité ; un manuscrit non conforme est renvoyé à l'étudiant avec le motif.";
+$string['reviewlibraryconformity_help'] = 'Vérifiez la forme du manuscrit, les normes de présentation et les conditions du dépôt légal. Un manuscrit non conforme est renvoyé à l\'étudiant avec le motif. Si le circuit le prévoit, la validation délivre l\'attestation de conformité.';
 $string['validatedirectorsubject'] = 'Valider le sujet';
 $string['validatedevesubject'] = 'Enregistrer le sujet';
-$string['validatelibrarysubject'] = 'Enregistrer la notice';
+$string['validatelibrarysubject'] = 'Enregistrer la prise en charge';
 $string['validatedirectordefense'] = 'Valider la soutenance';
 $string['validatedevedefense'] = 'Valider le dossier';
 $string['validatelibraryconformity'] = 'Attester la conformité';
@@ -390,9 +374,7 @@ $string['notyourstep'] = "Cette étape du circuit ne vous est pas attribuée.";
 
 // Documents de soutenance et procès-verbal.
 $string['documents'] = 'Documents de soutenance';
-$string['documentsintro'] = "Générez les convocations (étudiant et chaque membre du jury), la feuille de jury et le procès-verbal à "
-    . "signer, vérifiez-les, puis transmettez-les : chaque membre du jury reçoit sa convocation, l'étudiant la sienne, et "
-    . "l'université l'ensemble des documents. La première transmission programme la soutenance.";
+$string['documentsintro'] = 'Générez la confirmation de soutenance de l\'étudiant, la convocation de chaque membre du jury et le procès-verbal à signer, vérifiez-les, puis transmettez-les : chaque membre du jury reçoit sa convocation, l\'étudiant sa confirmation de soutenance, et l\'université l\'ensemble des documents. La première transmission programme la soutenance.';
 $string['generatedocuments'] = 'Générer les documents';
 $string['regeneratedocuments'] = 'Régénérer les documents';
 $string['transmitdocuments'] = 'Transmettre au jury et à l\'université';
@@ -486,7 +468,7 @@ $string['logdefensesubmitted'] = 'Dossier de soutenance soumis';
 $string['logdefenseresubmitted'] = 'Dossier de soutenance soumis de nouveau';
 $string['logvalidateddirectorsubject'] = 'Sujet validé par le directeur';
 $string['logvalidateddevesubject'] = 'Sujet enregistré par la DEVE';
-$string['logvalidatedlibrarysubject'] = 'Sujet enregistré par la bibliothèque';
+$string['logvalidatedlibrarysubject'] = 'Sujet pris en charge par la bibliothèque';
 $string['logvalidateddirectordefense'] = 'Soutenance validée et rapport déposé';
 $string['logvalidateddevedefense'] = 'Dossier complet validé par la DEVE';
 $string['logvalidatedlibraryconformity'] = 'Conformité du manuscrit attestée';
@@ -513,7 +495,7 @@ $string['emailbody'] = 'Corps personnalisé';
 $string['emailkeyactionrequired'] = 'Dossier en attente (directeur, DEVE, bibliothèque)';
 $string['emailkeyreturned'] = 'Dossier renvoyé (étudiant ou directeur)';
 $string['emailkeysubjectactive'] = 'Sujet enregistré, dossier ouvert (étudiant et directeur)';
-$string['emailkeyconvocation'] = 'Convocation (étudiant et membres du jury)';
+$string['emailkeyconvocation'] = 'Convocation des membres du jury et confirmation de soutenance (étudiant)';
 $string['emailkeyuniversity'] = "Transmission à l'université";
 $string['emailkeyclosed'] = 'Dossier clôturé (étudiant et directeur)';
 $string['emailkeyreminder'] = 'Relance';
@@ -538,7 +520,7 @@ Accéder au dossier : {$a->url}';
 $string['emailsubjectactivesubject'] = 'Thèse de {$a->student} : sujet enregistré';
 $string['emailsubjectactivebody'] = 'Bonjour,
 
-Le sujet de thèse de {$a->student} est enregistré par la DEVE et par la bibliothèque. Le dossier est ouvert : il restera actif jusqu\'au dépôt des documents de soutenance.
+Le sujet de thèse de {$a->student} est enregistré par la DEVE et pris en charge par la bibliothèque. Le dossier est ouvert : il restera actif jusqu\'au dépôt des documents de soutenance.
 
 Sujet : {$a->title}
 
@@ -546,9 +528,9 @@ Accéder au dossier : {$a->url}';
 $string['emailconvocationsubject'] = 'Convocation à la soutenance de thèse de {$a->student}';
 $string['emailconvocationbody'] = 'Bonjour {$a->name},
 
-Vous êtes convoqué(e) à la soutenance de la thèse de {$a->student}, intitulée « {$a->title} », le {$a->date}, {$a->location}.
+La soutenance de la thèse de {$a->student}, intitulée « {$a->title} », aura lieu le {$a->date}, {$a->location}.
 
-Vous trouverez votre convocation en pièce jointe.';
+Vous trouverez en pièce jointe le document qui vous est destiné : la convocation pour un membre du jury, la confirmation de soutenance pour l\'étudiant.';
 $string['emailuniversitysubject'] = 'Soutenance de thèse de {$a->student}';
 $string['emailuniversitybody'] = 'Bonjour,
 
@@ -796,8 +778,7 @@ $string['extdirectorinstitution'] = 'Établissement';
 $string['extdirectoremail'] = 'Adresse mail';
 $string['commitments'] = "Engagement de l'étudiant";
 $string['commitguide'] = 'Avoir pris connaissance du Guide des thèses';
-$string['commitduplicate'] = "Avoir vérifié que le sujet n'a pas fait l'objet d'une thèse de doctorat vétérinaire dans l'une des écoles "
-    . "et n'est pas celui d'une thèse en cours de rédaction";
+$string['commitduplicate'] = 'Avoir vérifié que le sujet n\'a pas fait l\'objet d\'une thèse de doctorat vétérinaire dans l\'une des écoles et n\'est pas celui d\'une thèse en cours de rédaction';
 $string['commitethics'] = "Si nécessaire : soumettre le protocole au Comité d'éthique avant le début des travaux";
 $string['commitrequired'] = 'Cet engagement est obligatoire.';
 $string['subjectnotice'] = "Un centre d'investigation de recherche clinique vétérinaire (CICV) peut vous proposer un accompagnement "
@@ -887,10 +868,10 @@ $string['bpersonalemail'] = 'Courriel personnel';
 $string['bpersonalemail_help'] = "Adresse personnelle et pérenne, différente de celle de l'établissement.";
 $string['bemailconsent'] = "J'accepte que mon courriel soit utilisé dans le cadre des accréditations et diffusé à des partenaires institutionnels";
 $string['cursus'] = 'Cursus';
-$string['bdefvdate'] = 'Obtention du DEFV le';
+$string['bdefvdate'] = 'Obtention du DEFV (fin de A5) le';
 $string['bschool'] = 'à';
 $string['schoolother'] = 'Autre établissement';
-$string['ba6date'] = "Validation de l'année d'approfondissement (A6) le";
+$string['ba6date'] = 'Validation de l\'année d\'approfondissement (A6) le';
 $string['a6required'] = "Indiquez la date de validation de l'A6, ou cochez la case si elle n'est pas encore validée.";
 $string['a6validation'] = "Validation de l'A6";
 $string['a6notvalidated'] = 'non validée';
@@ -964,7 +945,6 @@ $string['a6baddate'] = 'Date illisible : « {$a} » (jj/mm/aaaa, ou « non »).'
 $string['a6badschool'] = 'École inconnue : « {$a} ».';
 $string['a6wouldrecord'] = 'A6 validée le {$a} (simulation)';
 $string['a6recordedon'] = 'A6 validée le {$a}';
-$string['bnbvolumes'] = 'Nombre de volumes';
 $string['bnbpages'] = 'Nombre total de pages';
 $string['bnbrefs'] = 'Nombre de références bibliographiques';
 $string['bsummaryfr'] = 'Résumé de la thèse en français';
@@ -973,7 +953,7 @@ $string['bsummary'] = 'Résumé';
 $string['bsummary_help'] = '1700 caractères maximum, espaces compris.';
 $string['summarytoolong'] = 'Le résumé dépasse {$a} caractères.';
 $string['bkeywords'] = 'Mots-clés (en français)';
-$string['bkeywords_help'] = 'Identiques à ceux de la 4e page de couverture, 8 au maximum.';
+$string['bkeywords_help'] = 'Identiques à ceux de la 4e page de couverture, 5 au maximum.';
 $string['conclusionstext'] = 'Texte des conclusions';
 $string['conclusionstext_help'] = "Les conclusions telles qu'elles figureront dans le manuscrit. Elles doivent tenir sur une page avec "
     . "les signatures (environ 2 200 caractères au plus ; séparer les paragraphes par une ligne vide). Elles seront signées par le "
@@ -1027,10 +1007,6 @@ $string['griditemadd'] = 'Ajouter {no} élément(s)';
 $string['griditemssaved'] = 'La grille de conformité est enregistrée.';
 $string['griditemsreset'] = "Rétablir la grille d'origine";
 $string['gridrequired'] = 'Élément à valider.';
-$string['gridstudenthelp'] = "Cochez chaque point que respecte votre manuscrit. Votre directeur remplira sa propre grille et la "
-    . "signera en validant votre soutenance.";
-$string['gridstudentconfirm'] = "J'atteste que mon manuscrit respecte les points cochés de la grille de conformité";
-$string['gridstudentconfirmrequired'] = "Attestez la grille de conformité avant de soumettre le dossier.";
 $string['gridquestion'] = 'La question scientifique est clairement posée et identifiée.';
 $string['gridanswer'] = 'La réponse bibliographique ou expérimentale est satisfaisante.';
 $string['gridbiblio'] = 'La bibliographie est complète, pertinente et actuelle.';
@@ -1186,8 +1162,7 @@ $string['doctplconclusions'] = 'Conclusions';
 $string['doctplcontractdata'] = "Contrat de diffusion (E04) : page des données et choix de l'auteur";
 $string['doctplcontractsign'] = 'Contrat de diffusion (E04) : page de signatures';
 $string['doctplconformity'] = 'Attestation de conformité (bibliothèque)';
-$string['doctplconvocation'] = 'Convocation à la soutenance';
-$string['doctpljurysheet'] = 'Feuille de jury';
+$string['doctplconvocation'] = 'Convocation du jury et confirmation de soutenance';
 $string['doctplminutes'] = 'Procès-verbal de soutenance';
 $string['doctplplanning'] = 'Planning des soutenances';
 $string['doctplteachinglist'] = 'Liste du corps enseignant';
@@ -1410,9 +1385,7 @@ Signer depuis « Mes signatures » : {$a->url}';
 
 // Changement de sujet.
 $string['subjectchange'] = 'Changer de sujet de thèse';
-$string['subjectchange_desc'] = "Expliquez pourquoi vous changez de sujet. L'ancien sujet est archivé dans le dossier ; votre ancien "
-    . 'directeur, la DEVE et la bibliothèque sont prévenus. Le nouveau sujet est de nouveau validé par le directeur (vous pouvez en '
-    . 'choisir un autre), enregistré par la DEVE puis par la bibliothèque.';
+$string['subjectchange_desc'] = 'Déposez votre nouveau sujet : il remplace le sujet actuel, qui est archivé dans le dossier ; votre ancien directeur, la DEVE et la bibliothèque sont prévenus. Le nouveau sujet est de nouveau validé par le directeur (vous pouvez en choisir un autre), enregistré par la DEVE puis pris en charge par la bibliothèque.';
 $string['subjectchangereason'] = 'Motif du changement';
 $string['subjectchangesubmit'] = 'Soumettre le nouveau sujet';
 $string['subjectchangecurrent'] = 'Sujet actuel : {$a}';
@@ -1428,13 +1401,12 @@ $string['logsubjectchanged'] = 'Changement de sujet';
 $string['emailsubjectchangedsubject'] = 'Thèse de {$a->student} : changement de sujet';
 $string['emailsubjectchangedbody'] = 'Bonjour,
 
-{$a->student} ({$a->activity}) a changé de sujet de thèse.
+{$a->student} ({$a->activity}) a changé de sujet de thèse. Le nouveau sujet remplace le précédent.
 
 Ancien sujet : {$a->oldtitle}
 Nouveau sujet : {$a->title}
-Motif : {$a->reason}
 
-L\'ancien sujet est archivé dans le dossier. Le nouveau sujet va être validé par le directeur de thèse, puis enregistré par la DEVE et la bibliothèque.
+L\'ancien sujet est archivé dans le dossier. Le nouveau sujet va être validé par le directeur de thèse, puis enregistré par la DEVE et pris en charge par la bibliothèque.
 
 Accéder au dossier : {$a->url}';
 $string['privacy:metadata:these_subjecthistory'] = 'Sujets précédents, archivés à chaque changement de sujet.';
@@ -1451,7 +1423,6 @@ $string['internalexaminer_help'] = "Enseignant-chercheur de l'établissement qui
 $string['exportextdirector'] = 'Directeur extérieur';
 $string['teachinglistreminder'] = "Rappel : votre manuscrit doit inclure la page de la liste à jour du corps enseignant, à télécharger "
     . "le jour du dépôt.";
-$string['roombydeve'] = 'La salle est attribuée par la DEVE.';
 $string['studiesvalidation'] = 'Validation des études';
 $string['studiessummary'] = 'DEFV : {$a->defv} ; A6 : {$a->a6}';
 $string['defvvalidation'] = 'Obtention du DEFV';
@@ -1515,8 +1486,8 @@ $string['logsignaturesrevoked'] = 'Signatures révoquées, à redemander';
 $string['juryonedirector'] = 'Le jury doit comporter le directeur de thèse (deuxième ligne).';
 $string['bembargomonths'] = "Durée de l'embargo";
 $string['embargomonthsoption'] = '{$a} mois';
-$string['settingsmindelayweeks'] = 'Délai minimal entre le dépôt et la soutenance (semaines)';
-$string['settingsmindelayweeks_help'] = "Nombre de semaines au moins entre le dépôt du dossier de soutenance par l'étudiant et la date qu'il propose ; 0 pour aucun délai. 4 semaines par défaut. La DEVE peut ensuite arrêter une autre date.";
+$string['settingsmindelayweeks'] = 'Délai de dépôt du dossier avant la soutenance (semaines)';
+$string['settingsmindelayweeks_help'] = 'Nombre de semaines au moins entre le dépôt du dossier de soutenance complet par l\'étudiant et la date de soutenance retenue ; 0 pour aucun délai. 5 semaines par défaut. Passé ce délai, le dossier ne peut plus être déposé pour cette date : l\'étudiant propose une autre date.';
 $string['settingsmindelayweeksinvalid'] = 'Indiquez un nombre de semaines positif ou nul.';
 $string['proposeddatehelp'] = "La date et l'heure de la soutenance doivent avoir été convenues au préalable avec les membres du jury et la DEVE. Elles doivent être fixées au moins {\$a} semaine(s) après le dépôt.";
 $string['proposeddatetoosoon'] = 'La soutenance doit avoir lieu au moins {$a->weeks} semaine(s) après le dépôt, soit à partir du {$a->date}.';
@@ -1565,3 +1536,132 @@ $string['messageprovider:statuschanged'] = 'Dossier de thèse renvoyé, enregist
 $string['messageprovider:signaturerequest'] = 'Signature demandée ou refusée sur un document de thèse';
 $string['messageprovider:juryconvocation'] = 'Convocations de soutenance et désignation du jury';
 $string['messageprovider:digest'] = 'Récapitulatif hebdomadaire de la DEVE';
+
+// Jury saisi à la main : liste fermée des statuts.
+$string['jurymemberstatusph'] = 'Praticien hospitalier (PH), avec ou sans HDR';
+$string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
+$string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
+
+// Dépôt du sujet : grade du directeur extérieur, vérification du sujet, changement de sujet.
+$string['settingsthesesinprogressurl'] = 'Adresse du répertoire des thèses en cours';
+$string['settingsthesesdefendedurl'] = 'Adresse du catalogue des thèses soutenues';
+$string['thesesinprogressurllink'] = 'thèses en cours de rédaction';
+$string['thesesdefendedurllink'] = 'thèses soutenues (portail documentaire)';
+$string['commitduplicatelinks'] = 'Vérifiez votre sujet dans :';
+$string['directormissing'] = 'Le nom de votre directeur n\'apparaît pas dans la liste ? Contactez la DEVE, qui l\'ajoutera.';
+$string['extgrademc'] = 'Maître de conférences (MC)';
+$string['extgradepr'] = 'Professeur';
+$string['extgradeir'] = 'Ingénieur de recherche (IR) titulaire';
+$string['extgradecr'] = 'Chargé de recherche (CR)';
+$string['extgradedr'] = 'Directeur de recherche (DR)';
+$string['extgradeverified'] = 'J\'ai bien vérifié auprès de mon directeur de thèse son grade. Cette information est indispensable à la validation de mon jury, tous les grades ne permettant pas d\'assurer la direction d\'une thèse.';
+$string['extgradeverifiedrequired'] = 'Confirmez avoir vérifié le grade auprès de votre directeur de thèse.';
+$string['subjectchangenoticetitle'] = 'Changement de sujet';
+$string['subjectchangenotice'] = 'Ce dépôt n\'est pas un premier dépôt : il remplace le sujet « {$a->oldtitle} », archivé le {$a->date}. La notice du sujet précédent est à remplacer.';
+$string['subjectchangebadge'] = 'Changement de sujet';
+$string['subjectchangelognoreason'] = 'Ancien sujet : {$a}';
+
+// Date de soutenance arrêtée avant le dépôt, dépôt de soutenance, prise en charge du sujet par la bibliothèque.
+$string['statusdateproposed'] = 'Date de soutenance proposée à la DEVE';
+$string['statusdateconfirmed'] = 'Date de soutenance arrêtée, dossier à déposer';
+$string['stepdateproposal'] = 'Proposition de la date de soutenance';
+$string['stepdateconfirmation'] = 'Date arrêtée et salle réservée';
+$string['dateproposal'] = 'Proposer ma date de soutenance';
+$string['dateproposalchange'] = 'Proposer une autre date de soutenance';
+$string['dateproposalhelp'] = 'Après avoir échangé avec les membres de mon jury et convenu avec eux d\'une date de soutenance, je transmets ma proposition à la DEVE. La proposition se fait au moins {$a->notice} semaine(s) avant la date souhaitée. La DEVE arrête la date et réserve la salle ; le dossier de soutenance complet se dépose ensuite au minimum {$a->deposit} semaine(s) avant la date retenue.';
+$string['dateproposaldate'] = 'Quelle date et quelle heure avez-vous convenues avec votre jury ?';
+$string['dateproposalagreed'] = 'J\'ai échangé avec les membres de mon jury et convenu avec eux de cette date de soutenance.';
+$string['dateproposalagreedrequired'] = 'Confirmez que cette date a été convenue avec les membres de votre jury.';
+$string['dateproposalvisio'] = 'La soutenance aura recours à la visioconférence';
+$string['dateproposalvisioagreed'] = 'J\'ai obtenu l\'accord des membres de mon jury concernant le recours à la visioconférence.';
+$string['dateproposalvisioagreedrequired'] = 'Confirmez l\'accord des membres de votre jury sur le recours à la visioconférence.';
+$string['dateproposaltoosoon'] = 'La date de soutenance se propose au moins {$a->weeks} semaine(s) à l\'avance, soit à partir du {$a->date}.';
+$string['dateproposalsubmit'] = 'Transmettre ma proposition à la DEVE';
+$string['dateproposalsaved'] = 'Votre proposition de date est transmise à la DEVE.';
+$string['dateproposalnotallowed'] = 'Une date de soutenance se propose une fois le sujet enregistré, tant que le dossier de soutenance n\'est pas déposé.';
+$string['dateproposalrefused'] = 'La DEVE n\'a pas retenu la date proposée :';
+$string['dateproposalreplace'] = 'Votre soutenance est arrêtée au {$a->date}, {$a->location}. Une nouvelle proposition annule cette date et la réservation de la salle.';
+$string['reviewdevedate'] = 'Arrêter la date de soutenance';
+$string['reviewdevedate_help'] = 'Vérifiez la date proposée par l\'étudiant, corrigez-la au besoin, et indiquez la salle réservée. La date, l\'heure et le lieu arrêtés sont confirmés à l\'étudiant et à son directeur, et reportés dans la fiche signalétique. Une date qui ne convient pas se refuse avec un motif : l\'étudiant en propose une autre.';
+$string['validatedevedate'] = 'Arrêter la date et confirmer la salle';
+$string['refusedate'] = 'Refuser la date';
+$string['devedatenotice'] = 'La confirmation envoyée à l\'étudiant rappelle qu\'elle ne porte que sur la réservation de la salle, et la date limite de dépôt du dossier complet.';
+$string['logvalidateddevedate'] = 'Date de soutenance arrêtée et salle réservée';
+$string['logdefensedateproposed'] = 'Date de soutenance proposée';
+$string['dateconfirmednotice'] = 'Votre soutenance est arrêtée au {$a->date}, {$a->location}. Attention : cette confirmation concerne uniquement la réservation de votre salle de soutenance. Vous devez impérativement déposer votre dossier de soutenance complet au minimum {$a->weeks} semaines avant la date retenue, soit au plus tard le {$a->deadline}.';
+$string['dateconfirmednoticenodelay'] = 'Votre soutenance est arrêtée au {$a->date}, {$a->location}. Attention : cette confirmation concerne uniquement la réservation de votre salle de soutenance. Vous devez encore déposer votre dossier de soutenance complet.';
+$string['emailkeydateconfirmed'] = 'Date de soutenance arrêtée et salle réservée (étudiant et directeur)';
+$string['emaildateconfirmedsubject'] = 'Thèse de {$a->student} : date de soutenance confirmée';
+$string['emaildateconfirmedbody'] = 'Bonjour,
+
+La soutenance de la thèse de {$a->student}, intitulée « {$a->title} », est arrêtée au {$a->date}, {$a->location}.
+
+Attention : cette confirmation concerne uniquement la réservation de votre salle de soutenance. Vous devez impérativement déposer votre dossier de soutenance complet au minimum {$a->weeks} semaines avant la date retenue, soit au plus tard le {$a->deadline}.
+
+Accéder au dossier : {$a->url}';
+$string['defensedateheader'] = 'Date et lieu de la soutenance';
+$string['defensedateinfo'] = 'Votre soutenance est arrêtée au <strong>{$a->date}</strong>, {$a->location}. Le dossier complet doit être soumis au plus tard le <strong>{$a->deadline}</strong>.';
+$string['defensedateinfonodeadline'] = 'Votre soutenance est arrêtée au <strong>{$a->date}</strong>, {$a->location}.';
+$string['defensedatepending'] = 'Votre proposition de date ({$a->date}) attend la confirmation de la DEVE. Vous pouvez préparer votre dossier et l\'enregistrer en brouillon ; il ne pourra être soumis qu\'une fois la date arrêtée.';
+$string['defensedatemissing'] = 'Aucune date de soutenance n\'est arrêtée. <a href="{$a->url}">Proposez d\'abord votre date de soutenance à la DEVE</a> ; vous pouvez en attendant préparer votre dossier et l\'enregistrer en brouillon.';
+$string['defenseneedsdate'] = 'Le dossier ne peut être soumis qu\'une fois la date de soutenance arrêtée par la DEVE.';
+$string['defensedeadlinepassed'] = 'La date limite de dépôt du dossier ({$a->deadline}) est dépassée pour une soutenance le {$a->date} : proposez une autre date de soutenance à la DEVE.';
+$string['settingsdatenoticeweeks'] = 'Préavis de la proposition de date (semaines)';
+$string['settingsdatenoticeweeks_help'] = 'Nombre de semaines au moins entre la proposition de la date de soutenance par l\'étudiant et la date proposée ; 0 pour aucun préavis. 8 semaines par défaut.';
+$string['librarytaken'] = 'Pris en charge par la BU';
+$string['librarytakenrequired'] = 'Cochez la prise en charge du sujet pour l\'enregistrer.';
+$string['cursushelp'] = 'Ces dates figurent dans votre fiche signalétique. La DEVE les vérifie.';
+$string['bdefvdatequestion'] = 'À quelle date avez-vous obtenu votre DEFV (fin de A5) ?';
+$string['bdefvdaterequired'] = 'Indiquez la date d\'obtention de votre DEFV.';
+$string['bdefvschool'] = 'Dans quelle école avez-vous obtenu votre DEFV ?';
+$string['ba6datequestion'] = 'À quelle date avez-vous validé votre A6 ?';
+$string['ba6school'] = 'Dans quelle école avez-vous validé votre A6 ?';
+$string['ba6notyet'] = 'Je n\'ai pas encore validé mon A6.';
+$string['contractagreed'] = 'Je confirme que la confidentialité, l\'embargo et les modalités de diffusion de ma thèse ont été discutés et validés avec mon directeur de thèse.';
+$string['contractagreedrequired'] = 'Confirmez que ces choix ont été validés avec votre directeur de thèse.';
+
+// Attestation de conformité en option.
+$string['settingsconformity'] = 'Conformité du manuscrit';
+$string['settingsconformityattestation'] = 'Attestation de conformité';
+$string['settingsconformityattestationlabel'] = 'La bibliothèque délivre une attestation de conformité signée';
+$string['settingsconformityattestation_help'] = 'Si la case est cochée, la validation de la conformité du manuscrit par la bibliothèque signe une attestation de conformité, jointe au dossier. Sinon, la bibliothèque valide la conformité sans attestation.';
+
+// Libellés de l'étudiant formulés en questions.
+$string['studyyearquestion'] = 'En quelle année d\'études êtes-vous ?';
+$string['subjecttitlequestion'] = 'Quel est le titre de votre thèse ?';
+$string['subjecttitleenquestion'] = 'Quel est le titre de votre thèse en anglais ?';
+$string['subjectkeywordsquestion'] = 'Quels sont les mots-clés de votre thèse ?';
+$string['directorquestion'] = 'Qui est votre directeur de thèse ?';
+$string['internalexaminerquestion'] = 'Quel enseignant de l\'établissement sera votre examinateur interne ?';
+$string['extdirectornamequestion'] = 'Quels sont le titre, le nom et le prénom de votre directeur extérieur ?';
+$string['extdirectorgradequestion'] = 'Quel est le grade de votre directeur de thèse ?';
+$string['extdirectorinstitutionquestion'] = 'Dans quel établissement exerce votre directeur de thèse ?';
+$string['extdirectoremailquestion'] = 'Quelle est l\'adresse mail de votre directeur de thèse ?';
+$string['manuscriptquestion'] = 'Déposez votre manuscrit (un seul fichier PDF)';
+$string['bbirthnamequestion'] = 'Quel est votre nom de naissance ?';
+$string['bfirstnamesquestion'] = 'Quels sont vos prénoms ?';
+$string['busagenamequestion'] = 'Quel est votre nom d\'usage ?';
+$string['bpublicationnamequestion'] = 'Quel nom doit figurer sur la publication (si différent) ?';
+$string['bbirthdatequestion'] = 'Quelle est votre date de naissance ?';
+$string['bbirthplacequestion'] = 'Où êtes-vous né(e) ?';
+$string['bbirthdeptquestion'] = 'Quel est le numéro de votre département de naissance ?';
+$string['bnationalityquestion'] = 'Quelle est votre nationalité ?';
+$string['bstreetquestion'] = 'Quelle est votre adresse pérenne (n° et rue) ?';
+$string['bpostcodequestion'] = 'Quel est votre code postal ?';
+$string['bcityquestion'] = 'Dans quelle ville résidez-vous ?';
+$string['bcountryquestion'] = 'Dans quel pays résidez-vous ?';
+$string['bphonequestion'] = 'À quel numéro de téléphone peut-on vous joindre ?';
+$string['bpersonalemailquestion'] = 'Quelle est votre adresse mail personnelle ?';
+$string['bnbpagesquestion'] = 'Combien de pages compte votre thèse ?';
+$string['bnbrefsquestion'] = 'Combien de références bibliographiques compte votre thèse ?';
+$string['bsummaryfrquestion'] = 'Quel est le résumé de votre thèse en français ?';
+$string['bsummaryenquestion'] = 'Quel est le résumé de votre thèse en anglais (facultatif) ?';
+$string['bkeywordsquestion'] = 'Quels sont les mots-clés de votre thèse (en français) ?';
+$string['conclusionstextquestion'] = 'Quelles sont les conclusions de votre thèse ?';
+$string['bconfidentialuntilquestion'] = 'Jusqu\'à quelle date votre thèse est-elle confidentielle ?';
+$string['bembargomonthsquestion'] = 'Quelle durée d\'embargo demandez-vous ?';
+$string['bembargoreasonquestion'] = 'Pour quel motif demandez-vous un embargo ?';
+$string['bdiffusionquestion'] = 'Comment souhaitez-vous que votre thèse soit diffusée ?';
+$string['correctedmanuscriptquestion'] = 'Déposez votre manuscrit corrigé';
+$string['correctionsdonequestion'] = 'Quelles corrections avez-vous apportées ?';
+$string['newproposeddatequestion'] = 'Quelle nouvelle date proposez-vous ?';

@@ -31,6 +31,58 @@ use stdClass;
  */
 class subjects {
     /**
+     * Grades qui permettent à un directeur extérieur de diriger une thèse : clé (libellé de l'interface,
+     * chaîne « extgrade<clé> ») => libellé enregistré dans le dossier et imprimé sur les documents.
+     */
+    public const EXTERNAL_GRADES = [
+        'mc' => 'Maître de conférences (MC)',
+        'pr' => 'Professeur',
+        'ir' => 'Ingénieur de recherche titulaire (IR)',
+        'cr' => 'Chargé de recherche (CR)',
+        'dr' => 'Directeur de recherche (DR)',
+    ];
+
+    /**
+     * Options de la liste des grades d'un directeur extérieur. Un grade saisi librement avant la liste
+     * fermée reste proposé pour le dossier qui le porte.
+     *
+     * @param string $current Grade enregistré dans le dossier.
+     * @return array libellé enregistré => libellé affiché
+     */
+    public static function external_grade_options($current = '') {
+        $options = ['' => get_string('choosedots')];
+        foreach (self::EXTERNAL_GRADES as $key => $label) {
+            $options[$label] = get_string('extgrade' . $key, 'mod_these');
+        }
+        $current = trim((string) $current);
+        if ($current !== '' && !isset($options[$current])) {
+            $options[$current] = $current;
+        }
+        return $options;
+    }
+
+    /**
+     * Liens où vérifier qu'un sujet n'est pas déjà traité : thèses en cours et thèses soutenues
+     * (paramètres du circuit).
+     *
+     * @param \context $context Contexte de l'activité.
+     * @return string HTML, vide sans lien.
+     */
+    public static function duplicate_check_links(\context $context) {
+        $settings = scopesettings::for_context($context);
+        $links = [];
+        foreach (['thesesinprogressurl', 'thesesdefendedurl'] as $name) {
+            $url = trim((string) ($settings[$name] ?? ''));
+            if ($url !== '') {
+                $links[] = \html_writer::link($url, get_string($name . 'link', 'mod_these'), [
+                    'target' => '_blank', 'rel' => 'noopener',
+                ]);
+            }
+        }
+        return $links ? get_string('commitduplicatelinks', 'mod_these') . ' ' . implode(' ; ', $links) : '';
+    }
+
+    /**
      * Indique si la fiche de sujet peut être modifiée par l'étudiant.
      *
      * @param stdClass $dossier

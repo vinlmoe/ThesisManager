@@ -236,6 +236,11 @@ class rendering {
                 $links[get_string('questionnaire', 'mod_these')] = new moodle_url('/mod/these/questionnaire.php', $params);
             }
         }
+        // Date de soutenance : proposée à la DEVE avant le dépôt du dossier de soutenance.
+        if ($rights->student && defensedate::proposable($dossier)) {
+            $label = $status === THESE_STATUS_DATE_CONFIRMED ? 'dateproposalchange' : 'dateproposal';
+            $links[get_string($label, 'mod_these')] = defensedate::url($cm);
+        }
         if ($rights->student && defenses::defense_editable($dossier)) {
             $links[get_string('depositdefense', 'mod_these')] = new moodle_url('/mod/these/defense.php', $params);
         }

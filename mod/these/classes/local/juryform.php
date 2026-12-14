@@ -36,17 +36,18 @@ class juryform {
     const FIXED_ROLES = ['president', 'director'];
 
     /**
-     * Ajoute à un formulaire les lignes répétables de saisie du jury : chaque membre est choisi dans
-     * l'annuaire des enseignants (titre, établissement, adresse et statut repris de l'annuaire) ou, pour
-     * un membre extérieur ou un invité, saisi. Les deux premières lignes ont leur fonction figée :
+     * Ajoute à un formulaire les lignes répétables de saisie du jury : chaque membre est soit un
+     * enseignant de l'établissement choisi dans l'annuaire (nom, statut, établissement et adresse en sont
+     * repris), soit saisi (nom, statut choisi dans la liste, établissement, adresse) : aucune liste de
+     * noms n'est proposée hors de l'établissement. Les deux premières lignes ont leur fonction figée :
      * président, puis directeur de thèse ; les suivantes sont des membres du jury ou des invités.
      *
      * @param moodleform $form
      * @param MoodleQuickForm $mform
      * @param int $count Nombre de lignes déjà renseignées.
      * @param bool $eligibility Ajouter la validation d'éligibilité par la DEVE.
-     * @param int[] $keep Enseignants de l'annuaire à proposer même s'ils ne sont plus actifs.
      * @param string $warning Avertissement affiché en tête de la rubrique (HTML, voir render_jury_conflicts()).
+     * @param int[] $keep Enseignants de l'annuaire à proposer même s'ils ne sont plus actifs.
      * @return void
      */
     public static function add_jury_fields(
@@ -54,8 +55,8 @@ class juryform {
         MoodleQuickForm $mform,
         $count,
         $eligibility = false,
-        array $keep = [],
-        $warning = ''
+        $warning = '',
+        array $keep = []
     ) {
         $mform->addElement('header', 'juryheader', get_string('jury', 'mod_these'));
         $mform->setExpanded('juryheader');
@@ -66,18 +67,17 @@ class juryform {
         // connaît les règles, n'a qu'un rappel d'une ligne.
         $mform->addElement('static', 'juryhelp', '', get_string($eligibility ? 'juryhelpdeve' : 'juryhelp', 'mod_these'));
 
-        $jurors = [0 => get_string('juryexternal', 'mod_these')] + jurors::options(false, $keep);
         $repeat = [];
         $repeat[] = $mform->createElement('static', 'jurymemberlabel', '', html_writer::tag('hr', ''));
         $repeat[] = $mform->createElement('select', 'juryrole', get_string('juryrole', 'mod_these'), workflow::jury_role_options());
+        $jurors = [0 => get_string('juryexternal', 'mod_these')] + jurors::options(false, $keep);
         $repeat[] = $mform->createElement('select', 'jurorid', get_string('juryjuror', 'mod_these'), $jurors);
         $repeat[] = $mform->createElement('text', 'juryname', get_string('juryname', 'mod_these'), ['size' => 48]);
-        $repeat[] = $mform->createElement('text', 'jurytitle', get_string('jurytitle', 'mod_these'), ['size' => 48]);
         $repeat[] = $mform->createElement(
             'select',
             'jurystatus',
             get_string('jurystatus', 'mod_these'),
-            ['' => get_string('choosedots')] + jurors::external_statuses()
+            ['' => get_string('choosedots')] + jury::member_statuses()
         );
         $repeat[] = $mform->createElement('text', 'juryinstitution', get_string('juryinstitution', 'mod_these'), ['size' => 48]);
         $repeat[] = $mform->createElement('text', 'juryemail', get_string('juryemail', 'mod_these'), ['size' => 48]);
@@ -85,14 +85,14 @@ class juryform {
             $repeat[] = $mform->createElement('advcheckbox', 'juryeligible', '', get_string('juryeligiblecheck', 'mod_these'));
         }
 
-        $external = ['jurorid', 'neq', 0];
+        // Un enseignant de l'annuaire n'est pas ressaisi : ses champs sont masqués.
+        $manual = ['jurorid', 'neq', 0];
         $options = [
             'jurorid' => ['type' => PARAM_INT, 'helpbutton' => ['juryjuror', 'mod_these']],
-            'juryname' => ['type' => PARAM_TEXT, 'hideif' => $external],
-            'jurytitle' => ['type' => PARAM_TEXT, 'hideif' => $external],
-            'jurystatus' => ['type' => PARAM_ALPHA, 'hideif' => $external],
-            'juryinstitution' => ['type' => PARAM_TEXT, 'hideif' => $external],
-            'juryemail' => ['type' => PARAM_RAW_TRIMMED, 'hideif' => $external],
+            'juryname' => ['type' => PARAM_TEXT, 'hideif' => $manual],
+            'jurystatus' => ['type' => PARAM_ALPHA, 'hideif' => $manual],
+            'juryinstitution' => ['type' => PARAM_TEXT, 'hideif' => $manual],
+            'juryemail' => ['type' => PARAM_RAW_TRIMMED, 'hideif' => $manual],
         ];
         $form->repeat_elements(
             $repeat,
@@ -167,7 +167,7 @@ class juryform {
 
     /**
      * Jury proposé présenté en lecture à la DEVE : tableau des membres, et seulement les cases
-     * d'éligibilité à vérifier (membres extérieurs). « Modifier la composition du jury » rouvre la saisie
+     * d'éligibilité à vérifier (membres votants). « Modifier la composition du jury » rouvre la saisie
      * complète. Sans jury enregistré, la saisie reste ouverte.
      *
      * @param MoodleQuickForm $mform Formulaire où these_add_jury_fields() a déjà ajouté la saisie.
@@ -186,8 +186,8 @@ class juryform {
         $mform->insertElementBefore($toggle, $first);
         $mform->hideIf('jurysummary', 'juryedit', 'checked');
 
-        $fields = ['jurymemberlabel', 'juryrolelabel', 'juryrole', 'jurorid', 'juryname', 'jurytitle', 'jurystatus',
-            'juryinstitution', 'juryemail'];
+        $fields = ['jurymemberlabel', 'juryrolelabel', 'juryrole', 'jurorid', 'juryname', 'jurystatus', 'juryinstitution',
+            'juryemail'];
         for ($i = 0; $mform->elementExists("juryrole[$i]"); $i++) {
             foreach ($fields as $field) {
                 if ($mform->elementExists("{$field}[$i]")) {
@@ -218,25 +218,28 @@ class juryform {
      * @return array
      */
     public static function jury_form_data(array $members) {
-        $data = ['juryrole' => [], 'jurorid' => [], 'juryname' => [], 'jurytitle' => [], 'jurystatus' => [],
-            'juryinstitution' => [], 'juryemail' => [], 'juryeligible' => []];
+        $data = ['juryrole' => [], 'jurorid' => [], 'juryname' => [], 'jurystatus' => [], 'juryinstitution' => [],
+            'juryemail' => [], 'juryeligible' => []];
         foreach (self::form_rows($members) as $i => $member) {
             $data['juryrole'][$i] = $member->juryrole;
-            $data['jurorid'][$i] = (int) ($member->jurorid ?? 0);
+            // Enseignant de l'annuaire : proposé tant que sa fiche existe, sinon la ligne redevient une saisie.
+            $data['jurorid'][$i] = jurors::get((int) ($member->jurorid ?? 0)) ? (int) $member->jurorid : 0;
             $data['juryname'][$i] = $member->fullname;
-            $data['jurytitle'][$i] = $member->jurytitle;
-            $data['jurystatus'][$i] = (string) ($member->jurystatus ?? '');
+            // Statut d'avant la liste fermée (annuaire) : ramené à celui de la liste qui lui correspond.
+            $data['jurystatus'][$i] = jury::normalise_status($member->jurystatus ?? '');
             $data['juryinstitution'][$i] = $member->institution;
             $data['juryemail'][$i] = $member->email;
-            // Pour la DEVE : éligibilité déjà validée, ou évidente (enseignant de l'annuaire au statut admis pour son rôle).
+            // Pour la DEVE : éligibilité déjà validée, ou sans objet (membre qui ne vote pas).
             $data['juryeligible'][$i] = (int) (!empty($member->eligible) || jury::jury_eligibility($member) === 'ok');
         }
         return $data;
     }
 
     /**
-     * Extrait des données soumises les membres du jury renseignés : enseignant choisi dans l'annuaire
-     * (ses titre, nom, établissement, adresse et statut en sont repris), ou ligne au nom non vide.
+     * Extrait des données soumises les membres du jury renseignés : un enseignant choisi dans l'annuaire
+     * (ses titre, nom, établissement, adresse et statut en sont repris), ou une ligne au nom non vide. Le
+     * statut d'un membre saisi est celui de la liste ; le titre de civilité imprimé sur les documents en
+     * est déduit (voir jury::title_for_status()).
      *
      * @param stdClass|array $data
      * @param bool $witheligibility Reprendre la validation d'éligibilité de la DEVE.
@@ -273,15 +276,15 @@ class juryform {
                 if ($name === '') {
                     continue;
                 }
-                $status = (string) ($data['jurystatus'][$i] ?? '');
+                $status = jury::normalise_status($data['jurystatus'][$i] ?? '');
                 $member = (object) [
                     'juryrole' => $role,
                     'fullname' => $name,
-                    'jurytitle' => trim((string) ($data['jurytitle'][$i] ?? '')),
+                    'jurytitle' => jury::title_for_status($status),
                     'institution' => trim((string) ($data['juryinstitution'][$i] ?? '')),
                     'email' => trim((string) ($data['juryemail'][$i] ?? '')),
                     'jurorid' => 0,
-                    'jurystatus' => array_key_exists($status, jurors::external_statuses()) ? $status : '',
+                    'jurystatus' => $status,
                 ];
             }
             if ($witheligibility) {

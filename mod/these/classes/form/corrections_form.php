@@ -38,12 +38,12 @@ class corrections_form extends base_form {
         $mform->addElement(
             'filemanager',
             'corrections',
-            get_string('correctedmanuscript', 'mod_these'),
+            self::question('correctedmanuscript'),
             null,
             files::filemanager_options('corrections')
         );
         $mform->addRule('corrections', null, 'required', null, 'client');
-        $mform->addElement('textarea', 'correctionsdone', get_string('correctionsdone', 'mod_these'), ['rows' => 8, 'cols' => 80]);
+        $mform->addElement('textarea', 'correctionsdone', self::question('correctionsdone'), ['rows' => 8, 'cols' => 80]);
         $mform->setType('correctionsdone', PARAM_TEXT);
         $mform->addHelpButton('correctionsdone', 'correctionsdone', 'mod_these');
         $mform->addRule('correctionsdone', null, 'required', null, 'client');

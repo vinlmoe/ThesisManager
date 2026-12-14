@@ -102,8 +102,8 @@ class documents {
 
     /**
      * Génère les documents de soutenance (phase 2, étape 5) et les range dans la zone « generated »,
-     * à la place des précédents : une convocation pour l'étudiant, une par membre du jury, la feuille
-     * de jury (émargement) et le procès-verbal à compléter et signer le jour de la soutenance.
+     * à la place des précédents : la confirmation de soutenance de l'étudiant, une convocation par membre
+     * du jury et le procès-verbal à compléter et signer le jour de la soutenance.
      *
      * Comme la transmission, la génération est une opération sur le dossier (voir
      * dossiers::dossier_operation()) : deux générations, ou une génération et une transmission, ne
@@ -122,7 +122,7 @@ class documents {
 
             $data = documentcontext::document_context($these, $context, $dossier, null);
             $documents = [];
-            $documents[self::document_filename('convocation-etudiant')] =
+            $documents[self::document_filename('confirmation-etudiant')] =
                 documentrenderer::render_doctemplate($these, 'convocation', $data);
             foreach (jury::get_jury($dossier->id) as $index => $member) {
                 $documents[self::document_filename('convocation-jury-' . ($index + 1), $member->fullname)] =
@@ -132,8 +132,6 @@ class documents {
                         documentcontext::document_context($these, $context, $dossier, null, $member)
                     );
             }
-            $documents[self::document_filename('feuille-de-jury')] =
-                documentrenderer::render_doctemplate($these, 'jurysheet', $data);
             $documents[self::document_filename('proces-verbal')] = documentrenderer::render_doctemplate($these, 'minutes', $data);
             // Documents de l'établissement, dans leur état de signature à la génération. Les documents
             // réservés au personnel (rapport du directeur, grille) n'entrent pas dans cette zone, que
@@ -250,7 +248,7 @@ class documents {
 
             $student = $DB->get_record('user', ['id' => $dossier->userid, 'deleted' => 0]);
             if ($student) {
-                $send($student, fullname($student), self::document_filename('convocation-etudiant'));
+                $send($student, fullname($student), self::document_filename('confirmation-etudiant'));
             }
             foreach ($data['jury'] as $index => $member) {
                 if ($member->email === '') {

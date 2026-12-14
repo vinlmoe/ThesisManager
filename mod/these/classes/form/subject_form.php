@@ -22,7 +22,8 @@ use mod_these\local\subjects;
 
 /**
  * Formulaire de dépôt de sujet de thèse (phase 1, étape 1), reprenant le formulaire papier de
- * l'établissement : identité et année d'études, titre (confidentiel ou non), mots-clés,
+ * l'établissement : identité et année d'études, titre (confidentiel ou non), mots-clés (aucun résumé
+ * n'est demandé à ce stade),
  * directeur de thèse, engagements de l'étudiant et signature.
  *
  * Un directeur extérieur à l'établissement, sans compte, se saisit ; l'étudiant choisit alors un
@@ -33,8 +34,8 @@ use mod_these\local\subjects;
  * L'étudiant peut l'enregistrer en brouillon ou le soumettre à son directeur ; les champs, les
  * engagements et la signature ne sont exigés qu'à la soumission.
  *
- * Pour un changement de sujet (customdata subjectchange), le formulaire commence par le motif du
- * changement, obligatoire, et n'a pas de brouillon.
+ * Pour un changement de sujet (customdata subjectchange), le formulaire rappelle ce qu'entraîne le
+ * changement et n'a pas de brouillon ; aucun motif n'est demandé.
  *
  * @package   mod_these
  * @copyright 2026 Sébastien Lefebvre
@@ -61,14 +62,6 @@ class subject_form extends base_form {
             $mform->addElement('header', 'changeheader', get_string('subjectchange', 'mod_these'));
             $mform->setExpanded('changeheader');
             $mform->addElement('static', 'changehelp', '', get_string('subjectchange_desc', 'mod_these'));
-            $mform->addElement(
-                'textarea',
-                'changereason',
-                get_string('subjectchangereason', 'mod_these'),
-                ['rows' => 4, 'cols' => 80]
-            );
-            $mform->setType('changereason', PARAM_TEXT);
-            $mform->addRule('changereason', null, 'required', null, 'client');
         }
         $mform->addElement('header', 'subjectheader', get_string('subject', 'mod_these'));
         $mform->setExpanded('subjectheader');
@@ -76,14 +69,14 @@ class subject_form extends base_form {
         foreach (self::STUDY_YEARS as $year) {
             $years[] = $mform->createElement('radio', 'studyyear', '', $year, $year);
         }
-        $mform->addGroup($years, 'studyyeargroup', get_string('studyyear', 'mod_these'), ' ', false);
-        $mform->addElement('textarea', 'title', get_string('subjecttitle', 'mod_these'), ['rows' => 3, 'cols' => 80]);
+        $mform->addGroup($years, 'studyyeargroup', self::question('studyyear'), ' ', false);
+        $mform->addElement('textarea', 'title', self::question('subjecttitle'), ['rows' => 3, 'cols' => 80]);
         $mform->setType('title', PARAM_TEXT);
         $mform->addElement('advcheckbox', 'confidential', '', get_string('confidential', 'mod_these'));
         $mform->addHelpButton('confidential', 'confidential', 'mod_these');
-        $mform->addElement('textarea', 'titleen', get_string('subjecttitleen', 'mod_these'), ['rows' => 2, 'cols' => 80]);
+        $mform->addElement('textarea', 'titleen', self::question('subjecttitleen'), ['rows' => 2, 'cols' => 80]);
         $mform->setType('titleen', PARAM_TEXT);
-        $mform->addElement('text', 'keywords', get_string('subjectkeywords', 'mod_these'), ['size' => 80]);
+        $mform->addElement('text', 'keywords', self::question('subjectkeywords'), ['size' => 80]);
         $mform->setType('keywords', PARAM_TEXT);
         $mform->addHelpButton('keywords', 'subjectkeywords', 'mod_these');
         $hetop = (string) \mod_these\local\scopesettings::for_context($PAGE->context)['hetopurl'];
@@ -94,9 +87,6 @@ class subject_form extends base_form {
                 ['target' => '_blank', 'rel' => 'noopener']
             ));
         }
-        $mform->addElement('textarea', 'summary', get_string('subjectsummary', 'mod_these'), ['rows' => 6, 'cols' => 80]);
-        $mform->setType('summary', PARAM_TEXT);
-        $mform->addHelpButton('summary', 'subjectsummary', 'mod_these');
 
         $mform->addElement('header', 'directorheader', get_string('subjectapproval', 'mod_these'));
         $mform->setExpanded('directorheader');
@@ -104,23 +94,45 @@ class subject_form extends base_form {
         $mform->addHelpButton('externaldirector', 'externaldirector', 'mod_these');
         // Directeur interne : il fait lui-même les démarches. Son titre est repris de l'annuaire à
         // l'enregistrement.
-        $mform->addElement('select', 'directorid', get_string('director', 'mod_these'), $this->_customdata['directors']);
+        $mform->addElement('select', 'directorid', self::question('director'), $this->_customdata['directors']);
         $mform->addHelpButton('directorid', 'director', 'mod_these');
         $mform->hideIf('directorid', 'externaldirector', 'checked');
-        // Directeur extérieur : saisi, et suppléé dans le module par un examinateur interne.
+        // Directeur extérieur : saisi, et suppléé dans le module par un examinateur interne. Son grade
+        // se choisit dans la liste des grades qui permettent de diriger une thèse.
         foreach (['extdirectorname', 'extdirectorgrade', 'extdirectorinstitution', 'extdirectoremail'] as $field) {
-            $mform->addElement('text', $field, get_string($field, 'mod_these'), ['size' => 64]);
+            if ($field === 'extdirectorgrade') {
+                $mform->addElement(
+                    'select',
+                    $field,
+                    self::question($field),
+                    subjects::external_grade_options($this->_customdata['extdirectorgrade'] ?? '')
+                );
+                $mform->addElement('advcheckbox', 'extgradeverified', '', get_string('extgradeverified', 'mod_these'));
+                $mform->hideIf('extgradeverified', 'externaldirector', 'notchecked');
+            } else {
+                $mform->addElement('text', $field, self::question($field), ['size' => 64]);
+            }
             $mform->setType($field, $field === 'extdirectoremail' ? PARAM_RAW_TRIMMED : PARAM_TEXT);
             $mform->hideIf($field, 'externaldirector', 'notchecked');
         }
-        $mform->addElement('select', 'examinerid', get_string('internalexaminer', 'mod_these'), $this->_customdata['directors']);
+        $mform->addElement('select', 'examinerid', self::question('internalexaminer'), $this->_customdata['directors']);
         $mform->addHelpButton('examinerid', 'internalexaminer', 'mod_these');
         $mform->hideIf('examinerid', 'externaldirector', 'notchecked');
+        // Enseignant absent des listes : la DEVE l'y ajoute.
+        $mform->addElement('static', 'directormissing', '', \html_writer::div(
+            get_string('directormissing', 'mod_these'),
+            'small text-muted'
+        ));
 
         $mform->addElement('header', 'commitheader', get_string('commitments', 'mod_these'));
         $mform->setExpanded('commitheader');
         $mform->addElement('advcheckbox', 'commitguide', '', get_string('commitguide', 'mod_these'));
         $mform->addElement('advcheckbox', 'commitduplicate', '', get_string('commitduplicate', 'mod_these'));
+        // Où vérifier : thèses en cours et thèses soutenues.
+        $checklinks = subjects::duplicate_check_links($PAGE->context);
+        if ($checklinks !== '') {
+            $mform->addElement('static', 'commitduplicatelinks', '', \html_writer::div($checklinks, 'small'));
+        }
         $mform->addElement('advcheckbox', 'commitethics', '', get_string('commitethics', 'mod_these'));
         $notice = get_string('subjectnotice', 'mod_these');
         if (trim($notice) !== '') {
@@ -202,9 +214,6 @@ class subject_form extends base_form {
         if (empty($data['submitsubject'])) {
             return $errors;
         }
-        if (!empty($this->_customdata['subjectchange']) && trim((string) ($data['changereason'] ?? '')) === '') {
-            $errors['changereason'] = get_string('required');
-        }
         foreach (self::REQUIRED_FIELDS as $field) {
             if (trim((string) ($data[$field] ?? '')) === '') {
                 $errors[$field === 'studyyear' ? 'studyyeargroup' : $field] = get_string('required');
@@ -228,6 +237,10 @@ class subject_form extends base_form {
             }
             if (!isset($errors['extdirectoremail']) && !validate_email($data['extdirectoremail'])) {
                 $errors['extdirectoremail'] = get_string('invalidemail');
+            }
+            // Le grade conditionne la validation du jury : l'étudiant atteste l'avoir vérifié.
+            if (empty($data['extgradeverified'])) {
+                $errors['extgradeverified'] = get_string('extgradeverifiedrequired', 'mod_these');
             }
         }
         foreach (['commitguide', 'commitduplicate'] as $field) {

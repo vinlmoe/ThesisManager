@@ -122,6 +122,9 @@ class reviews {
 
             if ((int) $dossier->status === THESE_STATUS_ACTIVE) {
                 notifications::notify_subject_active($these, $cm, $dossier);
+            } else if ((int) $dossier->status === THESE_STATUS_DATE_CONFIRMED) {
+                // Date arrêtée, salle réservée : confirmation à l'étudiant et à son directeur.
+                notifications::notify_date_confirmed($these, $cm, $dossier);
             } else if ((int) $dossier->status === THESE_STATUS_CLOSED) {
                 notifications::notify_closed($these, $cm, $dossier);
             } else {
@@ -157,7 +160,8 @@ class reviews {
      * (directeur, DEVE, bibliothèque) ; renvoyé au directeur (par la DEVE), il revient à l'étape de
      * validation du directeur, et seules les signatures de l'étudiant (et du directeur extérieur sur le
      * dépôt de sujet) sont conservées. Pendant les corrections, sans document signé, le dossier
-     * revient directement à l'étape qui l'a renvoyé.
+     * revient directement à l'étape qui l'a renvoyé. Une date de soutenance refusée par la DEVE rend le
+     * dossier actif : l'étudiant en propose une autre.
      *
      * @param stdClass $these
      * @param stdClass $cm
@@ -182,7 +186,12 @@ class reviews {
                 'returntime' => time(),
             ];
             $context = context_module::instance($cm->id);
-            if ($target === 'student' && workflow::in_corrections($dossier->status)) {
+            if ($step['key'] === 'devedate') {
+                // Date de soutenance refusée : le dossier redevient actif, l'étudiant en propose une
+                // autre. Aucun document de la soutenance n'est encore signé.
+                $tostatus = THESE_STATUS_ACTIVE;
+                $fields['returnstatus'] = 0;
+            } else if ($target === 'student' && workflow::in_corrections($dossier->status)) {
                 $tostatus = THESE_STATUS_CORRECTIONS;
                 $fields['returnstatus'] = (int) $dossier->status;
             } else if ($target === 'student') {

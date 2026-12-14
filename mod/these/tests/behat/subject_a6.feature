@@ -38,10 +38,10 @@ Feature: An external director is backed by an internal examiner and the studies 
     And I should not see "Co-director"
     And I should not see "Subject attachments"
     When I set the following fields to these values:
-      | Title                                               | Canine leptospirosis       |
-      | The thesis director is external to the institution | 1                          |
-      | External director: title, name                      | Pr Jean Durand             |
-      | Internal examiner                                   | Dora Director              |
+      | What is the title of your thesis?                                       | Canine leptospirosis       |
+      | The thesis director is external to the institution                     | 1                          |
+      | What are the title, last name and first name of your external director? | Pr Jean Durand             |
+      | Which teacher of the school will be your internal examiner?             | Dora Director              |
     And I press "Save draft"
     Then I should see "Draft saved."
     And I should see "Pr Jean Durand"

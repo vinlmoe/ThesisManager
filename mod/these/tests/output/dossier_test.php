@@ -100,7 +100,7 @@ final class dossier_test extends output_testcase {
         $this->assertFalse($data['juryresend']);
         $this->assertFalse($data['answers']);
         $this->assertFalse($data['subjecthistory']);
-        $this->assertCount(6, $data['jury']['table']['head']);
+        $this->assertCount(5, $data['jury']['table']['head']);
     }
 
     /**

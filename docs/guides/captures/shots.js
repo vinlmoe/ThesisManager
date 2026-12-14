@@ -266,7 +266,6 @@ const steps = {
     await p.fill('#id_title', "Prise en charge de l'insuffisance rénale chronique chez le chat");
     await p.fill('#id_titleen', 'Management of chronic kidney disease in cats');
     await p.fill('#id_keywords', 'chat ; néphrologie ; insuffisance rénale');
-    await p.fill('#id_summary', "Suivi de 80 chats sur deux ans et comparaison de deux protocoles diététiques.");
     await p.selectOption('#id_directorid', { label: 'Hélène Durand' });
     for (const c of ['#id_commitguide', '#id_commitduplicate', '#id_commitethics']) {
       await check(p, c);
@@ -281,7 +280,6 @@ const steps = {
   },
   async '84_changement_sujet'() {
     const p = await open(await as('lucas'), these('subjectchange.php'));
-    await p.fill('#id_changereason', "Le terrain initial n'est plus accessible : enquête recentrée sur les chiens, avec la même directrice.");
     await p.fill('#id_title', 'Antibiorésistance des entérobactéries chez le chien : enquête en clinique');
     for (const c of ['#id_commitguide', '#id_commitduplicate', '#id_commitethics']) {
       await check(p, c);
@@ -289,15 +287,6 @@ const steps = {
     await draw(p);
     await check(p, '#id_signatureconsent');
     await upto(p, '84_changement_sujet', form);
-  },
-  async '101_etudiant_grille_conformite'() {
-    const p = await open(await as('lucas'), these('defense.php', { dossierid: ids.lucas }));
-    await only(p, ['Grille de conformité de la thèse']);
-    const grid = p.locator(`${form} input[type=checkbox][name^="grid"]`);
-    for (let i = 0; i < await grid.count(); i++) {
-      await grid.nth(i).check();
-    }
-    await region(p, '101_etudiant_grille_conformite', fieldset('Grille de conformité de la thèse'));
   },
   async '52_questionnaire_etudiant'() {
     const p = await open(await as('lucas'), these('questionnaire.php', { dossierid: ids.lucas }));
@@ -325,13 +314,7 @@ const steps = {
   async '67_etudiant_soutenance_signature'() {
     const p = await open(await as('lucas'), these('defense.php', { dossierid: ids.lucas }));
     await upload(p, 'manuscript', samplePdf('manuscrit.pdf', 'Manuscrit de thèse'));
-    await check(p, '#id_proposeddate_enabled');
-    await p.selectOption('#id_proposeddate_day', '10');
-    await p.selectOption('#id_proposeddate_month', '12');
-    await p.selectOption('#id_proposeddate_year', '2026');
-    await p.selectOption('#id_proposeddate_hour', '14');
-    await p.selectOption('#id_proposeddate_minute', '00');
-    await only(p, ['Documents de soutenance', 'Proposition de soutenance', 'Signature']);
+    await only(p, ['Documents de soutenance', 'Date et lieu de la soutenance', 'Signature']);
     await draw(p);
     await check(p, '#id_signatureconsent');
     await upto(p, '67_etudiant_soutenance_signature', form);

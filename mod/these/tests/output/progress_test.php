@@ -41,13 +41,13 @@ final class progress_test extends output_testcase {
         $data = (new progress($dossier))->export_for_template($this->renderer());
         $steps = $data['steps'];
         $this->assertStringStartsWith(get_string('progresscurrent', 'mod_these', (object) [
-            'position' => 7, 'total' => count(these_progress_steps()), 'label' => '',
+            'position' => 9, 'total' => count(these_progress_steps()), 'label' => '',
         ]), $data['current']['label']);
         $this->assertCount(count(these_progress_steps()), $steps);
         $this->assertStringStartsWith('1. ', $steps[0]['label']);
         $states = array_column($steps, 'stateclass');
         $this->assertSame(1, count(array_keys($states, 'these-step-current')));
-        $this->assertSame('these-step-current', $states[6]);
+        $this->assertSame('these-step-current', $states[8]);
         $this->assertSame(get_string('dormantphase', 'mod_these'), $steps[3]['separator']);
         $this->assertSame([3], array_keys(array_filter(array_column($steps, 'separator'))));
 

@@ -59,7 +59,6 @@ $mform = new \mod_these\form\dossier_edit_form($PAGE->url, [
     'rooms' => these_defense_rooms($these),
     'jurycount' => count($jury),
     'jury' => array_values($jury),
-    'jurorids' => array_map('intval', array_column($jury, 'jurorid')),
     'juryconflicts' => these_render_jury_conflicts($dossier),
     'roomconflicts' => these_render_room_conflicts($dossier),
     'a6label' => \mod_these\local\a6::label($dossier),

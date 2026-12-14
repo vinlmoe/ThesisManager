@@ -104,8 +104,7 @@ class jury implements \renderable, \templatable {
         }
         $roles = workflow::jury_role_options();
         $head = [get_string('juryrole', 'mod_these'), get_string('juryname', 'mod_these'),
-            get_string('jurytitle', 'mod_these'), get_string('jurystatus', 'mod_these'),
-            get_string('juryinstitution', 'mod_these')];
+            get_string('jurystatus', 'mod_these'), get_string('juryinstitution', 'mod_these')];
         if ($this->showemail) {
             $head[] = get_string('juryemail', 'mod_these');
         }
@@ -123,8 +122,7 @@ class jury implements \renderable, \templatable {
             $row = [
                 [parts::text($roles[$member->juryrole] ?? $member->juryrole)],
                 [parts::text($member->fullname)],
-                [parts::text($member->jurytitle)],
-                [parts::text(\mod_these\local\jurors::status_label($member->jurystatus ?? ''))],
+                [parts::text(\mod_these\local\jury::status_label($member->jurystatus ?? ''))],
                 [parts::text($member->institution)],
             ];
             if ($this->showemail) {

@@ -83,13 +83,17 @@ class signatures {
 
     /**
      * Emplacements de signature effectifs d'un document pour un dossier : le directeur extérieur
-     * n'est attendu que si le dossier en déclare un.
+     * n'est attendu que si le dossier en déclare un, et l'attestation de conformité de la bibliothèque
+     * que si les paramètres du circuit la prévoient (voir scopesettings::conformity_attestation()).
      *
      * @param stdClass $dossier
      * @param string $doctype
      * @return string[]
      */
     public static function document_slots(stdClass $dossier, $doctype) {
+        if ($doctype === 'conformity' && !scopesettings::conformity_attestation($dossier)) {
+            return [];
+        }
         $slots = self::document_definitions()[$doctype]['slots'];
         if (empty($dossier->externaldirector)) {
             $slots = array_values(array_diff($slots, ['extdirector']));
@@ -312,7 +316,8 @@ class signatures {
             case 'contract':
                 return !empty(bordereau::get_bordereau($dossier));
             case 'conformity':
-                return rendering::rank_reached($dossier, THESE_STATUS_CONFORM);
+                return scopesettings::conformity_attestation($dossier)
+                    && rendering::rank_reached($dossier, THESE_STATUS_CONFORM);
             case 'conclusions':
                 return trim((string) ($dossier->conclusions ?? '')) !== '';
         }

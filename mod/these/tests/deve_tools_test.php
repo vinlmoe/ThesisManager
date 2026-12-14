@@ -143,6 +143,9 @@ final class deve_tools_test extends these_testcase {
             return [$rows, $DB->perf_get_reads() - $before];
         };
         $make(2);
+        // Les paramètres du circuit sont lus une fois par requête (cache), quel que soit le nombre de dossiers.
+        $first = current(these_get_dossiers($this->these->id));
+        \mod_these\local\scopesettings::conformity_attestation($first);
         [, $few] = $measure();
         $make(6);
         [$rows, $many] = $measure();

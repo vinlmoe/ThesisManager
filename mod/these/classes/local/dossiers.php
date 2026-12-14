@@ -358,6 +358,7 @@ class dossiers {
             case THESE_STATUS_DRAFT:
                 return THESE_STATUS_SUBJECT_SUBMITTED;
             case THESE_STATUS_ACTIVE:
+            case THESE_STATUS_DATE_CONFIRMED:
                 return THESE_STATUS_DEFENSE_SUBMITTED;
             case THESE_STATUS_SUBJECT_RETURNED:
                 return (int) $dossier->returnstatus ?: THESE_STATUS_SUBJECT_SUBMITTED;
@@ -492,9 +493,11 @@ class dossiers {
         $invalidated = [];
         $operation = function () use ($these, $cm, $dossier, $fields, $newjury, $userid, &$invalidated) {
             $jury = jury::get_jury($dossier->id);
+            // Un jury inchangé se reconnaît au rôle, au nom, à l'établissement, à l'adresse et au statut,
+            // que le membre soit saisi ou repris de l'annuaire.
             $signature = function ($member) {
-                return [$member->juryrole, $member->fullname, $member->jurytitle, $member->institution, $member->email,
-                    (int) ($member->jurorid ?? 0), (string) ($member->jurystatus ?? '')];
+                return [$member->juryrole, $member->fullname, $member->institution, $member->email,
+                    jury::normalise_status($member->jurystatus ?? '')];
             };
             $eligibility = function ($member) {
                 return (int) !empty($member->eligible);

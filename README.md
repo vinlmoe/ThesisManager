@@ -28,11 +28,12 @@ Phase 1 — sujet
    ▲                            │                        │                                │
    └────────── renvoi avec commentaires (le dossier revient ensuite à l'étape qui l'a renvoyé)
 
-        … dossier « dormant », parfois plusieurs années …
+        … rédaction de la thèse, parfois plusieurs années …
 
 Phase 2 — soutenance
-Étudiant ──questionnaire, manuscrit, date, jury──▶ Directeur ──rapport déposé + validation──▶ DEVE ──dossier complet, n° d'enregistrement──▶
-Bibliothèque ──conformité du manuscrit──▶ DEVE ──convocations, feuille de jury, PV à signer──▶ jury et université
+Étudiant ──date proposée (8 semaines avant)──▶ DEVE ──date arrêtée, salle réservée──▶
+Étudiant ──questionnaire, manuscrit, jury (5 semaines avant)──▶ Directeur ──rapport déposé + validation──▶ DEVE ──dossier complet, n° d'enregistrement──▶
+Bibliothèque ──conformité du manuscrit──▶ DEVE ──confirmation, convocations, PV à signer──▶ jury et université
                                           DEVE ──PV scanné, décisions du jury──▶ dossier clôturé
                                                       └── corrections demandées : Étudiant ──manuscrit corrigé──▶ Directeur ──▶ Bibliothèque ──▶ DEVE ──▶ dossier clôturé
 ```
@@ -90,8 +91,8 @@ Bibliothèque ──conformité du manuscrit──▶ DEVE ──convocations, f
 - La bibliothèque dispose d'un rôle propre (« Bibliothèque (thèses) »), et les
   rôles DEVE et Bibliothèque se choisissent, comme tous les paramètres du
   circuit, dans l'activité « Suivi des thèses » : aucun réglage du site.
-- La DEVE **génère** la convocation de l'étudiant et de chaque membre du jury,
-  la feuille de jury et le procès-verbal à signer, puis les **transmet** par
+- La DEVE **génère** la confirmation de soutenance de l'étudiant, la convocation
+  de chaque membre du jury et le procès-verbal à signer, puis les **transmet** par
   courriel (chaque membre reçoit sa convocation, l'université une archive de
   tous les documents). Les membres sans adresse sont signalés.
 - Chaque acteur est prévenu quand un dossier l'attend ; une tâche quotidienne

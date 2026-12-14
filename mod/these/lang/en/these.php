@@ -114,7 +114,7 @@ $string['stepdocuments'] = 'Defence documents';
 $string['stepminutes'] = 'Minutes';
 $string['progresscurrent'] = 'Step {$a->position} of {$a->total}: {$a->label}';
 $string['progressall'] = 'Show all steps';
-$string['dormantphase'] = 'dormant file';
+$string['dormantphase'] = 'thesis writing';
 
 // Navigation and lists.
 $string['dashboard'] = 'Dashboard';
@@ -168,8 +168,7 @@ $string['subjectsummary_help'] = 'Presentation of the subject: background, objec
 $string['subjectkeywords'] = 'Keywords';
 $string['subjectkeywords_help'] = '3 to 5 keywords separated by semicolons, preferably from the HeTOP terminology.';
 $string['director'] = 'Thesis director';
-$string['director_help'] = 'Teacher directing the thesis. Only teachers enrolled in this course and allowed to direct theses are '
-    . 'listed: if yours is missing, contact the registrar. An external director is declared with the box above.';
+$string['director_help'] = 'Teacher supervising the thesis. Every teacher allowed to supervise a thesis in the institution is listed: if your supervisor\'s name is missing, contact the DEVE, who will add it. A supervisor from outside the institution is declared with the checkbox above.';
 $string['subjectdocs'] = 'Subject attachments';
 $string['savedraft'] = 'Save draft';
 $string['submitsubject'] = 'Submit to the thesis director';
@@ -196,10 +195,7 @@ $string['depositdefense'] = 'Submit the defence documents';
 $string['defenseprogress'] = 'Progress: {$a->complete} of {$a->total} sections complete. Sections still to complete are expanded below.';
 $string['defensesectioncomplete'] = 'Complete';
 $string['defensesectionmissing'] = '{$a} field(s) to complete';
-$string['defenseintro'] = 'Upload your manuscript and propose a date and the jury (at least {$a} voting members, chair '
-    . 'included; your director sits without voting). The room is assigned by the registrar, who also records your DEFV and A6. '
-    . 'You can prepare this submission in several steps ("Save draft"); submitting sends it to your director, who will approve it '
-    . 'and attach a report.';
+$string['defenseintro'] = 'Upload your manuscript and the jury composition (at least {$a} voting members, chair included; your supervisor sits without voting), then fill in the data of the institution\'s documents. The defence date and the room are those set by the DEVE. You may prepare this deposit in several sessions ("Save draft"); submitting sends it to your supervisor, who validates it, attaching their report and the manuscript compliance grid.';
 $string['defensedocuments'] = 'Defence documents';
 $string['manuscript'] = 'Manuscript (PDF)';
 $string['manuscript_help'] = 'Complete version of the manuscript, as a single PDF file.';
@@ -237,12 +233,8 @@ $string['juryeligiblecheckof'] = 'Eligibility of {$a} checked (registrar)';
 $string['roomconflicts'] = 'Room already booked for this slot (overlapping defences):';
 $string['roomconflict'] = '{$a->location}: defence of {$a->student} on {$a->date} ({$a->activity}).';
 $string['roomconflictshort'] = 'Room booked: {$a->student}, {$a->time}';
-$string['juryhelpdeve'] = "One row per member, preferably chosen from the jury directory.";
-$string['juryhelp'] = 'One row per member: the first is the chair, the second the thesis director (who sits without voting); '
-    . 'the following ones are jury members or guests. Preferably choose the teacher from the jury directory: title, status, institution '
-    . 'and address are taken from it. For an external member or a guest, choose "External member or guest" and fill in the row '
-    . '(the status is required for a voting member). Only HDR associate professors, professors and emeriti may chair. The registrar '
-    . 'then validates the eligibility of each member; members are then notified by email and receive a link to the file documents.';
+$string['juryhelpdeve'] = 'One row per member: a teacher of the institution chosen in the list, or name, status, institution and email.';
+$string['juryhelp'] = 'One line per member: the first is the chair, the second the thesis director (who sits without voting); the following ones are jury members or guests. A teacher of the institution is chosen in the list: their details are taken from the directory. For anyone else, enter their name and give their status, institution and email. Among academic staff, only HDR associate professors, professors and emeriti can chair. The registrar then checks the eligibility of the members entered by hand; members are then notified by email and receive an access link to the documents of the file.';
 $string['juryrole'] = 'Role';
 $string['juryrolepresident'] = 'Chair';
 $string['juryroledirector'] = 'Thesis director (non-voting)';
@@ -256,13 +248,11 @@ $string['juryaddmembers'] = 'Add rows';
 $string['juryonepresident'] = 'The jury must have exactly one chair.';
 $string['juryminmembers'] = 'The jury must have at least {$a} voting members (chair included, thesis director and guests excluded).';
 $string['juryinvalidemail'] = 'Invalid email address for {$a}.';
-$string['juryjuror'] = 'Teacher from the directory';
-$string['juryjuror_help'] = 'Teacher chosen from the jury directory kept by the registrar. For an external member (another '
-    . 'institution, practitioner) or a guest, choose "External member or guest" and fill in the fields that appear.';
-$string['juryexternal'] = '— External member or guest (to fill in) —';
+$string['juryjuror'] = 'Teacher of the institution';
+$string['juryjuror_help'] = 'If the member is a teacher of the institution, choose them in this list, kept by the registrar: their name, status, institution and email are taken from the directory, with nothing to type. For anyone else (another institution, university, practitioner, guest), leave "Someone else" and fill in the fields that follow.';
+$string['juryexternal'] = '— Someone else (to enter below) —';
 $string['jurystatus'] = 'Status';
-$string['jurystatus_help'] = 'Rank of the teacher. All may supervise a thesis or sit on the jury; only HDR associate professors, '
-    . 'professors and emeriti (professors and associate professors) may chair.';
+$string['jurystatus_help'] = 'Body of the jury member. Among academic staff, only HDR associate professors, professors and emeriti can chair; for a hospital practitioner, a research fellow or a research director, the registrar checks eligibility.';
 $string['jurystatusir'] = 'Research engineer';
 $string['jurystatusmcf'] = 'Associate professor';
 $string['jurystatusmcfhdr'] = 'Associate professor (HDR)';
@@ -272,7 +262,7 @@ $string['jurystatuspr'] = 'Professor';
 $string['jurystatuspremerite'] = 'Emeritus professor';
 $string['jurystatusmcfemerite'] = 'Emeritus associate professor';
 $string['jurystatusother'] = 'Other (practitioner, researcher...)';
-$string['jurystatusrequired'] = 'Give the status of {$a} (external member).';
+$string['jurystatusrequired'] = 'Give the status of {$a}.';
 $string['jurystudentemail'] = 'The student cannot be a member of their own jury: {$a} has the student\'s email address or account.';
 $string['juryduplicate'] = '{$a} appears twice in the jury.';
 $string['jurypresidentnoteligible'] = '{$a} cannot chair the jury: only HDR associate professors, professors and emeriti can.';
@@ -340,17 +330,15 @@ $string['jurorprefillconfirm'] = 'Add {$a} non-editing teacher(s) enrolled in th
     . 'not included, nor teachers already present (same address, or same names).';
 $string['jurorprefilldone'] = '{$a} teacher(s) added to the directory. Check their title and status.';
 $string['jurorprefillnone'] = 'All non-editing teachers enrolled in the course are already in the directory.';
-$string['jurysheet'] = 'Jury sheet';
 
 // Review steps.
 $string['reviewdirectorsubject'] = 'Review the subject proposal';
 $string['reviewdirectorsubject_help'] = 'Approve the subject so that the registrar can register it, or return it to the student with '
     . 'your comments: the student can correct it and submit it again.';
 $string['reviewdevesubject'] = 'Register the subject (registrar)';
-$string['reviewdevesubject_help'] = "Check the subject: it then goes to the library.";
+$string['reviewdevesubject_help'] = 'Check the subject: it then goes to the library. A subject to be corrected is returned to the student.';
 $string['reviewlibrarysubject'] = 'Record the subject (library)';
-$string['reviewlibrarysubject_help'] = 'Enter the reference of the record created in the library catalogue. This opens the file, '
-    . 'which stays active until the defence documents are submitted.';
+$string['reviewlibrarysubject_help'] = 'Tick the handling of the subject by the library: the student and their supervisor are notified, and the file is open until the defence documents are deposited.';
 $string['reviewdirectordefense'] = 'Approve the defence and upload the report';
 $string['reviewdirectordefense_help'] = 'Approve the defence proposal (date, jury) once your report on the manuscript is uploaded '
     . '("Upload the report") and the compliance checklist is filled in. You can also return the file to the student with your comments.';
@@ -358,11 +346,10 @@ $string['reviewdevedefense'] = 'Validate the defence file (registrar)';
 $string['reviewdevedefense_help'] = 'Assign the number, set the date, room and jury: the manuscript then goes to the library. '
     . 'If the proposed time is not available, ask the student for another date ("Request another date") without returning the file.';
 $string['reviewlibraryconformity'] = 'Check manuscript compliance';
-$string['reviewlibraryconformity_help'] = 'Check the manuscript format, presentation standards and legal deposit requirements. '
-    . 'Validation issues the compliance certificate; a non-compliant manuscript is returned to the student with the reason.';
+$string['reviewlibraryconformity_help'] = 'Check the manuscript format, presentation standards and legal deposit requirements. A non-compliant manuscript is returned to the student with the reason. When the circuit provides for it, validation issues the compliance certificate.';
 $string['validatedirectorsubject'] = 'Approve the subject';
 $string['validatedevesubject'] = 'Register the subject';
-$string['validatelibrarysubject'] = 'Record the subject';
+$string['validatelibrarysubject'] = 'Record the handling';
 $string['validatedirectordefense'] = 'Approve the defence';
 $string['validatedevedefense'] = 'Validate the file';
 $string['validatelibraryconformity'] = 'Certify compliance';
@@ -383,9 +370,7 @@ $string['notyourstep'] = 'This workflow step is not assigned to you.';
 
 // Defence documents and minutes.
 $string['documents'] = 'Defence documents';
-$string['documentsintro'] = 'Generate the notices (student and each jury member), the jury sheet and the minutes to sign, check '
-    . 'them, then send them: each jury member receives a notice, the student too, and the university receives all documents. '
-    . 'The first sending schedules the defence.';
+$string['documentsintro'] = 'Generate the student\'s defence confirmation, the notice of each jury member and the minutes to sign, check them, then send them: each jury member receives their notice, the student their defence confirmation, and the university all the documents. The first sending schedules the defence.';
 $string['generatedocuments'] = 'Generate documents';
 $string['regeneratedocuments'] = 'Regenerate documents';
 $string['transmitdocuments'] = 'Send to the jury and the university';
@@ -476,7 +461,7 @@ $string['logdefensesubmitted'] = 'Defence file submitted';
 $string['logdefenseresubmitted'] = 'Defence file submitted again';
 $string['logvalidateddirectorsubject'] = 'Subject approved by the director';
 $string['logvalidateddevesubject'] = 'Subject registered by the registrar';
-$string['logvalidatedlibrarysubject'] = 'Subject recorded by the library';
+$string['logvalidatedlibrarysubject'] = 'Subject handled by the library';
 $string['logvalidateddirectordefense'] = 'Defence approved and report uploaded';
 $string['logvalidateddevedefense'] = 'Complete file validated by the registrar';
 $string['logvalidatedlibraryconformity'] = 'Manuscript compliance certified';
@@ -503,7 +488,7 @@ $string['emailbody'] = 'Custom body';
 $string['emailkeyactionrequired'] = 'File waiting (director, registrar, library)';
 $string['emailkeyreturned'] = 'File returned (student or director)';
 $string['emailkeysubjectactive'] = 'Subject registered, file open (student and director)';
-$string['emailkeyconvocation'] = 'Notice (student and jury members)';
+$string['emailkeyconvocation'] = 'Jury notices and defence confirmation (student)';
 $string['emailkeyuniversity'] = 'Sending to the university';
 $string['emailkeyclosed'] = 'File closed (student and director)';
 $string['emailkeyreminder'] = 'Reminder';
@@ -528,7 +513,7 @@ Open the file: {$a->url}';
 $string['emailsubjectactivesubject'] = 'Thesis of {$a->student}: subject registered';
 $string['emailsubjectactivebody'] = 'Hello,
 
-The thesis subject of {$a->student} has been registered by the registrar and by the library. The file is open and stays active until the defence documents are submitted.
+The thesis subject of {$a->student} is registered by the DEVE and handled by the library. The file is open: it stays active until the defence documents are deposited.
 
 Subject: {$a->title}
 
@@ -536,9 +521,9 @@ Open the file: {$a->url}';
 $string['emailconvocationsubject'] = 'Notice for the thesis defence of {$a->student}';
 $string['emailconvocationbody'] = 'Hello {$a->name},
 
-You are invited to the defence of the thesis of {$a->student}, entitled "{$a->title}", on {$a->date}, {$a->location}.
+The defence of the thesis of {$a->student}, entitled "{$a->title}", will take place on {$a->date}, {$a->location}.
 
-Please find your notice attached.';
+Attached is the document meant for you: the notice for a jury member, the defence confirmation for the student.';
 $string['emailuniversitysubject'] = 'Thesis defence of {$a->student}';
 $string['emailuniversitybody'] = 'Hello,
 
@@ -877,7 +862,7 @@ $string['bpersonalemail'] = 'Personal email';
 $string['bpersonalemail_help'] = 'Personal, long-lasting address, different from the institution one.';
 $string['bemailconsent'] = 'I agree that my email may be used for accreditation purposes and shared with institutional partners';
 $string['cursus'] = 'Curriculum';
-$string['bdefvdate'] = 'DEFV obtained on';
+$string['bdefvdate'] = 'DEFV obtained (end of A5) on';
 $string['bschool'] = 'at';
 $string['schoolother'] = 'Other institution';
 $string['ba6date'] = 'Final year (A6) validated on';
@@ -954,7 +939,6 @@ $string['a6baddate'] = 'Unreadable date: "{$a}" (dd/mm/yyyy, or "non").';
 $string['a6badschool'] = 'Unknown school: "{$a}".';
 $string['a6wouldrecord'] = 'A6 validated on {$a} (dry run)';
 $string['a6recordedon'] = 'A6 validated on {$a}';
-$string['bnbvolumes'] = 'Number of volumes';
 $string['bnbpages'] = 'Total number of pages';
 $string['bnbrefs'] = 'Number of references';
 $string['bsummaryfr'] = 'Abstract in French';
@@ -963,7 +947,7 @@ $string['bsummary'] = 'Abstract';
 $string['bsummary_help'] = '1700 characters maximum, spaces included.';
 $string['summarytoolong'] = 'The abstract exceeds {$a} characters.';
 $string['bkeywords'] = 'Keywords (in French)';
-$string['bkeywords_help'] = 'Identical to those of the back cover, 8 maximum.';
+$string['bkeywords_help'] = 'The same as on the back cover, 5 at most.';
 $string['conclusionstext'] = 'Conclusions text';
 $string['conclusionstext_help'] = 'The conclusions as they will appear in the manuscript. They must fit on one page with the '
     . 'signatures (about 2,200 characters at most; separate paragraphs with a blank line). They will be signed by the director, the '
@@ -1015,10 +999,6 @@ $string['griditemconditional'] = 'Depending on the thesis (optional)';
 $string['griditemadd'] = 'Add {no} item(s)';
 $string['griditemssaved'] = 'The conformity grid has been saved.';
 $string['griditemsreset'] = 'Restore the original grid';
-$string['gridstudenthelp'] = 'Tick each point your manuscript complies with. Your supervisor will fill in their own checklist '
-    . 'and sign it when validating your defence.';
-$string['gridstudentconfirm'] = 'I certify that my manuscript complies with the ticked points of the compliance checklist';
-$string['gridstudentconfirmrequired'] = 'Certify the compliance checklist before submitting the file.';
 $string['gridrequired'] = 'Item to validate.';
 $string['gridquestion'] = 'The scientific question is clearly stated and identified.';
 $string['gridanswer'] = 'The bibliographic or experimental answer is satisfactory.';
@@ -1176,8 +1156,7 @@ $string['doctplconclusions'] = 'Conclusions';
 $string['doctplcontractdata'] = "Distribution contract (E04): author's data and choices page";
 $string['doctplcontractsign'] = 'Distribution contract (E04): signature page';
 $string['doctplconformity'] = 'Conformity certificate (library)';
-$string['doctplconvocation'] = 'Defence notice';
-$string['doctpljurysheet'] = 'Jury sheet';
+$string['doctplconvocation'] = 'Jury notice and defence confirmation';
 $string['doctplminutes'] = 'Defence minutes';
 $string['doctplplanning'] = 'Defence schedule';
 $string['doctplteachinglist'] = 'Teaching staff list';
@@ -1395,9 +1374,7 @@ Sign from "My signatures": {$a->url}';
 
 // Subject change.
 $string['subjectchange'] = 'Change thesis subject';
-$string['subjectchange_desc'] = 'Explain why you are changing subject. The former subject is archived in the file; your former '
-    . 'director, the registrar and the library are notified. The new subject is approved again by the director (you may choose '
-    . 'another one), then registered by the registrar and the library.';
+$string['subjectchange_desc'] = 'Deposit your new subject: it replaces the current subject, which is archived in the file; your former supervisor, the DEVE and the library are notified. The new subject is validated again by the supervisor (you may choose another one), registered by the DEVE then handled by the library.';
 $string['subjectchangereason'] = 'Reason for the change';
 $string['subjectchangesubmit'] = 'Submit the new subject';
 $string['subjectchangecurrent'] = 'Current subject: {$a}';
@@ -1413,13 +1390,12 @@ $string['logsubjectchanged'] = 'Subject changed';
 $string['emailsubjectchangedsubject'] = 'Thesis of {$a->student}: subject changed';
 $string['emailsubjectchangedbody'] = 'Hello,
 
-{$a->student} ({$a->activity}) has changed thesis subject.
+{$a->student} ({$a->activity}) has changed thesis subject. The new subject replaces the previous one.
 
 Former subject: {$a->oldtitle}
 New subject: {$a->title}
-Reason: {$a->reason}
 
-The former subject is archived in the file. The new subject will be approved by the thesis director, then registered by the registrar and the library.
+The former subject is archived in the file. The new subject will be validated by the thesis supervisor, then registered by the DEVE and handled by the library.
 
 Open the file: {$a->url}';
 $string['privacy:metadata:these_subjecthistory'] = 'Previous subjects, archived at each subject change.';
@@ -1436,7 +1412,6 @@ $string['internalexaminer_help'] = 'Teacher of the institution who handles the p
 $string['exportextdirector'] = 'External director';
 $string['teachinglistreminder'] = 'Reminder: your manuscript must include the page with the up-to-date teaching staff list, to download '
     . 'on the day of submission.';
-$string['roombydeve'] = 'The room is assigned by the registrar.';
 $string['studiesvalidation'] = 'Studies validation';
 $string['studiessummary'] = 'DEFV: {$a->defv}; A6: {$a->a6}';
 $string['defvvalidation'] = 'DEFV obtained';
@@ -1500,8 +1475,8 @@ $string['logsignaturesrevoked'] = 'Signatures revoked, to be requested again';
 $string['juryonedirector'] = 'The jury must include the thesis director (second row).';
 $string['bembargomonths'] = 'Embargo duration';
 $string['embargomonthsoption'] = '{$a} months';
-$string['settingsmindelayweeks'] = 'Minimum delay between submission and defence (weeks)';
-$string['settingsmindelayweeks_help'] = 'Minimum number of weeks between the student submitting the defence file and the date they propose; 0 for no delay. 4 weeks by default. The registrar can then set another date.';
+$string['settingsmindelayweeks'] = 'Deposit deadline before the defence (weeks)';
+$string['settingsmindelayweeks_help'] = 'Minimum number of weeks between the deposit of the complete defence file by the student and the retained defence date; 0 for no delay. 5 weeks by default. Past this deadline the file can no longer be deposited for that date: the student proposes another date.';
 $string['settingsmindelayweeksinvalid'] = 'Enter a number of weeks greater than or equal to zero.';
 $string['proposeddatehelp'] = 'The defence date and time must have been agreed beforehand with the jury members and the registrar. They must be at least {$a} week(s) after the submission.';
 $string['proposeddatetoosoon'] = 'The defence must take place at least {$a->weeks} week(s) after the submission, that is from {$a->date}.';
@@ -1550,3 +1525,132 @@ $string['messageprovider:statuschanged'] = 'Thesis file returned, registered, cl
 $string['messageprovider:signaturerequest'] = 'Signature requested or refused on a thesis document';
 $string['messageprovider:juryconvocation'] = 'Defence notices and jury designation';
 $string['messageprovider:digest'] = 'Registrar weekly digest';
+
+// Manually entered jury: closed list of statuses.
+$string['jurymemberstatusph'] = 'Hospital practitioner (PH), with or without HDR';
+$string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
+$string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
+
+// Subject deposit: external supervisor grade, subject check, subject change.
+$string['settingsthesesinprogressurl'] = 'Address of the directory of theses in progress';
+$string['settingsthesesdefendedurl'] = 'Address of the catalogue of defended theses';
+$string['thesesinprogressurllink'] = 'theses in progress';
+$string['thesesdefendedurllink'] = 'defended theses (library portal)';
+$string['commitduplicatelinks'] = 'Check your subject in:';
+$string['directormissing'] = 'Your supervisor\'s name is not in the list? Contact the DEVE, who will add it.';
+$string['extgrademc'] = 'Maître de conférences (MC)';
+$string['extgradepr'] = 'Professor';
+$string['extgradeir'] = 'Tenured research engineer (IR)';
+$string['extgradecr'] = 'Chargé de recherche (CR)';
+$string['extgradedr'] = 'Directeur de recherche (DR)';
+$string['extgradeverified'] = 'I have checked my thesis supervisor\'s grade with them. This information is essential to the validation of my jury, as not every grade allows supervising a thesis.';
+$string['extgradeverifiedrequired'] = 'Confirm that you have checked the grade with your thesis supervisor.';
+$string['subjectchangenoticetitle'] = 'Subject change';
+$string['subjectchangenotice'] = 'This is not a first deposit: it replaces the subject "{$a->oldtitle}", archived on {$a->date}. The record of the previous subject is to be replaced.';
+$string['subjectchangebadge'] = 'Subject change';
+$string['subjectchangelognoreason'] = 'Former subject: {$a}';
+
+// Defence date set before the deposit, defence deposit, subject handled by the library.
+$string['statusdateproposed'] = 'Defence date proposed to the DEVE';
+$string['statusdateconfirmed'] = 'Defence date set, file to deposit';
+$string['stepdateproposal'] = 'Defence date proposal';
+$string['stepdateconfirmation'] = 'Date set and room booked';
+$string['dateproposal'] = 'Propose my defence date';
+$string['dateproposalchange'] = 'Propose another defence date';
+$string['dateproposalhelp'] = 'After discussing with the members of my jury and agreeing on a defence date with them, I send my proposal to the DEVE. The proposal is made at least {$a->notice} week(s) before the desired date. The DEVE sets the date and books the room; the complete defence file is then deposited at least {$a->deposit} week(s) before the retained date.';
+$string['dateproposaldate'] = 'Which date and time have you agreed on with your jury?';
+$string['dateproposalagreed'] = 'I have discussed with the members of my jury and agreed on this defence date with them.';
+$string['dateproposalagreedrequired'] = 'Confirm that this date has been agreed on with the members of your jury.';
+$string['dateproposalvisio'] = 'The defence will use videoconferencing';
+$string['dateproposalvisioagreed'] = 'I have obtained the agreement of the members of my jury on the use of videoconferencing.';
+$string['dateproposalvisioagreedrequired'] = 'Confirm the agreement of the members of your jury on the use of videoconferencing.';
+$string['dateproposaltoosoon'] = 'The defence date is proposed at least {$a->weeks} week(s) in advance, that is from {$a->date}.';
+$string['dateproposalsubmit'] = 'Send my proposal to the DEVE';
+$string['dateproposalsaved'] = 'Your date proposal has been sent to the DEVE.';
+$string['dateproposalnotallowed'] = 'A defence date is proposed once the subject is registered, as long as the defence file is not deposited.';
+$string['dateproposalrefused'] = 'The DEVE did not retain the proposed date:';
+$string['dateproposalreplace'] = 'Your defence is set on {$a->date}, {$a->location}. A new proposal cancels this date and the room booking.';
+$string['reviewdevedate'] = 'Set the defence date';
+$string['reviewdevedate_help'] = 'Check the date proposed by the student, correct it if needed, and give the booked room. The date, time and place are confirmed to the student and their supervisor, and reported in the identification sheet. A date that does not suit is refused with a reason: the student proposes another one.';
+$string['validatedevedate'] = 'Set the date and confirm the room';
+$string['refusedate'] = 'Refuse the date';
+$string['devedatenotice'] = 'The confirmation sent to the student recalls that it only covers the room booking, and the deadline for depositing the complete file.';
+$string['logvalidateddevedate'] = 'Defence date set and room booked';
+$string['logdefensedateproposed'] = 'Defence date proposed';
+$string['dateconfirmednotice'] = 'Your defence is set on {$a->date}, {$a->location}. Warning: this confirmation only covers the booking of your defence room. You must deposit your complete defence file at least {$a->weeks} weeks before the retained date, that is by {$a->deadline} at the latest.';
+$string['dateconfirmednoticenodelay'] = 'Your defence is set on {$a->date}, {$a->location}. Warning: this confirmation only covers the booking of your defence room. You still have to deposit your complete defence file.';
+$string['emailkeydateconfirmed'] = 'Defence date set and room booked (student and supervisor)';
+$string['emaildateconfirmedsubject'] = 'Thesis of {$a->student}: defence date confirmed';
+$string['emaildateconfirmedbody'] = 'Hello,
+
+The defence of the thesis of {$a->student}, entitled "{$a->title}", is set on {$a->date}, {$a->location}.
+
+Warning: this confirmation only covers the booking of your defence room. You must deposit your complete defence file at least {$a->weeks} weeks before the retained date, that is by {$a->deadline} at the latest.
+
+Open the file: {$a->url}';
+$string['defensedateheader'] = 'Defence date and place';
+$string['defensedateinfo'] = 'Your defence is set on <strong>{$a->date}</strong>, {$a->location}. The complete file must be submitted by <strong>{$a->deadline}</strong> at the latest.';
+$string['defensedateinfonodeadline'] = 'Your defence is set on <strong>{$a->date}</strong>, {$a->location}.';
+$string['defensedatepending'] = 'Your date proposal ({$a->date}) is awaiting confirmation by the DEVE. You may prepare your file and save it as a draft; it can only be submitted once the date is set.';
+$string['defensedatemissing'] = 'No defence date is set. <a href="{$a->url}">First propose your defence date to the DEVE</a>; meanwhile you may prepare your file and save it as a draft.';
+$string['defenseneedsdate'] = 'The file can only be submitted once the defence date is set by the DEVE.';
+$string['defensedeadlinepassed'] = 'The deadline for depositing the file ({$a->deadline}) has passed for a defence on {$a->date}: propose another defence date to the DEVE.';
+$string['settingsdatenoticeweeks'] = 'Notice for the date proposal (weeks)';
+$string['settingsdatenoticeweeks_help'] = 'Minimum number of weeks between the proposal of the defence date by the student and the proposed date; 0 for no notice. 8 weeks by default.';
+$string['librarytaken'] = 'Handled by the library';
+$string['librarytakenrequired'] = 'Tick the handling of the subject to record it.';
+$string['cursushelp'] = 'These dates appear in your identification sheet. The DEVE checks them.';
+$string['bdefvdatequestion'] = 'When did you obtain your DEFV (end of A5)?';
+$string['bdefvdaterequired'] = 'Give the date you obtained your DEFV.';
+$string['bdefvschool'] = 'In which school did you obtain your DEFV?';
+$string['ba6datequestion'] = 'When did you validate your A6?';
+$string['ba6school'] = 'In which school did you validate your A6?';
+$string['ba6notyet'] = 'I have not validated my A6 yet.';
+$string['contractagreed'] = 'I confirm that the confidentiality, the embargo and the diffusion terms of my thesis have been discussed and validated with my thesis supervisor.';
+$string['contractagreedrequired'] = 'Confirm that these choices have been validated with your thesis supervisor.';
+
+// Optional compliance certificate.
+$string['settingsconformity'] = 'Manuscript compliance';
+$string['settingsconformityattestation'] = 'Compliance certificate';
+$string['settingsconformityattestationlabel'] = 'The library issues a signed compliance certificate';
+$string['settingsconformityattestation_help'] = 'When ticked, the validation of the manuscript compliance by the library signs a compliance certificate, added to the file. Otherwise the library validates compliance without a certificate.';
+
+// Student labels phrased as questions.
+$string['studyyearquestion'] = 'Which year of study are you in?';
+$string['subjecttitlequestion'] = 'What is the title of your thesis?';
+$string['subjecttitleenquestion'] = 'What is the title of your thesis in English?';
+$string['subjectkeywordsquestion'] = 'What are the keywords of your thesis?';
+$string['directorquestion'] = 'Who is your thesis director?';
+$string['internalexaminerquestion'] = 'Which teacher of the school will be your internal examiner?';
+$string['extdirectornamequestion'] = 'What are the title, last name and first name of your external director?';
+$string['extdirectorgradequestion'] = 'What is the grade of your thesis director?';
+$string['extdirectorinstitutionquestion'] = 'Which institution does your thesis director work in?';
+$string['extdirectoremailquestion'] = 'What is the email address of your thesis director?';
+$string['manuscriptquestion'] = 'Upload your manuscript (a single PDF file)';
+$string['bbirthnamequestion'] = 'What is your birth name?';
+$string['bfirstnamesquestion'] = 'What are your first names?';
+$string['busagenamequestion'] = 'What is your usual name?';
+$string['bpublicationnamequestion'] = 'Which name should appear on the publication (if different)?';
+$string['bbirthdatequestion'] = 'What is your date of birth?';
+$string['bbirthplacequestion'] = 'Where were you born?';
+$string['bbirthdeptquestion'] = 'What is the number of your département of birth?';
+$string['bnationalityquestion'] = 'What is your nationality?';
+$string['bstreetquestion'] = 'What is your permanent address (number and street)?';
+$string['bpostcodequestion'] = 'What is your postcode?';
+$string['bcityquestion'] = 'Which city do you live in?';
+$string['bcountryquestion'] = 'Which country do you live in?';
+$string['bphonequestion'] = 'On which phone number can you be reached?';
+$string['bpersonalemailquestion'] = 'What is your personal email address?';
+$string['bnbpagesquestion'] = 'How many pages does your thesis have?';
+$string['bnbrefsquestion'] = 'How many bibliographic references does your thesis have?';
+$string['bsummaryfrquestion'] = 'What is the abstract of your thesis in French?';
+$string['bsummaryenquestion'] = 'What is the abstract of your thesis in English (optional)?';
+$string['bkeywordsquestion'] = 'What are the keywords of your thesis (in French)?';
+$string['conclusionstextquestion'] = 'What are the conclusions of your thesis?';
+$string['bconfidentialuntilquestion'] = 'Until which date is your thesis confidential?';
+$string['bembargomonthsquestion'] = 'Which embargo duration are you requesting?';
+$string['bembargoreasonquestion'] = 'Why are you requesting an embargo?';
+$string['bdiffusionquestion'] = 'How do you want your thesis to be distributed?';
+$string['correctedmanuscriptquestion'] = 'Upload your corrected manuscript';
+$string['correctionsdonequestion'] = 'Which corrections did you make?';
+$string['newproposeddatequestion'] = 'Which new date do you propose?';

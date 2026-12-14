@@ -58,6 +58,8 @@ $mform = new subject_form($PAGE->url, [
     'submitlabel' => $returned ? 'resubmitsubject' : 'submitsubject',
     'allowdraft' => true,
     'signername' => fullname($USER),
+    // Grade déjà enregistré du directeur extérieur, gardé dans la liste s'il n'y figure plus.
+    'extdirectorgrade' => $dossier ? (string) $dossier->extdirectorgrade : '',
 ]);
 
 $formdata = $dossier ? clone $dossier : new stdClass();

@@ -54,6 +54,7 @@ class messaging {
             'subjectchanged' => 'statuschanged',
             'daterequested' => 'statuschanged',
             'dateproposed' => 'statuschanged',
+            'dateconfirmed' => 'statuschanged',
             'signaturerequest' => 'signaturerequest',
             'agentsignature' => 'signaturerequest',
             'agentrefused' => 'signaturerequest',

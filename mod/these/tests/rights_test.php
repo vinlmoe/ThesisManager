@@ -103,6 +103,7 @@ final class rights_test extends these_testcase {
      */
     public function test_generated_documents_hide_staff_only_from_student(): void {
         $this->setup_activity(['universityemail' => 'scolarite@univ.example.com']);
+        \mod_these\local\scopesettings::set(these_settings_scope($this->these), ['conformityattestation' => 1]);
         $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
             'status' => THESE_STATUS_CONFORM,
             'directorid' => $this->director->id,

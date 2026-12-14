@@ -52,7 +52,6 @@ class doctemplates {
             'contractsign' => 'contract',
             'conformity' => 'conformity',
             'convocation' => null,
-            'jurysheet' => null,
             'minutes' => null,
             'planning' => null,
             'teachinglist' => null,

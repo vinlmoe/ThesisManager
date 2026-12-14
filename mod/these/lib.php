@@ -45,6 +45,13 @@ define('THESE_STATUS_SUBJECT_REGISTERED', 30);
  * documents de soutenance, potentiellement pendant plusieurs mois ou années.
  */
 define('THESE_STATUS_ACTIVE', 40);
+/**
+ * Date de soutenance proposée par l'étudiant, convenue avec son jury, en attente de la DEVE, qui la
+ * valide et réserve la salle (étape préalable au dépôt du dossier de soutenance).
+ */
+define('THESE_STATUS_DATE_PROPOSED', 45);
+/** Date arrêtée et salle réservée par la DEVE : l'étudiant dépose son dossier de soutenance. */
+define('THESE_STATUS_DATE_CONFIRMED', 47);
 
 // Phase 2 : soutenance.
 
