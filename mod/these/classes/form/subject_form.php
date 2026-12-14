@@ -69,14 +69,14 @@ class subject_form extends base_form {
         foreach (self::STUDY_YEARS as $year) {
             $years[] = $mform->createElement('radio', 'studyyear', '', $year, $year);
         }
-        $mform->addGroup($years, 'studyyeargroup', get_string('studyyear', 'mod_these'), ' ', false);
-        $mform->addElement('textarea', 'title', get_string('subjecttitle', 'mod_these'), ['rows' => 3, 'cols' => 80]);
+        $mform->addGroup($years, 'studyyeargroup', self::question('studyyear'), ' ', false);
+        $mform->addElement('textarea', 'title', self::question('subjecttitle'), ['rows' => 3, 'cols' => 80]);
         $mform->setType('title', PARAM_TEXT);
         $mform->addElement('advcheckbox', 'confidential', '', get_string('confidential', 'mod_these'));
         $mform->addHelpButton('confidential', 'confidential', 'mod_these');
-        $mform->addElement('textarea', 'titleen', get_string('subjecttitleen', 'mod_these'), ['rows' => 2, 'cols' => 80]);
+        $mform->addElement('textarea', 'titleen', self::question('subjecttitleen'), ['rows' => 2, 'cols' => 80]);
         $mform->setType('titleen', PARAM_TEXT);
-        $mform->addElement('text', 'keywords', get_string('subjectkeywords', 'mod_these'), ['size' => 80]);
+        $mform->addElement('text', 'keywords', self::question('subjectkeywords'), ['size' => 80]);
         $mform->setType('keywords', PARAM_TEXT);
         $mform->addHelpButton('keywords', 'subjectkeywords', 'mod_these');
         $hetop = (string) \mod_these\local\scopesettings::for_context($PAGE->context)['hetopurl'];
@@ -94,7 +94,7 @@ class subject_form extends base_form {
         $mform->addHelpButton('externaldirector', 'externaldirector', 'mod_these');
         // Directeur interne : il fait lui-même les démarches. Son titre est repris de l'annuaire à
         // l'enregistrement.
-        $mform->addElement('select', 'directorid', get_string('director', 'mod_these'), $this->_customdata['directors']);
+        $mform->addElement('select', 'directorid', self::question('director'), $this->_customdata['directors']);
         $mform->addHelpButton('directorid', 'director', 'mod_these');
         $mform->hideIf('directorid', 'externaldirector', 'checked');
         // Directeur extérieur : saisi, et suppléé dans le module par un examinateur interne. Son grade
@@ -104,18 +104,18 @@ class subject_form extends base_form {
                 $mform->addElement(
                     'select',
                     $field,
-                    get_string($field, 'mod_these'),
+                    self::question($field),
                     subjects::external_grade_options($this->_customdata['extdirectorgrade'] ?? '')
                 );
                 $mform->addElement('advcheckbox', 'extgradeverified', '', get_string('extgradeverified', 'mod_these'));
                 $mform->hideIf('extgradeverified', 'externaldirector', 'notchecked');
             } else {
-                $mform->addElement('text', $field, get_string($field, 'mod_these'), ['size' => 64]);
+                $mform->addElement('text', $field, self::question($field), ['size' => 64]);
             }
             $mform->setType($field, $field === 'extdirectoremail' ? PARAM_RAW_TRIMMED : PARAM_TEXT);
             $mform->hideIf($field, 'externaldirector', 'notchecked');
         }
-        $mform->addElement('select', 'examinerid', get_string('internalexaminer', 'mod_these'), $this->_customdata['directors']);
+        $mform->addElement('select', 'examinerid', self::question('internalexaminer'), $this->_customdata['directors']);
         $mform->addHelpButton('examinerid', 'internalexaminer', 'mod_these');
         $mform->hideIf('examinerid', 'externaldirector', 'notchecked');
         // Enseignant absent des listes : la DEVE l'y ajoute.

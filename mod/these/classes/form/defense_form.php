@@ -66,7 +66,7 @@ class defense_form extends base_form {
         $mform->addElement(
             'filemanager',
             'manuscript',
-            get_string('manuscript', 'mod_these'),
+            self::question('manuscript'),
             null,
             files::filemanager_options('manuscript')
         );
@@ -89,15 +89,15 @@ class defense_form extends base_form {
         $mform->setExpanded('identityheader');
         $mform->addElement('static', 'identityhelp', '', get_string('identityhelp', 'mod_these'));
         foreach (['birthname', 'firstnames', 'usagename', 'publicationname'] as $field) {
-            $mform->addElement('text', 'b' . $field, get_string('b' . $field, 'mod_these'), ['size' => 48]);
+            $mform->addElement('text', 'b' . $field, self::question('b' . $field), ['size' => 48]);
             $mform->setType('b' . $field, PARAM_TEXT);
         }
-        $mform->addElement('date_selector', 'bbirthdate', get_string('bbirthdate', 'mod_these'), [
+        $mform->addElement('date_selector', 'bbirthdate', self::question('bbirthdate'), [
             'startyear' => 1950, 'stopyear' => (int) date('Y'),
         ]);
         $fields = ['birthplace', 'birthdept', 'nationality', 'street', 'postcode', 'city', 'country', 'phone', 'personalemail'];
         foreach ($fields as $field) {
-            $mform->addElement('text', 'b' . $field, get_string('b' . $field, 'mod_these'), ['size' => 48]);
+            $mform->addElement('text', 'b' . $field, self::question('b' . $field), ['size' => 48]);
             $mform->setType('b' . $field, $field === 'personalemail' ? PARAM_RAW_TRIMMED : PARAM_TEXT);
         }
         $mform->addHelpButton('bpersonalemail', 'bpersonalemail', 'mod_these');
@@ -122,9 +122,9 @@ class defense_form extends base_form {
         } else {
             $mform->addElement('static', 'cursushelp', '', get_string('cursushelp', 'mod_these'));
             $years = ['optional' => true, 'startyear' => (int) date('Y') - 15, 'stopyear' => (int) date('Y') + 1];
-            $mform->addElement('date_selector', 'bdefvdate', get_string('bdefvdatequestion', 'mod_these'), $years);
+            $mform->addElement('date_selector', 'bdefvdate', self::question('bdefvdate'), $years);
             $mform->addElement('select', 'bdefvschool', get_string('bdefvschool', 'mod_these'), bordereau::school_options());
-            $mform->addElement('date_selector', 'ba6date', get_string('ba6datequestion', 'mod_these'), $years);
+            $mform->addElement('date_selector', 'ba6date', self::question('ba6date'), $years);
             $mform->addElement('select', 'ba6school', get_string('ba6school', 'mod_these'), bordereau::school_options());
             $mform->addElement('advcheckbox', 'ba6notyet', '', get_string('ba6notyet', 'mod_these'));
             $mform->hideIf('ba6date', 'ba6notyet', 'checked');
@@ -133,15 +133,15 @@ class defense_form extends base_form {
 
         // Bordereau de thèse (ABES).
         $mform->addElement('header', 'bordereauheader', get_string('docbordereau', 'mod_these'));
-        $mform->addElement('textarea', 'titleen', get_string('subjecttitleen', 'mod_these'), ['rows' => 2, 'cols' => 80]);
+        $mform->addElement('textarea', 'titleen', self::question('subjecttitleen'), ['rows' => 2, 'cols' => 80]);
         $mform->setType('titleen', PARAM_TEXT);
         // Le nombre de volumes n'est pas demandé : une thèse tient toujours en un volume.
         foreach (['nbpages', 'nbrefs'] as $field) {
-            $mform->addElement('text', 'b' . $field, get_string('b' . $field, 'mod_these'), ['size' => 6]);
+            $mform->addElement('text', 'b' . $field, self::question('b' . $field), ['size' => 6]);
             $mform->setType('b' . $field, PARAM_INT);
         }
         foreach (['summaryfr', 'summaryen'] as $field) {
-            $mform->addElement('textarea', 'b' . $field, get_string('b' . $field, 'mod_these'), ['rows' => 8, 'cols' => 80]);
+            $mform->addElement('textarea', 'b' . $field, self::question('b' . $field), ['rows' => 8, 'cols' => 80]);
             $mform->setType('b' . $field, PARAM_TEXT);
             $mform->addHelpButton('b' . $field, 'bsummary', 'mod_these');
         }
@@ -149,7 +149,7 @@ class defense_form extends base_form {
         for ($i = 0; $i < bordereau::BORDEREAU_KEYWORDS; $i++) {
             $keywords[] = $mform->createElement('text', "bkeyword[$i]", '', ['size' => 22]);
         }
-        $mform->addGroup($keywords, 'bkeywordgroup', get_string('bkeywords', 'mod_these'), ' ', false);
+        $mform->addGroup($keywords, 'bkeywordgroup', self::question('bkeywords'), ' ', false);
         for ($i = 0; $i < bordereau::BORDEREAU_KEYWORDS; $i++) {
             $mform->setType("bkeyword[$i]", PARAM_TEXT);
         }
@@ -157,7 +157,7 @@ class defense_form extends base_form {
 
         // Conclusions, signées ensuite par le directeur, le président du jury et les autorités.
         $mform->addElement('header', 'conclusionsheader', get_string('docconclusions', 'mod_these'));
-        $mform->addElement('textarea', 'conclusions', get_string('conclusionstext', 'mod_these'), [
+        $mform->addElement('textarea', 'conclusions', self::question('conclusionstext'), [
             'rows' => 14,
             'cols' => 80,
             'maxlength' => documentrenderer::CONCLUSIONS_MAX,
@@ -168,7 +168,7 @@ class defense_form extends base_form {
         // Contrat de diffusion électronique.
         $mform->addElement('header', 'contractheader', get_string('doccontract', 'mod_these'));
         $mform->addElement('static', 'contracthelp', '', get_string('contracthelp', 'mod_these'));
-        $mform->addElement('date_selector', 'bconfidentialuntil', get_string('bconfidentialuntil', 'mod_these'), [
+        $mform->addElement('date_selector', 'bconfidentialuntil', self::question('bconfidentialuntil'), [
             'optional' => true, 'startyear' => (int) date('Y'), 'stopyear' => (int) date('Y') + 30,
         ]);
         $mform->addHelpButton('bconfidentialuntil', 'bconfidentialuntil', 'mod_these');
@@ -180,14 +180,14 @@ class defense_form extends base_form {
         for ($n = 1; $n <= bordereau::EMBARGO_MAX_MONTHS; $n++) {
             $months[$n] = get_string('embargomonthsoption', 'mod_these', $n);
         }
-        $mform->addElement('select', 'bembargomonths', get_string('bembargomonths', 'mod_these'), $months);
+        $mform->addElement('select', 'bembargomonths', self::question('bembargomonths'), $months);
         $mform->setType('bembargomonths', PARAM_INT);
         $mform->setDefault('bembargomonths', bordereau::EMBARGO_MAX_MONTHS);
         $mform->hideIf('bembargomonths', 'bembargo', 'notchecked');
-        $mform->addElement('textarea', 'bembargoreason', get_string('bembargoreason', 'mod_these'), ['rows' => 3, 'cols' => 80]);
+        $mform->addElement('textarea', 'bembargoreason', self::question('bembargoreason'), ['rows' => 3, 'cols' => 80]);
         $mform->setType('bembargoreason', PARAM_TEXT);
         $mform->hideIf('bembargoreason', 'bembargo', 'notchecked');
-        $mform->addElement('select', 'bdiffusion', get_string('bdiffusion', 'mod_these'), [
+        $mform->addElement('select', 'bdiffusion', self::question('bdiffusion'), [
             '' => get_string('choosedots'),
             'internet' => get_string('diffusioninternet', 'mod_these'),
             'restricted' => get_string('diffusionrestricted', 'mod_these'),

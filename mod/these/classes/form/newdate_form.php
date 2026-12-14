@@ -39,7 +39,7 @@ class newdate_form extends base_form {
             defense_form::date_help($this->_customdata),
             'alert alert-info mb-0'
         ));
-        $mform->addElement('date_time_selector', 'proposeddate', get_string('newproposeddate', 'mod_these'));
+        $mform->addElement('date_time_selector', 'proposeddate', self::question('newproposeddate'));
 
         $this->add_action_buttons(true, get_string('newdatesubmit', 'mod_these'));
     }
