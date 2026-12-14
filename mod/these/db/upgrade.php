@@ -451,5 +451,18 @@ function xmldb_these_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026103100, 'these');
     }
 
+    if ($oldversion < 2026121400) {
+        // Le délai du circuit devient celui du dépôt du dossier avant la date de soutenance arrêtée, de
+        // 5 semaines : les portées qui avaient gardé l'ancien délai d'origine (4 semaines) le suivent.
+        $DB->set_field_select(
+            'these_setting',
+            'value',
+            '5',
+            'name = :name AND ' . $DB->sql_compare_text('value') . ' = :value',
+            ['name' => 'mindelayweeks', 'value' => '4']
+        );
+        upgrade_mod_savepoint(true, 2026121400, 'these');
+    }
+
     return true;
 }

@@ -36,7 +36,36 @@ class defenses {
      * @return bool
      */
     public static function defense_editable(stdClass $dossier) {
-        return in_array((int) $dossier->status, [THESE_STATUS_ACTIVE, THESE_STATUS_DEFENSE_RETURNED], true);
+        return in_array((int) $dossier->status, [THESE_STATUS_ACTIVE, THESE_STATUS_DATE_PROPOSED,
+            THESE_STATUS_DATE_CONFIRMED, THESE_STATUS_DEFENSE_RETURNED], true);
+    }
+
+    /**
+     * Indique si le dossier de soutenance peut être soumis : la date est arrêtée et la salle réservée
+     * par la DEVE, ou le dossier, déjà déposé, a été renvoyé à l'étudiant. Tant que la date n'est pas
+     * arrêtée, le dépôt ne peut être que préparé (brouillon).
+     *
+     * @param stdClass $dossier
+     * @return bool
+     */
+    public static function defense_submittable(stdClass $dossier) {
+        return in_array((int) $dossier->status, [THESE_STATUS_DATE_CONFIRMED, THESE_STATUS_DEFENSE_RETURNED], true);
+    }
+
+    /**
+     * Date limite du dépôt du dossier de soutenance : le délai minimal des paramètres du circuit (en
+     * semaines) avant la date de soutenance arrêtée.
+     *
+     * @param stdClass $dossier
+     * @param \context $context Contexte de l'activité.
+     * @return int 0 sans date arrêtée ou sans délai.
+     */
+    public static function deposit_deadline(stdClass $dossier, \context $context) {
+        $weeks = max(0, (int) scopesettings::for_context($context)['mindelayweeks']);
+        if (empty($dossier->defensedate) || !$weeks) {
+            return 0;
+        }
+        return (int) $dossier->defensedate - $weeks * WEEKSECS;
     }
 
     /**
@@ -102,17 +131,21 @@ class defenses {
     }
 
     /**
-     * Enregistre le dossier de soutenance (phase 2, étape 1) : date proposée, jury, données du
-     * bordereau, de la fiche signalétique et du contrat de diffusion, conclusions, et, si demandé, le
-     * soumet signé (bordereau et contrat de diffusion). Le manuscrit (brouillon du formulaire) est
-     * enregistré dans la même opération ; la salle est attribuée par la DEVE à la validation du dossier.
+     * Enregistre le dossier de soutenance : jury, données du bordereau, de la fiche signalétique et du
+     * contrat de diffusion, conclusions, et, si demandé, le soumet signé (bordereau et contrat de
+     * diffusion). Le manuscrit (brouillon du formulaire) est enregistré dans la même opération.
+     *
+     * La date de soutenance et la salle sont arrêtées avant le dépôt (voir defensedate) : le formulaire
+     * de dépôt n'en transmet pas, et les pages n'ouvrent la soumission qu'une fois la date arrêtée
+     * (voir defense_submittable()). Une date transmise ici (proposeddate : imports et outils) est
+     * enregistrée comme proposition, que la DEVE arrête à sa validation du dossier.
      *
      * @param stdClass $these
      * @param stdClass $cm
      * @param stdClass $dossier Dossier actif ou renvoyé en phase 2.
-     * @param stdClass $data {proposeddate}, les champs de jury (voir
+     * @param stdClass $data Les champs de jury (voir
      *                       these_extract_submitted_jury()) et, facultativement, titleen,
-     *                       conclusions et les champs du bordereau (préfixés « b »).
+     *                       proposeddate, conclusions et les champs du bordereau (préfixés « b »).
      * @param bool $submit
      * @param int $userid
      * @param stdClass|null $signature Signature de l'étudiant (voir these_signature_from_form()).
@@ -136,7 +169,6 @@ class defenses {
             jury::save_jury($dossier->id, juryform::extract_submitted_jury($data));
 
             $fields = [
-                'proposeddate' => (int) $data->proposeddate,
                 'titleen' => (string) dossiers::submitted_value($data, $dossier, 'titleen'),
                 'conclusions' => (string) dossiers::submitted_value($data, $dossier, 'conclusions'),
                 'bordereau' => json_encode(
@@ -155,15 +187,19 @@ class defenses {
                 $fields['conformitygrid'] = json_encode($grid);
                 $fields['ethicsnumber'] = trim((string) $data->ethicsnumber);
             }
-            // Tant que la DEVE n'a pas arrêté la date, la date retenue suit la proposition de l'étudiant,
-            // y compris après un renvoi : la nouvelle soumission repasse par la validation de la DEVE,
-            // qui part de la date retenue. Seul un renvoi par une étape postérieure à cette validation,
-            // à laquelle la nouvelle soumission revient directement, garde la date arrêtée par la DEVE.
-            $arrested = (int) $dossier->status === THESE_STATUS_DEFENSE_RETURNED
-                && (int) ($dossier->returnstatus ?? 0) >= THESE_STATUS_DEFENSE_VALIDATED
-                && !empty($dossier->defensedate);
-            if (!$arrested) {
-                $fields['defensedate'] = (int) $data->proposeddate;
+            // Date transmise avec le dépôt (hors formulaire) : tant que la DEVE ne l'a pas arrêtée, la date
+            // retenue suit cette proposition, y compris après un renvoi. La date arrêtée avant le dépôt, ou
+            // gardée après un renvoi par une étape postérieure à la validation de la DEVE, reste en place.
+            if (!empty($data->proposeddate)) {
+                $fields['proposeddate'] = (int) $data->proposeddate;
+                $arrested = !empty($dossier->defensedate) && (
+                    (int) $dossier->status === THESE_STATUS_DATE_CONFIRMED
+                    || ((int) $dossier->status === THESE_STATUS_DEFENSE_RETURNED
+                        && (int) ($dossier->returnstatus ?? 0) >= THESE_STATUS_DEFENSE_VALIDATED)
+                );
+                if (!$arrested) {
+                    $fields['defensedate'] = (int) $data->proposeddate;
+                }
             }
 
             if (!$submit) {

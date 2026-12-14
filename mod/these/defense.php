@@ -55,12 +55,39 @@ $PAGE->set_context($context);
 $jury = these_get_jury($dossier->id);
 $returned = (int) $dossier->status === THESE_STATUS_DEFENSE_RETURNED;
 $questions = these_get_questions(these_settings_scope($these));
+// Date de soutenance arrêtée par la DEVE avant le dépôt, et date limite du dépôt (premier dépôt).
+$dateformat = get_string('strftimedatetime', 'langconfig');
+$deadline = \mod_these\local\defenses::deposit_deadline($dossier, $context);
+$deadlinepassed = '';
+if (!\mod_these\local\defenses::defense_submittable($dossier)) {
+    $dateinfo = get_string(
+        (int) $dossier->status === THESE_STATUS_DATE_PROPOSED ? 'defensedatepending' : 'defensedatemissing',
+        'mod_these',
+        (object) ['date' => $dossier->proposeddate ? userdate($dossier->proposeddate, $dateformat) : '',
+            'url' => \mod_these\local\defensedate::url($cm)->out()]
+    );
+} else {
+    $info = (object) [
+        'date' => $dossier->defensedate ? userdate($dossier->defensedate, $dateformat) : '',
+        'location' => s(trim((string) $dossier->defenselocation)),
+        'deadline' => $deadline ? userdate($deadline, get_string('strftimedate', 'langconfig')) : '',
+    ];
+    $dateinfo = get_string($deadline && !$returned ? 'defensedateinfo' : 'defensedateinfonodeadline', 'mod_these', $info);
+    if ($deadline && !$returned && time() > $deadline) {
+        $deadlinepassed = get_string('defensedeadlinepassed', 'mod_these', $info);
+    }
+}
+// Cursus (DEFV, A6) : déclaré par l'étudiant tant que la DEVE ne l'a pas saisi.
+$studiesrecorded = $DB->record_exists('these_a6', ['userid' => $dossier->userid]);
 $mform = new defense_form($PAGE->url, [
     'jurycount' => count($jury),
-    'jurorids' => array_map('intval', array_column($jury, 'jurorid')),
     'minjury' => $these->minjury,
     // L'étudiant ne peut pas figurer dans son jury (voir jury::validate_jury()).
     'studentid' => (int) $dossier->userid,
+    'dateinfo' => $dateinfo,
+    'submittable' => \mod_these\local\defenses::defense_submittable($dossier),
+    'deadlinepassed' => $deadlinepassed,
+    'studiesrecorded' => $studiesrecorded,
     'defvlabel' => get_string('a6bydevestatus', 'mod_these', \mod_these\local\a6::defv_label($dossier)),
     'a6label' => get_string('a6bydevestatus', 'mod_these', \mod_these\local\a6::label($dossier)),
     'teachinglisturl' => new moodle_url('/mod/these/teachinglist.php', ['cmid' => $cm->id]),
@@ -68,9 +95,6 @@ $mform = new defense_form($PAGE->url, [
     'context' => $context,
     'submitlabel' => $returned ? 'resubmitdefense' : 'submitdefense',
     'signername' => fullname($USER),
-    // Délai minimal entre le dépôt et la soutenance (paramètres du circuit).
-    'mindelayweeks' => (int) \mod_these\local\scopesettings::for_context($context)['mindelayweeks'],
-    'earliestdate' => \mod_these\local\scopesettings::earliest_defense($context),
     // Questionnaire préalable au jury : rempli dans le dépôt.
     'questions' => $questions,
 ]);
@@ -84,13 +108,8 @@ $draftitemid = file_get_submitted_draft_itemid('manuscript');
 $fileoptions = these_filemanager_options('manuscript');
 file_prepare_draft_area($draftitemid, $context->id, 'mod_these', 'manuscript', $dossier->id, $fileoptions);
 $formdata->manuscript = $draftitemid;
-$formdata->proposeddate = $dossier->proposeddate ?: null;
 $formdata->titleen = $dossier->titleen;
 $formdata->conclusions = $dossier->conclusions;
-$formdata->ethicsnumber = $dossier->ethicsnumber;
-foreach (these_get_grid($dossier) as $item => $checked) {
-    $formdata->{'grid_' . $item} = $checked;
-}
 // Données de l'étudiant : celles déjà enregistrées, à défaut son profil et sa fiche de sujet.
 $bordereau = these_get_bordereau($dossier) + [
     'birthname' => core_text::strtoupper($USER->lastname),
@@ -98,13 +117,12 @@ $bordereau = these_get_bordereau($dossier) + [
     'city' => $USER->city,
     'country' => $USER->country ? get_string($USER->country, 'countries') : '',
     'phone' => $USER->phone1,
-    'nbvolumes' => 1,
     'summaryfr' => $dossier->summary,
     'keywords' => these_split_keywords($dossier->keywords),
 ];
 foreach ($bordereau as $field => $value) {
     if ($field === 'keywords') {
-        $formdata->bkeyword = array_values((array) $value);
+        $formdata->bkeyword = array_slice(array_values((array) $value), 0, \mod_these\local\bordereau::BORDEREAU_KEYWORDS);
     } else {
         $formdata->{'b' . $field} = $value;
     }
@@ -113,20 +131,15 @@ foreach ($bordereau as $field => $value) {
 // s'il y en a un, sinon le directeur du dossier.
 if (empty($jury) && !empty($dossier->externaldirector) && trim((string) $dossier->extdirectorname) !== '') {
     $formdata->juryname = [1 => trim($dossier->extdirectorname)];
-    $formdata->jurytitle = [1 => (string) $dossier->extdirectorgrade];
+    $formdata->jurystatus = [1 => \mod_these\local\jury::director_status($dossier)];
     $formdata->juryemail = [1 => (string) $dossier->extdirectoremail];
     $formdata->juryinstitution = [1 => (string) $dossier->extdirectorinstitution];
 } else if (empty($jury) && $dossier->directorid && ($director = $DB->get_record('user', ['id' => $dossier->directorid]))) {
-    $juror = \mod_these\local\jurors::find_by_email($director->email);
-    if ($juror) {
-        // Directeur présent dans l'annuaire du jury : choisi dans la liste.
-        $formdata->jurorid = [1 => $juror->id];
-    } else {
-        $formdata->juryname = [1 => fullname($director)];
-        $formdata->jurytitle = [1 => (string) $dossier->directortitle];
-        $formdata->juryemail = [1 => $director->email];
-        $formdata->juryinstitution = [1 => $these->establishmentname];
-    }
+    // Statut repris de l'annuaire des enseignants quand le directeur y figure ; sinon à choisir.
+    $formdata->juryname = [1 => fullname($director)];
+    $formdata->jurystatus = [1 => \mod_these\local\jury::director_status($dossier, $director->email)];
+    $formdata->juryemail = [1 => $director->email];
+    $formdata->juryinstitution = [1 => $these->establishmentname];
 }
 $mform->set_data($formdata);
 
@@ -139,6 +152,8 @@ if ($mform->is_cancelled()) {
     // avant d'avoir modifié les réponses, et un enregistrement interrompu n'en écrit aucune.
     these_dossier_operation($dossier, function () use ($these, $cm, $dossier, $questions, $data, $submit, $USER) {
         // Réponses au questionnaire, enregistrées avec le brouillon comme à la soumission.
+        // Une thèse tient en un volume : le bordereau le porte sans que l'étudiant le saisisse.
+        $data->bnbvolumes = 1;
         if ($questions) {
             these_save_answers($dossier, $questions, $data);
         }

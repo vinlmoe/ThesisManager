@@ -143,11 +143,15 @@ final class workflow_test extends these_testcase {
         $this->assertEquals(THESE_STATUS_CONFORM, $dossier->status);
         $sink->clear();
 
-        // Étape 5 : convocation étudiant, une par membre du jury, feuille de jury, PV, et les
-        // documents de l'établissement disponibles (ici le dépôt de sujet et l'attestation de
+        // Étape 5 : confirmation de soutenance de l'étudiant, une convocation par membre du jury, PV, et
+        // les documents de l'établissement disponibles (ici le dépôt de sujet et l'attestation de
         // conformité, les autres n'ayant pas été renseignés par ce raccourci de test).
         $files = these_generate_documents($this->these, $this->context, $dossier, $this->deve->id);
-        $this->assertCount(9, $files);
+        $this->assertCount(8, $files);
+        $names = array_map(function ($file) {
+            return $file->get_filename();
+        }, $files);
+        $this->assertContains(these_document_filename('confirmation-etudiant'), $names);
         foreach ($files as $file) {
             $this->assertStringStartsWith('%PDF', $file->get_content());
         }
@@ -412,7 +416,8 @@ final class workflow_test extends these_testcase {
 
     /**
      * Avancement du dépôt de la soutenance : rubriques à compléter selon les contrôles de la
-     * soumission, signature et attestation de la grille exclues.
+     * soumission ; la signature, l'accord sur la diffusion et la date arrêtée par la DEVE n'en font
+     * pas partie.
      */
     public function test_defense_progress(): void {
         global $PAGE;
@@ -425,31 +430,35 @@ final class workflow_test extends these_testcase {
             'context' => $this->context,
             'submitlabel' => 'submitdefense',
             'signername' => fullname($this->student),
-            'rooms' => ['Salle du conseil'],
+            'studiesrecorded' => true,
         ]);
         $missing = function (array $data) use ($form) {
             return array_column($form->section_progress($data), 'missing', 'name');
         };
-        $empty = $missing(['proposeddate' => 0, 'manuscript' => 0]);
+        $empty = $missing(['manuscript' => 0]);
         $this->assertArrayNotHasKey('signatureheader', $empty);
-        // Date seule : la salle est attribuée par la DEVE.
-        $this->assertSame(1, $empty['dateheader']);
+        // Date arrêtée par la DEVE : rien à saisir dans le dépôt, même sans date.
+        $this->assertSame(0, $empty['dateheader']);
         // Cursus saisi par la DEVE : rien à compléter par l'étudiant.
         $this->assertSame(0, $empty['cursusheader']);
-        $this->assertGreaterThan(0, $empty['gridheader']);
+        // La grille de conformité n'est plus remplie par l'étudiant.
+        $this->assertArrayNotHasKey('gridheader', $empty);
+        $this->assertSame(1, $empty['conclusionsheader']);
 
-        $data = ['proposeddate' => time() + WEEKSECS, 'manuscript' => 0,
-            'conclusions' => 'Conclusions.'];
-        foreach (these_get_grid_items(these_settings_scope($this->these)) as $items) {
-            foreach (array_keys($items) as $key) {
-                $data['grid_' . $key] = 1;
-            }
-        }
-        $progress = $missing($data);
-        $this->assertSame(0, $progress['dateheader']);
-        $this->assertSame(0, $progress['gridheader']);
+        $progress = $missing(['manuscript' => 0, 'conclusions' => 'Conclusions.']);
         $this->assertSame(0, $progress['conclusionsheader']);
         $this->assertSame(1, $progress['documentsheader']);
+
+        // Cursus déclaré par l'étudiant tant que la DEVE ne l'a pas saisi.
+        $declared = new \mod_these\form\defense_form(null, [
+            'minjury' => $this->these->minjury,
+            'these' => $this->these,
+            'context' => $this->context,
+            'submitlabel' => 'submitdefense',
+            'signername' => fullname($this->student),
+        ]);
+        $cursus = array_column($declared->section_progress(['manuscript' => 0]), 'missing', 'name')['cursusheader'];
+        $this->assertSame(2, $cursus);
     }
 
     /**
@@ -490,8 +499,8 @@ final class workflow_test extends these_testcase {
     }
 
     /**
-     * Délai minimal entre le dépôt et la soutenance (paramètres du circuit, 4 semaines par défaut) :
-     * une date plus proche est refusée au dépôt et à la nouvelle date demandée par la DEVE.
+     * Délai du circuit (5 semaines par défaut) : le dossier se dépose au moins ce délai avant la date
+     * arrêtée, et une nouvelle date demandée par la DEVE se propose au moins ce délai à l'avance.
      */
     public function test_minimum_defense_delay(): void {
         global $PAGE;
@@ -499,7 +508,7 @@ final class workflow_test extends these_testcase {
         $this->setUser($this->student);
         $PAGE->set_url('/mod/these/defense.php', ['id' => $this->cm->id]);
         $now = time();
-        $this->assertSame($now + 4 * WEEKSECS, \mod_these\local\scopesettings::earliest_defense($this->context, $now));
+        $this->assertSame($now + 5 * WEEKSECS, \mod_these\local\scopesettings::earliest_defense($this->context, $now));
         \mod_these\local\scopesettings::set(these_settings_scope($this->these), ['mindelayweeks' => 6]);
         $earliest = \mod_these\local\scopesettings::earliest_defense($this->context);
         $this->assertGreaterThanOrEqual($now + 6 * WEEKSECS, $earliest);
@@ -507,18 +516,17 @@ final class workflow_test extends these_testcase {
         $this->assertSame(0, (int) \mod_these\local\scopesettings::for_context($this->context)['mindelayweeks']);
         \mod_these\local\scopesettings::set(these_settings_scope($this->these), ['mindelayweeks' => 6]);
 
-        $customdata = ['minjury' => $this->these->minjury, 'these' => $this->these, 'context' => $this->context,
-            'submitlabel' => 'submitdefense', 'signername' => fullname($this->student), 'mindelayweeks' => 6,
-            'earliestdate' => $earliest];
-        $form = new \mod_these\form\defense_form(null, $customdata);
-        $errors = $form->validation(['submitdefense' => 1, 'manuscript' => 0, 'proposeddate' => $now + 2 * WEEKSECS], []);
-        $this->assertSame(\mod_these\form\defense_form::too_soon_error($customdata), $errors['proposeddate']);
-        $errors = $form->validation(['submitdefense' => 1, 'manuscript' => 0, 'proposeddate' => $earliest + DAYSECS], []);
-        $this->assertArrayNotHasKey('proposeddate', $errors);
-        $this->assertStringContainsString('6', \mod_these\form\defense_form::date_help($customdata));
+        // Date limite du dépôt : le délai avant la date arrêtée ; aucune sans date.
+        $date = $now + 10 * WEEKSECS;
+        $dossier = (object) ['defensedate' => $date];
+        $this->assertSame($date - 6 * WEEKSECS, \mod_these\local\defenses::deposit_deadline($dossier, $this->context));
+        $this->assertSame(0, \mod_these\local\defenses::deposit_deadline((object) ['defensedate' => 0], $this->context));
 
-        $newdate = new \mod_these\form\newdate_form(null, ['refuseddate' => 0, 'mindelayweeks' => 6, 'earliestdate' => $earliest]);
-        $this->assertArrayHasKey('proposeddate', $newdate->validation(['proposeddate' => $now + WEEKSECS], []));
+        $customdata = ['refuseddate' => 0, 'mindelayweeks' => 6, 'earliestdate' => $earliest];
+        $this->assertStringContainsString('6', \mod_these\form\defense_form::date_help($customdata));
+        $newdate = new \mod_these\form\newdate_form(null, $customdata);
+        $errors = $newdate->validation(['proposeddate' => $now + WEEKSECS], []);
+        $this->assertSame(\mod_these\form\defense_form::too_soon_error($customdata), $errors['proposeddate']);
         $this->assertArrayNotHasKey('proposeddate', $newdate->validation(['proposeddate' => $earliest + DAYSECS], []));
     }
 }

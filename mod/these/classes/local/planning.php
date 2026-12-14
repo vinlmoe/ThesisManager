@@ -123,7 +123,8 @@ class planning {
         foreach ($sources as $source) {
             $params = [
                 'theseid' => $source->these->id,
-                'minstatus' => THESE_STATUS_DEFENSE_SUBMITTED,
+                // Dès la date arrêtée par la DEVE : la salle est réservée avant le dépôt du dossier.
+                'minstatus' => THESE_STATUS_DATE_CONFIRMED,
                 'from' => $from,
                 'to' => $to,
             ];
@@ -162,7 +163,8 @@ class planning {
                     'director' => $dossier->directorid ? ($users[(int) $dossier->directorid] ?? false) : null,
                     'president' => $president,
                     'jury' => $jury,
-                    'confirmed' => rendering::rank_reached($dossier, THESE_STATUS_DEFENSE_VALIDATED),
+                    'confirmed' => (int) $dossier->status === THESE_STATUS_DATE_CONFIRMED
+                        || rendering::rank_reached($dossier, THESE_STATUS_DEFENSE_VALIDATED),
                 ];
             }
         }

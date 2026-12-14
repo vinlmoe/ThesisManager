@@ -58,7 +58,11 @@ final class transitions_test extends these_testcase {
             $this->assertTrue(these_transition_allowed($status, $step['next']), "$status : suite");
             $phase = these_phase($status);
             foreach ($step['returnto'] as $target) {
-                if ($target === 'student') {
+                if ($step['key'] === 'devedate') {
+                    // Date refusée : le dossier redevient actif, et l'étudiant propose une autre date.
+                    $to = THESE_STATUS_ACTIVE;
+                    $this->assertTrue(these_transition_allowed($to, $status), "$to → $status (nouvelle proposition)");
+                } else if ($target === 'student') {
                     $to = these_in_corrections($status) ? THESE_STATUS_CORRECTIONS
                         : ($phase === 1 ? THESE_STATUS_SUBJECT_RETURNED : THESE_STATUS_DEFENSE_RETURNED);
                     // Après correction, le dossier revient à l'étape qui l'a renvoyé.

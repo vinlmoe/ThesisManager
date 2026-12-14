@@ -66,6 +66,7 @@ $PAGE->set_title(format_string($these->name) . ' - ' . get_string('review' . $st
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
 
+$renderer = $PAGE->get_renderer('mod_these');
 $jury = these_get_jury($dossier->id);
 // Documents signés par l'acteur à la validation de cette étape.
 $signs = [];
@@ -98,10 +99,11 @@ $mform = new review_form($PAGE->url, [
     'rooms' => these_defense_rooms($these),
     'jurycount' => count($jury),
     'jury' => array_values($jury),
-    'jurorids' => array_map('intval', array_column($jury, 'jurorid')),
     // Conflits de jury : en tête de la rubrique du jury quand le formulaire la contient, sinon de la page.
     'juryconflicts' => $juryconflicts,
     'roomconflicts' => $rights->viewall ? these_render_room_conflicts($dossier) : '',
+    // Changement de sujet en cours : rappelé à qui l'enregistre, avec le sujet qu'il remplace.
+    'subjectchangenotice' => \mod_these\local\subjectchange::render_change_notice($context, $dossier),
     'signs' => implode(', ', $signs),
     'missingsignatures' => $missing ? \mod_these\local\prerequisites::render_missing($cm, $context, $dossier, $missing) : '',
     // Nouvelle date demandée à l'étudiant : la DEVE ne peut pas valider le dossier avant de l'avoir reçue.
@@ -124,8 +126,9 @@ $mform = new review_form($PAGE->url, [
 
 $formdata = (object) ['id' => $cm->id, 'dossierid' => $dossier->id];
 switch ($step['key']) {
-    case 'librarysubject':
-        $formdata->libraryref = $dossier->libraryref;
+    case 'devedate':
+        $formdata->defensedate = $dossier->proposeddate;
+        $formdata->defenselocation = $dossier->defenselocation;
         break;
     case 'directordefense':
         $formdata->ethicsnumber = $dossier->ethicsnumber;
@@ -168,8 +171,9 @@ if ($mform->is_cancelled()) {
     }
     $fields = [];
     switch ($step['key']) {
-        case 'librarysubject':
-            $fields['libraryref'] = trim($data->libraryref);
+        case 'devedate':
+            $fields['defensedate'] = (int) $data->defensedate;
+            $fields['defenselocation'] = trim($data->defenselocation);
             break;
         case 'directordefense':
             $fields['ethicsnumber'] = trim($data->ethicsnumber);
@@ -242,7 +246,6 @@ $student = $DB->get_record('user', ['id' => $dossier->userid]);
 $director = $dossier->directorid ? $DB->get_record('user', ['id' => $dossier->directorid]) : null;
 $extdirector = \mod_these\local\subjects::external_director_summary($dossier);
 
-$renderer = $PAGE->get_renderer('mod_these');
 // Résumé du dossier au-dessus de la décision ; le dossier complet suit, replié, pour ne pas
 // repousser la lecture de ce qui est validé à plusieurs écrans sous les boutons.
 $manuscript = these_can_view_filearea('manuscript', $rights)
@@ -273,6 +276,10 @@ echo $OUTPUT->heading(get_string('review' . $step['key'], 'mod_these'));
 echo backlinks::render(backlinks::to_dossier($cm, $dossier));
 if ($step['key'] !== 'devedefense') {
     echo $juryconflicts;
+}
+if ($step['key'] !== 'librarysubject') {
+    // Changement de sujet : signalé à chaque étape de la nouvelle validation (dans le formulaire pour la bibliothèque).
+    echo \mod_these\local\subjectchange::render_change_notice($context, $dossier);
 }
 echo $renderer->render($summary);
 $mform->display();

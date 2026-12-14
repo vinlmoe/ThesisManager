@@ -221,7 +221,9 @@ class dossier implements \renderable, \templatable {
 
         $dossier = $this->dossier;
         $rights = $this->rights;
-        $returnedtostudent = in_array((int) $dossier->status, [THESE_STATUS_SUBJECT_RETURNED, THESE_STATUS_DEFENSE_RETURNED], true);
+        // Renvoyé à l'étudiant, ou date de soutenance refusée par la DEVE (le dossier est redevenu actif).
+        $returnedtostudent = in_array((int) $dossier->status, [THESE_STATUS_SUBJECT_RETURNED, THESE_STATUS_DEFENSE_RETURNED], true)
+            || \mod_these\local\defensedate::refused($dossier);
         $showreturn = $rights->viewall || $rights->director || ($rights->owner && $returnedtostudent);
         if (!$showreturn || empty($dossier->returntime) || trim((string) $dossier->returncomment) === '') {
             return false;
@@ -258,6 +260,7 @@ class dossier implements \renderable, \templatable {
             'waiting' => $this->waiting_notice(),
             'returnnotice' => $this->return_notice(),
             'adjourned' => $this->adjourned_notice(),
+            'datenotice' => $this->date_notice(),
             // Dossier réduit à son procès-verbal (données de l'étudiant effacées) : lecture seule.
             'erased' => \mod_these\local\dossiers::is_erased($dossier) ? get_string(
                 'dossiererasednotice',
@@ -320,6 +323,27 @@ class dossier implements \renderable, \templatable {
             'mod_these',
             userdate($this->dossier->statustime, get_string('strftimedate', 'langconfig'))
         );
+    }
+
+    /**
+     * Rappel affiché tant que la date est arrêtée mais le dossier de soutenance pas encore déposé : la
+     * confirmation ne vaut que pour la salle, le dossier complet reste à déposer avant la date limite.
+     *
+     * @return string|false
+     */
+    protected function date_notice() {
+        $dossier = $this->dossier;
+        if ((int) $dossier->status !== THESE_STATUS_DATE_CONFIRMED) {
+            return false;
+        }
+        $deadline = \mod_these\local\defenses::deposit_deadline($dossier, $this->context);
+        $a = (object) [
+            'date' => userdate($dossier->defensedate, get_string('strftimedaydatetime', 'langconfig')),
+            'location' => (string) $dossier->defenselocation,
+            'weeks' => max(0, (int) \mod_these\local\scopesettings::for_context($this->context)['mindelayweeks']),
+            'deadline' => $deadline ? userdate($deadline, get_string('strftimedate', 'langconfig')) : '',
+        ];
+        return get_string($deadline ? 'dateconfirmednotice' : 'dateconfirmednoticenodelay', 'mod_these', $a);
     }
 
     /**

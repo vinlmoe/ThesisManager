@@ -16,25 +16,30 @@
 
 namespace mod_these\form;
 
-use mod_these\local\doctemplates;
 use mod_these\local\files;
 use mod_these\local\jury;
 use mod_these\local\signatures;
 use mod_these\local\bordereau;
-use mod_these\local\grid;
 use mod_these\local\signaturefields;
 use mod_these\local\documentrenderer;
 use mod_these\local\juryform;
 
 /**
- * Dépôt des documents de soutenance (phase 2, étape 1) : manuscrit (seul document déposé), date
- * proposée, composition du jury, puis les données des documents de l'établissement qui reviennent à
- * l'étudiant : identité (fiche signalétique), bordereau de thèse (ABES),
- * conclusions et contrat de diffusion électronique. La soumission signe le bordereau et le
- * contrat. Le dépôt peut être préparé en plusieurs fois ; tout n'est exigé qu'à la soumission.
+ * Dépôt des documents de soutenance : manuscrit (seul document déposé), composition du jury, puis
+ * les données des documents de l'établissement qui reviennent à l'étudiant : identité et cursus
+ * (fiche signalétique), bordereau de thèse (ABES), conclusions et contrat de diffusion électronique.
+ * La soumission signe le bordereau et le contrat. Le dépôt peut être préparé en plusieurs fois ;
+ * tout n'est exigé qu'à la soumission.
  *
- * La salle est attribuée par la DEVE, et le cursus (DEFV, A6) saisi par elle sur la page de
- * validation des études (voir \mod_these\local\a6) : l'étudiant ne les renseigne pas.
+ * La date de soutenance et la salle sont arrêtées avant le dépôt (voir \mod_these\local\defensedate) :
+ * elles sont rappelées, avec la date limite du dépôt, et la soumission n'est possible qu'une fois la
+ * date arrêtée. Le cursus (DEFV, A6) est déclaré par l'étudiant tant que la DEVE ne l'a pas saisi sur
+ * la page de validation des études (voir \mod_these\local\a6). La grille de conformité est remplie
+ * par le directeur de thèse, à sa validation.
+ *
+ * customdata : dateinfo (HTML), submittable (date arrêtée ou dossier renvoyé), deadlinepassed (date
+ * limite du dépôt dépassée, message), studiesrecorded (cursus saisi par la DEVE), defvlabel, a6label,
+ * jurycount, minjury, studentid, teachinglisturl, these, context, submitlabel, signername, questions.
  *
  * @package   mod_these
  * @copyright 2026 Sébastien Lefebvre
@@ -67,25 +72,16 @@ class defense_form extends base_form {
         );
         $mform->addHelpButton('manuscript', 'manuscript', 'mod_these');
 
-        $mform->addElement('header', 'dateheader', get_string('defenseproposal', 'mod_these'));
+        // Date de soutenance et salle : arrêtées par la DEVE avant le dépôt, rappelées ici avec la date
+        // limite du dépôt.
+        $mform->addElement('header', 'dateheader', get_string('defensedateheader', 'mod_these'));
         $mform->setExpanded('dateheader');
-        // Date et heure convenues au préalable avec le jury et la DEVE, au moins le délai minimal des
-        // paramètres après le dépôt.
-        $mform->addElement('static', 'datehelp', '', \html_writer::div(
-            self::date_help($this->_customdata),
+        $mform->addElement('static', 'dateinfo', '', \html_writer::div(
+            (string) ($this->_customdata['dateinfo'] ?? ''),
             'alert alert-info mb-0'
         ));
-        // Pas de date préremplie (l'heure courante serait refusée) : l'étudiant l'active et la choisit.
-        $mform->addElement('date_time_selector', 'proposeddate', get_string('proposeddate', 'mod_these'), ['optional' => true]);
-        $mform->addElement(
-            'static',
-            'roombydeve',
-            get_string('defenselocation', 'mod_these'),
-            get_string('roombydeve', 'mod_these')
-        );
-        $mform->addElement('advcheckbox', 'bvisio', '', get_string('visio', 'mod_these'));
 
-        juryform::add_jury_fields($this, $mform, $this->_customdata['jurycount'] ?? 0, false, $this->_customdata['jurorids'] ?? []);
+        juryform::add_jury_fields($this, $mform, $this->_customdata['jurycount'] ?? 0);
 
         // Identité et coordonnées : communes au bordereau ABES, à la fiche signalétique et au
         // contrat de diffusion.
@@ -107,30 +103,43 @@ class defense_form extends base_form {
         $mform->addHelpButton('bpersonalemail', 'bpersonalemail', 'mod_these');
         $mform->addElement('advcheckbox', 'bemailconsent', '', get_string('bemailconsent', 'mod_these'));
 
-        // Cursus (fiche signalétique) : DEFV et A6 saisis par la DEVE (voir \mod_these\local\a6), rappelés ici.
+        // Cursus (fiche signalétique) : déclaré par l'étudiant ; une fois saisi par la DEVE (voir
+        // \mod_these\local\a6), il est seulement rappelé.
         $mform->addElement('header', 'cursusheader', get_string('cursus', 'mod_these'));
-        $mform->addElement(
-            'static',
-            'defvstatus',
-            get_string('bdefvdate', 'mod_these'),
-            s($this->_customdata['defvlabel'] ?? get_string('a6bydeve', 'mod_these'))
-        );
-        $mform->addElement(
-            'static',
-            'a6status',
-            get_string('ba6date', 'mod_these'),
-            s($this->_customdata['a6label'] ?? get_string('a6bydeve', 'mod_these'))
-        );
+        if (!empty($this->_customdata['studiesrecorded'])) {
+            $mform->addElement(
+                'static',
+                'defvstatus',
+                get_string('bdefvdate', 'mod_these'),
+                s($this->_customdata['defvlabel'] ?? get_string('a6bydeve', 'mod_these'))
+            );
+            $mform->addElement(
+                'static',
+                'a6status',
+                get_string('ba6date', 'mod_these'),
+                s($this->_customdata['a6label'] ?? get_string('a6bydeve', 'mod_these'))
+            );
+        } else {
+            $mform->addElement('static', 'cursushelp', '', get_string('cursushelp', 'mod_these'));
+            $years = ['optional' => true, 'startyear' => (int) date('Y') - 15, 'stopyear' => (int) date('Y') + 1];
+            $mform->addElement('date_selector', 'bdefvdate', get_string('bdefvdatequestion', 'mod_these'), $years);
+            $mform->addElement('select', 'bdefvschool', get_string('bdefvschool', 'mod_these'), bordereau::school_options());
+            $mform->addElement('date_selector', 'ba6date', get_string('ba6datequestion', 'mod_these'), $years);
+            $mform->addElement('select', 'ba6school', get_string('ba6school', 'mod_these'), bordereau::school_options());
+            $mform->addElement('advcheckbox', 'ba6notyet', '', get_string('ba6notyet', 'mod_these'));
+            $mform->hideIf('ba6date', 'ba6notyet', 'checked');
+            $mform->hideIf('ba6school', 'ba6notyet', 'checked');
+        }
 
         // Bordereau de thèse (ABES).
         $mform->addElement('header', 'bordereauheader', get_string('docbordereau', 'mod_these'));
         $mform->addElement('textarea', 'titleen', get_string('subjecttitleen', 'mod_these'), ['rows' => 2, 'cols' => 80]);
         $mform->setType('titleen', PARAM_TEXT);
-        foreach (['nbvolumes', 'nbpages', 'nbrefs'] as $field) {
+        // Le nombre de volumes n'est pas demandé : une thèse tient toujours en un volume.
+        foreach (['nbpages', 'nbrefs'] as $field) {
             $mform->addElement('text', 'b' . $field, get_string('b' . $field, 'mod_these'), ['size' => 6]);
             $mform->setType('b' . $field, PARAM_INT);
         }
-        $mform->setDefault('bnbvolumes', 1);
         foreach (['summaryfr', 'summaryen'] as $field) {
             $mform->addElement('textarea', 'b' . $field, get_string('b' . $field, 'mod_these'), ['rows' => 8, 'cols' => 80]);
             $mform->setType('b' . $field, PARAM_TEXT);
@@ -145,27 +154,6 @@ class defense_form extends base_form {
             $mform->setType("bkeyword[$i]", PARAM_TEXT);
         }
         $mform->addHelpButton('bkeywordgroup', 'bkeywords', 'mod_these');
-
-        // Grille de conformité : remplie et attestée par l'étudiant, puis vérifiée et signée par le
-        // directeur à la validation (formulaire prérempli).
-        $mform->addElement('header', 'gridheader', get_string('docgrid', 'mod_these'));
-        $mform->addElement('static', 'gridhelp', '', get_string('gridstudenthelp', 'mod_these'));
-        $mform->addElement('text', 'ethicsnumber', get_string('ethicsnumber', 'mod_these'), ['size' => 20]);
-        $mform->setType('ethicsnumber', PARAM_TEXT);
-        foreach (grid::get_grid_items(doctemplates::settings_scope($this->_customdata['these'])) as $section => $items) {
-            $mform->addElement(
-                'static',
-                'gridsection' . $section,
-                '',
-                \html_writer::tag('strong', get_string('gridsection' . $section, 'mod_these'))
-            );
-            foreach ($items as $key => $item) {
-                $label = format_string($item->label) . ($item->conditional
-                    ? ' ' . \html_writer::span(get_string('gridconditional', 'mod_these'), 'text-muted') : '');
-                $mform->addElement('advcheckbox', 'grid_' . $key, '', $label);
-            }
-        }
-        $mform->addElement('advcheckbox', 'gridconfirm', '', get_string('gridstudentconfirm', 'mod_these'));
 
         // Conclusions, signées ensuite par le directeur, le président du jury et les autorités.
         $mform->addElement('header', 'conclusionsheader', get_string('docconclusions', 'mod_these'));
@@ -205,6 +193,8 @@ class defense_form extends base_form {
             'restricted' => get_string('diffusionrestricted', 'mod_these'),
         ]);
         $mform->addHelpButton('bdiffusion', 'bdiffusion', 'mod_these');
+        // Confidentialité, embargo et diffusion : convenus avec le directeur de thèse.
+        $mform->addElement('advcheckbox', 'contractagreed', '', get_string('contractagreed', 'mod_these'));
 
         // Questionnaire préalable au jury, rempli avec le dépôt : ses questions obligatoires conditionnent la soumission.
         $questions = $this->_customdata['questions'] ?? [];
@@ -230,8 +220,8 @@ class defense_form extends base_form {
     }
 
     /**
-     * À la soumission : manuscrit déposé, date à venir, jury valide et questionnaire
-     * préalable au jury rempli.
+     * À la soumission : date de soutenance arrêtée et dépôt dans les délais, manuscrit déposé, jury
+     * valide, cursus et données des documents renseignés, questionnaire préalable au jury rempli.
      *
      * @param array $data
      * @param array $files
@@ -245,23 +235,24 @@ class defense_form extends base_form {
         if (files::count_draft_files($data['manuscript']) < 1) {
             $errors['manuscript'] = get_string('manuscriptrequired', 'mod_these');
         }
-        if (empty($data['proposeddate'])) {
-            $errors['proposeddate'] = get_string('proposeddaterequired', 'mod_these');
-        } else if ((int) $data['proposeddate'] <= time()) {
-            $errors['proposeddate'] = get_string('datemustbefuture', 'mod_these');
-        } else if (!empty($this->_customdata['earliestdate']) && (int) $data['proposeddate'] < $this->_customdata['earliestdate']) {
-            $errors['proposeddate'] = self::too_soon_error($this->_customdata);
+        // Date de soutenance arrêtée et salle réservée par la DEVE avant le dépôt, lui-même attendu
+        // avant la date limite (un dossier renvoyé garde sa date).
+        if (empty($this->_customdata['submittable'])) {
+            $errors['dateinfo'] = get_string('defenseneedsdate', 'mod_these');
+        } else if (!empty($this->_customdata['deadlinepassed'])) {
+            $errors['dateinfo'] = (string) $this->_customdata['deadlinepassed'];
         }
-        // Grille de conformité : éléments obligatoires cochés et attestation de l'étudiant.
-        foreach (grid::get_grid_items(doctemplates::settings_scope($this->_customdata['these'])) as $items) {
-            foreach ($items as $key => $item) {
-                if (!$item->conditional && empty($data['grid_' . $key])) {
-                    $errors['grid_' . $key] = get_string('gridrequired', 'mod_these');
-                }
+        // Cursus déclaré par l'étudiant, tant que la DEVE ne l'a pas saisi.
+        if (empty($this->_customdata['studiesrecorded'])) {
+            if (empty($data['bdefvdate'])) {
+                $errors['bdefvdate'] = get_string('bdefvdaterequired', 'mod_these');
+            }
+            if (empty($data['ba6notyet']) && empty($data['ba6date'])) {
+                $errors['ba6date'] = get_string('a6required', 'mod_these');
             }
         }
-        if (empty($data['gridconfirm'])) {
-            $errors['gridconfirm'] = get_string('gridstudentconfirmrequired', 'mod_these');
+        if (empty($data['contractagreed'])) {
+            $errors['contractagreed'] = get_string('contractagreedrequired', 'mod_these');
         }
         $juryerror = jury::validate_jury(
             juryform::extract_submitted_jury($data),
@@ -338,15 +329,16 @@ class defense_form extends base_form {
 
     /**
      * Avancement du dépôt, rubrique par rubrique : les contrôles de la soumission (voir validation())
-     * appliqués aux données enregistrées. La signature et l'attestation de la grille, données au
-     * moment de soumettre, ne comptent pas.
+     * appliqués aux données enregistrées. La signature et l'attestation sur la diffusion, données au
+     * moment de soumettre, ne comptent pas, ni la date de soutenance, arrêtée par la DEVE.
      *
      * @param array $data Données du formulaire, telles que passées à set_data().
      * @return array[] Rubriques dans l'ordre du formulaire : name (en-tête), label, missing (champs à compléter).
      */
     public function section_progress(array $data): array {
         $errors = $this->validation(['submitdefense' => 1] + $data, []);
-        unset($errors['gridconfirm']);
+        // Attestations données au moment de soumettre ; la date arrêtée ne dépend pas de la saisie.
+        unset($errors['contractagreed'], $errors['dateinfo']);
         $sections = [];
         $header = null;
         foreach ($this->_form->_elements as $element) {

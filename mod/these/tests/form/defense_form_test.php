@@ -17,9 +17,7 @@
 namespace mod_these\form;
 
 use mod_these\local\bordereau;
-use mod_these\local\doctemplates;
 use mod_these\local\documentrenderer;
-use mod_these\local\grid;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -27,9 +25,10 @@ global $CFG;
 require_once(__DIR__ . '/form_testcase.php');
 
 /**
- * Validation du dépôt de la soutenance par l'étudiant : brouillon libre ; à la soumission,
- * manuscrit, date (à venir, après le délai minimal), grille de conformité, composition du jury,
- * identité et bordereau, conclusions, embargo motivé, questionnaire et signature.
+ * Validation du dépôt de la soutenance par l'étudiant : brouillon libre ; à la soumission, date de
+ * soutenance arrêtée et dépôt dans les délais, manuscrit, composition du jury, cursus, identité et
+ * bordereau, conclusions, embargo motivé, accord du directeur sur la diffusion, questionnaire et
+ * signature.
  *
  * @package    mod_these
  * @copyright  2026 Sébastien Lefebvre
@@ -56,6 +55,9 @@ final class defense_form_test extends form_testcase {
             'submitlabel' => 'submitdefense',
             'signername' => fullname($this->student),
             'jurycount' => 4,
+            // Date arrêtée par la DEVE et cursus saisi par elle, sauf dans les tests qui les contrôlent.
+            'submittable' => true,
+            'studiesrecorded' => true,
         ]);
     }
 
@@ -68,8 +70,7 @@ final class defense_form_test extends form_testcase {
         $data = [
             'submitdefense' => 1,
             'manuscript' => $this->draft('manuscrit.pdf'),
-            'proposeddate' => time() + 60 * DAYSECS,
-            'gridconfirm' => 1,
+            'contractagreed' => 1,
             'bbirthname' => 'Durand',
             'bfirstnames' => 'Hélène Marie',
             'bnationality' => 'française',
@@ -89,11 +90,6 @@ final class defense_form_test extends form_testcase {
             'bembargo' => 0,
             'bembargoreason' => '',
         ];
-        foreach (grid::get_grid_items(doctemplates::settings_scope($this->these)) as $items) {
-            foreach (array_keys($items) as $key) {
-                $data['grid_' . $key] = 1;
-            }
-        }
         return $data + $this->jury_data() + $this->signature_data();
     }
 
@@ -126,62 +122,65 @@ final class defense_form_test extends form_testcase {
         $this->setup_form_page($this->student);
         $errors = $this->form()->validation(['submitdefense' => 1, 'manuscript' => $this->draft(null)], []);
 
-        $expected = ['manuscript', 'proposeddate', 'gridconfirm', 'juryhelp', 'bbirthname', 'bfirstnames', 'bnationality',
+        $expected = ['manuscript', 'contractagreed', 'juryhelp', 'bbirthname', 'bfirstnames', 'bnationality',
             'bstreet', 'bpostcode', 'bcity', 'bcountry', 'bpersonalemail', 'bnbpages', 'bnbrefs', 'bsummaryfr', 'titleen',
             'conclusions', 'bdiffusion', 'bkeywordgroup', 'signername', 'signatureconsent'];
-        foreach (grid::get_grid_items(doctemplates::settings_scope($this->these)) as $items) {
-            foreach ($items as $key => $item) {
-                if (!$item->conditional) {
-                    $expected[] = 'grid_' . $key;
-                }
-            }
-        }
         $this->assert_error_fields($expected, $errors);
         $this->assertSame(get_string('manuscriptrequired', 'mod_these'), $errors['manuscript']);
-        $this->assertSame(get_string('proposeddaterequired', 'mod_these'), $errors['proposeddate']);
-        $this->assertSame(get_string('gridstudentconfirmrequired', 'mod_these'), $errors['gridconfirm']);
+        $this->assertSame(get_string('contractagreedrequired', 'mod_these'), $errors['contractagreed']);
     }
 
     /**
-     * Date proposée : à venir, et pas avant la date au plus tôt (délai minimal après le dépôt).
+     * Date de soutenance : le dossier ne se soumet qu'une fois la date arrêtée par la DEVE, et avant la
+     * date limite du dépôt ; un brouillon reste libre.
      */
-    public function test_proposed_date(): void {
+    public function test_defense_date(): void {
         $this->setup_form_page($this->student);
-        $earliest = time() + 28 * DAYSECS;
-        $customdata = ['mindelayweeks' => 4, 'earliestdate' => $earliest];
-        $form = $this->form($customdata);
 
+        $form = $this->form(['submittable' => false]);
         $this->assertSame(
-            ['proposeddate' => get_string('datemustbefuture', 'mod_these')],
-            $form->validation(['proposeddate' => time() - MINSECS] + $this->complete(), [])
+            ['dateinfo' => get_string('defenseneedsdate', 'mod_these')],
+            $form->validation($this->complete(), [])
         );
-        $this->assertSame(
-            ['proposeddate' => defense_form::too_soon_error($customdata)],
-            $form->validation(['proposeddate' => $earliest - MINSECS] + $this->complete(), [])
-        );
-        $this->assertSame([], $form->validation(['proposeddate' => $earliest] + $this->complete(), []));
+        $this->assertSame([], $form->validation(['savedraft' => 1, 'manuscript' => 0], []));
+
+        $form = $this->form(['deadlinepassed' => 'Date limite dépassée']);
+        $this->assertSame(['dateinfo' => 'Date limite dépassée'], $form->validation($this->complete(), []));
     }
 
     /**
-     * Éléments conditionnels de la grille : facultatifs ; les autres sont exigés un à un.
+     * Cursus : déclaré par l'étudiant tant que la DEVE ne l'a pas saisi ; date du DEFV, et date de
+     * validation de l'A6 ou case « pas encore validé ».
      */
-    public function test_grid_items(): void {
+    public function test_studies(): void {
         $this->setup_form_page($this->student);
-        $form = $this->form();
+        $form = $this->form(['studiesrecorded' => false]);
+
+        $this->assertSame(
+            ['bdefvdate' => get_string('bdefvdaterequired', 'mod_these'), 'ba6date' => get_string('a6required', 'mod_these')],
+            $form->validation($this->complete(), [])
+        );
+        $defv = ['bdefvdate' => time() - 400 * DAYSECS];
+        $this->assertSame([], $form->validation($defv + ['ba6notyet' => 1] + $this->complete(), []));
+        $this->assertSame([], $form->validation($defv + ['ba6date' => time() - 30 * DAYSECS] + $this->complete(), []));
+        // Saisi par la DEVE : rien n'est demandé à l'étudiant.
+        $this->assertSame([], $this->form()->validation($this->complete(), []));
+    }
+
+    /**
+     * Rubriques du dépôt : la date arrêtée et l'accord sur la diffusion, donnés hors saisie, ne comptent
+     * pas dans l'avancement.
+     */
+    public function test_section_progress(): void {
+        $this->setup_form_page($this->student);
+        $form = $this->form(['submittable' => false]);
         $data = $this->complete();
-        $required = null;
-        foreach (grid::get_grid_items(doctemplates::settings_scope($this->these)) as $items) {
-            foreach ($items as $key => $item) {
-                if ($item->conditional) {
-                    $data['grid_' . $key] = 0;
-                } else if ($required === null) {
-                    $required = 'grid_' . $key;
-                }
-            }
-        }
-        $this->assertSame([], $form->validation($data, []));
-        $this->assertNotNull($required);
-        $this->assertSame([$required => get_string('gridrequired', 'mod_these')], $form->validation([$required => 0] + $data, []));
+        unset($data['contractagreed']);
+
+        $missing = array_sum(array_column($form->section_progress($data), 'missing'));
+        $this->assertSame(0, $missing);
+        $data['titleen'] = '';
+        $this->assertSame(1, array_sum(array_column($form->section_progress($data), 'missing')));
     }
 
     /**
@@ -246,8 +245,9 @@ final class defense_form_test extends form_testcase {
     }
 
     /**
-     * Composition du jury : un président éligible, un directeur, assez de membres votants, un statut
-     * pour chaque membre extérieur votant, des adresses valides, pas deux fois le même enseignant.
+     * Composition du jury : un président, un directeur, assez de membres votants, un statut de la liste
+     * pour chaque membre (seul un invité peut ne pas en avoir), des adresses valides, pas deux fois la
+     * même personne.
      */
     public function test_jury_composition(): void {
         $this->setup_form_page($this->student);
@@ -262,11 +262,15 @@ final class defense_form_test extends form_testcase {
         $members = $this->generator->default_jury();
         unset($members[2]);
         $this->assertSame($this->jury_error('juryminmembers', 2), $check(array_values($members)));
-        // Un statut de maître de conférences ne permet pas de présider.
+        // Tout statut de la liste est accepté à la présidence : la DEVE vérifie l'éligibilité.
+        $this->assertSame([], $check($this->jury_with(0, ['jurystatus' => 'mcf'])));
+        $this->assertSame([], $check($this->jury_with(0, ['jurystatus' => 'ph'])));
+        // Le statut est demandé à chaque membre, directeur compris ; pas à un invité.
         $this->assertSame(
-            $this->jury_error('jurypresidentnoteligible', 'Paul Président'),
-            $check($this->jury_with(0, ['jurystatus' => 'mcf']))
+            $this->jury_error('jurystatusrequired', 'Dora Directrice'),
+            $check($this->jury_with(1, ['jurystatus' => '']))
         );
+        $this->assertSame([], $check($this->jury_with(3, ['jurystatus' => ''])));
         $this->assertSame(
             $this->jury_error('jurystatusrequired', 'Albert Membre'),
             $check($this->jury_with(2, ['jurystatus' => '']))
@@ -291,13 +295,8 @@ final class defense_form_test extends form_testcase {
         );
         $this->assertSame([], $studentform->validation($this->complete(), []));
 
-        // Même enseignant de l'annuaire sur deux lignes.
-        $jurorid = \mod_these\local\jurors::save((object) ['title' => 'Pr', 'lastname' => 'Annuaire', 'firstname' => 'Anne',
-            'email' => 'anne@example.org', 'status' => 'pr', 'institution' => 'ENVT', 'active' => 1]);
-        $data = $this->jury_data();
-        $data['jurorid'][0] = $jurorid;
-        $data['jurorid'][2] = $jurorid;
-        $errors = $form->validation($data + $this->complete(), []);
+        // Même personne sur deux lignes (même adresse).
+        $errors = $check($this->jury_with(2, ['email' => 'PRESIDENT@example.com']));
         $this->assertSame(['juryhelp'], array_keys($errors));
         $this->assertStringContainsString(
             strstr(get_string('juryduplicate', 'mod_these', '#'), '#', true),

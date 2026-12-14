@@ -87,10 +87,34 @@ final class review_form_test extends form_testcase {
         $form = $this->form('librarysubject');
 
         $this->assertSame(
-            ['libraryref' => get_string('required')],
-            $form->validation(['validatestep' => 1, 'libraryref' => ' '], [])
+            ['librarytaken' => get_string('librarytakenrequired', 'mod_these')],
+            $form->validation(['validatestep' => 1, 'librarytaken' => 0], [])
         );
-        $this->assertSame([], $form->validation(['validatestep' => 1, 'libraryref' => 'BU-2026-12'], []));
+        $this->assertSame([], $form->validation(['validatestep' => 1, 'librarytaken' => 1], []));
+    }
+
+    /**
+     * Date de soutenance arrêtée par la DEVE : date à venir et salle réservée ; un refus n'exige que son
+     * motif.
+     */
+    public function test_deve_date(): void {
+        $this->setup_form_page($this->deve);
+        $form = $this->form('devedate');
+        $date = time() + 70 * DAYSECS;
+
+        $this->assertSame([], $form->validation(['validatestep' => 1, 'defensedate' => $date, 'defenselocation' => 'Amphi A'], []));
+        $this->assertSame(
+            ['defensedate' => get_string('datemustbefuture', 'mod_these')],
+            $form->validation(['validatestep' => 1, 'defensedate' => time() - HOURSECS, 'defenselocation' => 'Amphi A'], [])
+        );
+        $this->assertSame(
+            ['defenselocation' => get_string('required')],
+            $form->validation(['validatestep' => 1, 'defensedate' => $date, 'defenselocation' => ' '], [])
+        );
+        $this->assertSame(
+            [],
+            $form->validation(['returndossier' => 1, 'remark' => 'Salle indisponible', 'returntarget' => 'student'], [])
+        );
     }
 
     /**

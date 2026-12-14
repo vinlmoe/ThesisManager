@@ -39,6 +39,7 @@ class workflow {
         return [
             THESE_STATUS_DRAFT, THESE_STATUS_SUBJECT_SUBMITTED, THESE_STATUS_SUBJECT_RETURNED,
             THESE_STATUS_SUBJECT_APPROVED, THESE_STATUS_SUBJECT_REGISTERED, THESE_STATUS_ACTIVE,
+            THESE_STATUS_DATE_PROPOSED, THESE_STATUS_DATE_CONFIRMED,
             THESE_STATUS_DEFENSE_SUBMITTED, THESE_STATUS_DEFENSE_RETURNED, THESE_STATUS_DEFENSE_APPROVED,
             THESE_STATUS_DEFENSE_VALIDATED, THESE_STATUS_CONFORM, THESE_STATUS_SCHEDULED,
             THESE_STATUS_CORRECTIONS, THESE_STATUS_CORRECTIONS_SUBMITTED, THESE_STATUS_CORRECTIONS_APPROVED,
@@ -60,6 +61,8 @@ class workflow {
             THESE_STATUS_SUBJECT_APPROVED => 'statussubjectapproved',
             THESE_STATUS_SUBJECT_REGISTERED => 'statussubjectregistered',
             THESE_STATUS_ACTIVE => 'statusactive',
+            THESE_STATUS_DATE_PROPOSED => 'statusdateproposed',
+            THESE_STATUS_DATE_CONFIRMED => 'statusdateconfirmed',
             THESE_STATUS_DEFENSE_SUBMITTED => 'statusdefensesubmitted',
             THESE_STATUS_DEFENSE_RETURNED => 'statusdefensereturned',
             THESE_STATUS_DEFENSE_APPROVED => 'statusdefenseapproved',
@@ -92,6 +95,7 @@ class workflow {
             case THESE_STATUS_CORRECTIONS:
                 return 'badge-warning';
             case THESE_STATUS_ACTIVE:
+            case THESE_STATUS_DATE_CONFIRMED:
                 return 'badge-success';
             case THESE_STATUS_CLOSED:
                 return 'badge-dark';
@@ -116,7 +120,8 @@ class workflow {
 
     /**
      * Phase du circuit à laquelle appartient un statut : 1 (sujet), 2 (soutenance) ou 0 (clos,
-     * abandonné). Le dossier actif est rattaché à la phase 1, qu'il termine.
+     * abandonné). Le dossier actif est rattaché à la phase 1, qu'il termine ; la proposition de date et
+     * la réservation de la salle ouvrent la phase 2.
      *
      * @param int $status
      * @return int
@@ -126,7 +131,7 @@ class workflow {
         if ($status >= THESE_STATUS_DRAFT && $status <= THESE_STATUS_ACTIVE) {
             return 1;
         }
-        if ($status >= THESE_STATUS_DEFENSE_SUBMITTED && $status < THESE_STATUS_CLOSED) {
+        if ($status >= THESE_STATUS_DATE_PROPOSED && $status < THESE_STATUS_CLOSED) {
             return 2;
         }
         return 0;
@@ -144,6 +149,7 @@ class workflow {
             case THESE_STATUS_DRAFT:
             case THESE_STATUS_SUBJECT_RETURNED:
             case THESE_STATUS_ACTIVE:
+            case THESE_STATUS_DATE_CONFIRMED:
             case THESE_STATUS_DEFENSE_RETURNED:
             case THESE_STATUS_CORRECTIONS:
                 return 'student';
@@ -152,6 +158,7 @@ class workflow {
             case THESE_STATUS_CORRECTIONS_SUBMITTED:
                 return 'director';
             case THESE_STATUS_SUBJECT_APPROVED:
+            case THESE_STATUS_DATE_PROPOSED:
             case THESE_STATUS_DEFENSE_APPROVED:
             case THESE_STATUS_CONFORM:
             case THESE_STATUS_SCHEDULED:
@@ -200,12 +207,20 @@ class workflow {
             ],
             THESE_STATUS_SUBJECT_APPROVED => [
                 'key' => 'devesubject', 'actor' => 'deve',
-                'next' => THESE_STATUS_SUBJECT_REGISTERED, 'returnto' => ['student', 'director'],
+                // Un seul renvoi, à l'étudiant : le directeur retrouve le motif dans le dossier.
+                'next' => THESE_STATUS_SUBJECT_REGISTERED, 'returnto' => ['student'],
                 'sign' => ['deve' => ['subject']], 'request' => [],
             ],
             THESE_STATUS_SUBJECT_REGISTERED => [
                 'key' => 'librarysubject', 'actor' => 'library',
                 'next' => THESE_STATUS_ACTIVE, 'returnto' => ['student'],
+                'sign' => [], 'request' => [],
+            ],
+            // Date de soutenance proposée : la DEVE l'arrête et réserve la salle, ou la refuse (le
+            // dossier redevient actif, voir reviews::return_dossier()).
+            THESE_STATUS_DATE_PROPOSED => [
+                'key' => 'devedate', 'actor' => 'deve',
+                'next' => THESE_STATUS_DATE_CONFIRMED, 'returnto' => ['student'],
                 'sign' => [], 'request' => [],
             ],
             THESE_STATUS_DEFENSE_SUBMITTED => [
@@ -266,8 +281,15 @@ class workflow {
             THESE_STATUS_SUBJECT_APPROVED => [THESE_STATUS_SUBJECT_REGISTERED, THESE_STATUS_SUBJECT_RETURNED,
                 THESE_STATUS_SUBJECT_SUBMITTED],
             THESE_STATUS_SUBJECT_REGISTERED => [THESE_STATUS_ACTIVE, THESE_STATUS_SUBJECT_RETURNED],
-            // Dossier actif : dépôt de la soutenance, ou changement de sujet (nouvelle phase 1).
-            THESE_STATUS_ACTIVE => [THESE_STATUS_DEFENSE_SUBMITTED, THESE_STATUS_SUBJECT_SUBMITTED],
+            // Dossier actif : proposition d'une date de soutenance, ou changement de sujet (nouvelle
+            // phase 1). Les pages imposent la date arrêtée avant le dépôt de la soutenance ; les
+            // fonctions du circuit appelées directement admettent encore le dépôt depuis le dossier actif.
+            THESE_STATUS_ACTIVE => [THESE_STATUS_DATE_PROPOSED, THESE_STATUS_DEFENSE_SUBMITTED,
+                THESE_STATUS_SUBJECT_SUBMITTED],
+            // Date proposée : arrêtée par la DEVE, ou refusée (une autre date est à proposer).
+            THESE_STATUS_DATE_PROPOSED => [THESE_STATUS_DATE_CONFIRMED, THESE_STATUS_ACTIVE],
+            // Date arrêtée : dépôt de la soutenance, ou nouvelle proposition de date.
+            THESE_STATUS_DATE_CONFIRMED => [THESE_STATUS_DEFENSE_SUBMITTED, THESE_STATUS_DATE_PROPOSED],
             // Phase 2 : soutenance.
             THESE_STATUS_DEFENSE_SUBMITTED => [THESE_STATUS_DEFENSE_APPROVED, THESE_STATUS_DEFENSE_RETURNED],
             THESE_STATUS_DEFENSE_RETURNED => [THESE_STATUS_DEFENSE_SUBMITTED, THESE_STATUS_DEFENSE_APPROVED,
@@ -338,6 +360,10 @@ class workflow {
                 'done' => THESE_STATUS_SUBJECT_REGISTERED],
             ['label' => get_string('steplibrarysubject', 'mod_these'), 'actor' => 'library',
                 'done' => THESE_STATUS_ACTIVE],
+            ['label' => get_string('stepdateproposal', 'mod_these'), 'actor' => 'student',
+                'done' => THESE_STATUS_DATE_PROPOSED],
+            ['label' => get_string('stepdateconfirmation', 'mod_these'), 'actor' => 'deve',
+                'done' => THESE_STATUS_DATE_CONFIRMED],
             ['label' => get_string('stepdefensedeposit', 'mod_these'), 'actor' => 'student',
                 'done' => THESE_STATUS_DEFENSE_SUBMITTED],
             ['label' => get_string('stepdirectordefense', 'mod_these'), 'actor' => 'director',
@@ -367,7 +393,8 @@ class workflow {
             case THESE_STATUS_SUBJECT_RETURNED:
                 return THESE_STATUS_DRAFT;
             case THESE_STATUS_DEFENSE_RETURNED:
-                return THESE_STATUS_ACTIVE;
+                // Le dossier renvoyé garde sa date : seul le dépôt est à reprendre.
+                return THESE_STATUS_DATE_CONFIRMED;
             default:
                 return (int) $status;
         }

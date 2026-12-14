@@ -35,6 +35,7 @@
     * waiting Acteur attendu et date du statut, ou false.
     * returnnotice Renvoi en cours (title, comment), ou false.
     * adjourned Avis d'ajournement, ou false.
+    * datenotice Rappel de la date limite de dépôt, une fois la date de soutenance arrêtée, ou false.
     * erased Avis du dossier réduit à son procès-verbal (archivé), ou false.
     * actionbar Contexte de mod_these/actions, ou false.
     * subject, registration Contextes de mod_these/detail_section.
@@ -58,6 +59,7 @@
         "waiting": "En attente : Directeur de thèse — Depuis le 6 janvier 2026",
         "returnnotice": false,
         "adjourned": false,
+        "datenotice": false,
         "erased": false,
         "actionbar": {"actions": [{"label": "Modifier le dossier",
             "url": "https://example.com/mod/these/edit.php?id=2&dossierid=3", "class": "btn btn-primary mr-1 mb-1"}]},
@@ -96,6 +98,9 @@
 {{#adjourned}}
 <div class="alert alert-warning">{{adjourned}}</div>
 {{/adjourned}}
+{{#datenotice}}
+<div class="alert alert-warning">{{datenotice}}</div>
+{{/datenotice}}
 {{#erased}}
 <div class="alert alert-info">{{erased}}</div>
 {{/erased}}

@@ -36,7 +36,7 @@ class bordereau {
     public const BORDEREAU_SUMMARY_MAX = 1700;
 
     /** Nombre de mots-clés du bordereau. */
-    public const BORDEREAU_KEYWORDS = 8;
+    public const BORDEREAU_KEYWORDS = 5;
 
     /**
      * Écoles nationales vétérinaires, pour le cursus déclaré dans la fiche signalétique.

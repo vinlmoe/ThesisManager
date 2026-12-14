@@ -29,7 +29,8 @@ use mod_these\local\juryform;
  * commentaire, un bouton de validation et un bouton de renvoi, plus les champs propres à
  * l'étape :
  *
- * - librarysubject : référence de la notice bibliographique ;
+ * - librarysubject : prise en charge du sujet par la bibliothèque (une case à cocher) ;
+ * - devedate : date de soutenance arrêtée et salle réservée, à partir de la date proposée ;
  * - directordefense : avis du rapport du directeur, grille de conformité, agrément scientifique ;
  * - devedefense : numéro d'enregistrement DEVE (attribué après le dépôt de la thèse), date et lieu
  *   retenus, jury (modifiables par la DEVE), agrément administratif.
@@ -74,8 +75,24 @@ class review_form extends base_form {
 
         switch ($stepkey) {
             case 'librarysubject':
-                $mform->addElement('text', 'libraryref', get_string('libraryref', 'mod_these'), ['size' => 40]);
-                $mform->setType('libraryref', PARAM_TEXT);
+                // Changement de sujet : l'ancien sujet enregistré est à remplacer par le nouveau.
+                $replaces = (string) ($this->_customdata['subjectchangenotice'] ?? '');
+                if ($replaces !== '') {
+                    $mform->addElement('static', 'subjectchangenotice', '', $replaces);
+                }
+                $mform->addElement('advcheckbox', 'librarytaken', '', get_string('librarytaken', 'mod_these'));
+                break;
+            case 'devedate':
+                $mform->addElement('date_time_selector', 'defensedate', get_string('defensedate', 'mod_these'));
+                \mod_these\local\scopesettings::add_location_field(
+                    $mform,
+                    $this->_customdata['rooms'] ?? [],
+                    $this->_customdata['roomconflicts'] ?? ''
+                );
+                $mform->addElement('static', 'devedatenotice', '', \html_writer::div(
+                    get_string('devedatenotice', 'mod_these'),
+                    'alert alert-info mb-0'
+                ));
                 break;
             case 'directordefense':
                 // Rapport du directeur, déposé sur sa propre page (report.php).
@@ -138,7 +155,6 @@ class review_form extends base_form {
                     $mform,
                     $jurycount,
                     true,
-                    $this->_customdata['jurorids'] ?? [],
                     $this->_customdata['juryconflicts'] ?? ''
                 );
                 juryform::jury_readonly($mform, array_values($this->_customdata['jury'] ?? []));
@@ -201,7 +217,7 @@ class review_form extends base_form {
         $buttons[] = $mform->createElement(
             'submit',
             'returndossier',
-            get_string('returndossier', 'mod_these'),
+            get_string($stepkey === 'devedate' ? 'refusedate' : 'returndossier', 'mod_these'),
             null,
             false,
             ['customclassoverride' => 'btn-outline-danger']
@@ -236,8 +252,16 @@ class review_form extends base_form {
 
         switch ($this->_customdata['stepkey']) {
             case 'librarysubject':
-                if (trim((string) $data['libraryref']) === '') {
-                    $errors['libraryref'] = get_string('required');
+                if (empty($data['librarytaken'])) {
+                    $errors['librarytaken'] = get_string('librarytakenrequired', 'mod_these');
+                }
+                break;
+            case 'devedate':
+                if ((int) $data['defensedate'] <= time()) {
+                    $errors['defensedate'] = get_string('datemustbefuture', 'mod_these');
+                }
+                if (trim((string) $data['defenselocation']) === '') {
+                    $errors['defenselocation'] = get_string('required');
                 }
                 break;
             case 'directordefense':
