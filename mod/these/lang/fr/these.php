@@ -170,9 +170,7 @@ $string['subjectsummary_help'] = "Présentation du sujet : contexte, objectifs, 
 $string['subjectkeywords'] = 'Mots-clés';
 $string['subjectkeywords_help'] = "3 à 5 mots-clés séparés par des points-virgules, choisis de préférence dans la terminologie HeTOP.";
 $string['director'] = 'Directeur de thèse';
-$string['director_help'] = "Enseignant qui dirige la thèse. Seuls les enseignants inscrits dans ce cours et autorisés à diriger des "
-    . "thèses sont proposés : si le vôtre n'apparaît pas, contactez la DEVE. Un directeur extérieur à l'établissement se déclare "
-    . "avec la case ci-dessus.";
+$string['director_help'] = 'Enseignant qui dirige la thèse. Tous les enseignants autorisés à diriger une thèse dans l\'établissement sont proposés : si le nom de votre directeur n\'apparaît pas, contactez la DEVE, qui l\'ajoutera. Un directeur extérieur à l\'établissement se déclare avec la case ci-dessus.';
 $string['subjectdocs'] = 'Pièces jointes au sujet';
 $string['savedraft'] = 'Enregistrer le brouillon';
 $string['submitsubject'] = 'Soumettre au directeur de thèse';
@@ -785,13 +783,12 @@ $string['externaldirector_help'] = "Le directeur extérieur, sans compte Moodle,
     . "module (validation des étapes, rapport, signatures en qualité de membre).";
 $string['directortitle'] = 'Titre du directeur';
 $string['extdirectorname'] = 'Directeur extérieur : titre, nom, prénom';
-$string['extdirectorgrade'] = 'Grade';
+$string['extdirectorgrade'] = 'Quel est le grade de votre directeur de thèse ?';
 $string['extdirectorinstitution'] = 'Établissement';
 $string['extdirectoremail'] = 'Adresse mail';
 $string['commitments'] = "Engagement de l'étudiant";
 $string['commitguide'] = 'Avoir pris connaissance du Guide des thèses';
-$string['commitduplicate'] = "Avoir vérifié que le sujet n'a pas fait l'objet d'une thèse de doctorat vétérinaire dans l'une des écoles "
-    . "et n'est pas celui d'une thèse en cours de rédaction";
+$string['commitduplicate'] = 'Avoir vérifié que le sujet n\'a pas fait l\'objet d\'une thèse de doctorat vétérinaire dans l\'une des écoles et n\'est pas celui d\'une thèse en cours de rédaction';
 $string['commitethics'] = "Si nécessaire : soumettre le protocole au Comité d'éthique avant le début des travaux";
 $string['commitrequired'] = 'Cet engagement est obligatoire.';
 $string['subjectnotice'] = "Un centre d'investigation de recherche clinique vétérinaire (CICV) peut vous proposer un accompagnement "
@@ -1404,9 +1401,7 @@ Signer depuis « Mes signatures » : {$a->url}';
 
 // Changement de sujet.
 $string['subjectchange'] = 'Changer de sujet de thèse';
-$string['subjectchange_desc'] = "Expliquez pourquoi vous changez de sujet. L'ancien sujet est archivé dans le dossier ; votre ancien "
-    . 'directeur, la DEVE et la bibliothèque sont prévenus. Le nouveau sujet est de nouveau validé par le directeur (vous pouvez en '
-    . 'choisir un autre), enregistré par la DEVE puis par la bibliothèque.';
+$string['subjectchange_desc'] = 'Déposez votre nouveau sujet : il remplace le sujet actuel, qui est archivé dans le dossier ; votre ancien directeur, la DEVE et la bibliothèque sont prévenus. Le nouveau sujet est de nouveau validé par le directeur (vous pouvez en choisir un autre), enregistré par la DEVE puis pris en charge par la bibliothèque.';
 $string['subjectchangereason'] = 'Motif du changement';
 $string['subjectchangesubmit'] = 'Soumettre le nouveau sujet';
 $string['subjectchangecurrent'] = 'Sujet actuel : {$a}';
@@ -1422,13 +1417,12 @@ $string['logsubjectchanged'] = 'Changement de sujet';
 $string['emailsubjectchangedsubject'] = 'Thèse de {$a->student} : changement de sujet';
 $string['emailsubjectchangedbody'] = 'Bonjour,
 
-{$a->student} ({$a->activity}) a changé de sujet de thèse.
+{$a->student} ({$a->activity}) a changé de sujet de thèse. Le nouveau sujet remplace le précédent.
 
 Ancien sujet : {$a->oldtitle}
 Nouveau sujet : {$a->title}
-Motif : {$a->reason}
 
-L\'ancien sujet est archivé dans le dossier. Le nouveau sujet va être validé par le directeur de thèse, puis enregistré par la DEVE et la bibliothèque.
+L\'ancien sujet est archivé dans le dossier. Le nouveau sujet va être validé par le directeur de thèse, puis enregistré par la DEVE et pris en charge par la bibliothèque.
 
 Accéder au dossier : {$a->url}';
 $string['privacy:metadata:these_subjecthistory'] = 'Sujets précédents, archivés à chaque changement de sujet.';
@@ -1567,3 +1561,22 @@ $string['jurymemberstatusph'] = 'Professeur hospitalier (PH), avec ou sans HDR';
 $string['jurymemberstatusir'] = 'Ingénieur de recherche (IR) titulaire';
 $string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
 $string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
+
+// Dépôt du sujet : grade du directeur extérieur, vérification du sujet, changement de sujet.
+$string['settingsthesesinprogressurl'] = 'Adresse du répertoire des thèses en cours';
+$string['settingsthesesdefendedurl'] = 'Adresse du catalogue des thèses soutenues';
+$string['thesesinprogressurllink'] = 'thèses en cours de rédaction';
+$string['thesesdefendedurllink'] = 'thèses soutenues (portail documentaire)';
+$string['commitduplicatelinks'] = 'Vérifiez votre sujet dans :';
+$string['directormissing'] = 'Le nom de votre directeur n\'apparaît pas dans la liste ? Contactez la DEVE, qui l\'ajoutera.';
+$string['extgrademc'] = 'Maître de conférences (MC)';
+$string['extgradepr'] = 'Professeur';
+$string['extgradeir'] = 'Ingénieur de recherche (IR) titulaire';
+$string['extgradecr'] = 'Chargé de recherche (CR)';
+$string['extgradedr'] = 'Directeur de recherche (DR)';
+$string['extgradeverified'] = 'J\'ai bien vérifié auprès de mon directeur de thèse son grade. Cette information est indispensable à la validation de mon jury, tous les grades ne permettant pas d\'assurer la direction d\'une thèse.';
+$string['extgradeverifiedrequired'] = 'Confirmez avoir vérifié le grade auprès de votre directeur de thèse.';
+$string['subjectchangenoticetitle'] = 'Changement de sujet';
+$string['subjectchangenotice'] = 'Ce dépôt n\'est pas un premier dépôt : il remplace le sujet « {$a->oldtitle} », archivé le {$a->date}. La notice du sujet précédent est à remplacer.';
+$string['subjectchangebadge'] = 'Changement de sujet';
+$string['subjectchangelognoreason'] = 'Ancien sujet : {$a}';

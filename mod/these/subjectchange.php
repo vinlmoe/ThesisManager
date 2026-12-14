@@ -57,6 +57,7 @@ $mform = new subject_form($PAGE->url, [
     'allowdraft' => false,
     'subjectchange' => true,
     'signername' => fullname($USER),
+    'extdirectorgrade' => (string) $dossier->extdirectorgrade,
 ]);
 
 $formdata = clone $dossier;
@@ -78,7 +79,7 @@ if ($mform->is_cancelled()) {
         $dossier,
         $data,
         $USER->id,
-        (string) $data->changereason,
+        '',
         these_signature_from_form($data)
     );
     redirect($viewurl, get_string('subjectchangedmsg', 'mod_these'), null, \core\output\notification::NOTIFY_SUCCESS);

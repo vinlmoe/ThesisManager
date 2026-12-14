@@ -75,26 +75,31 @@ class subject_history implements \renderable, \templatable {
                 $files[(int) $match[1]] = $file;
             }
         }
-        $head = [get_string('date'), get_string('subjecttitle', 'mod_these'), get_string('director', 'mod_these'),
-            get_string('subjectchangereason', 'mod_these'), get_string('subjectarchive', 'mod_these')];
+        // Le motif n'est plus demandé : sa colonne ne reste que pour les changements qui en portent un.
+        $withreason = (bool) array_filter($history, function ($entry) {
+            return trim((string) $entry->reason) !== '';
+        });
+        $head = [get_string('date'), get_string('subjecttitle', 'mod_these'), get_string('director', 'mod_these')];
+        if ($withreason) {
+            $head[] = get_string('subjectchangereason', 'mod_these');
+        }
+        $head[] = get_string('subjectarchive', 'mod_these');
         $rows = [];
         foreach ($history as $entry) {
             if (!rights::user_knows_archived_subject($entry, $this->dossier, $this->context, $this->userid)) {
-                $rows[] = [
+                $rows[] = array_merge([
                     [parts::text(userdate($entry->timecreated, get_string('strftimedate', 'langconfig')))],
                     [parts::em(get_string('confidentialtitle', 'mod_these'))],
                     [parts::text($entry->directorname)],
-                    [parts::text('-')],
-                    [parts::text('-')],
-                ];
+                ], $withreason ? [[parts::text('-')]] : [], [[parts::text('-')]]);
                 continue;
             }
             $file = $files[(int) $entry->id] ?? null;
-            $rows[] = [
+            $rows[] = array_merge([
                 [parts::text(userdate($entry->timecreated, get_string('strftimedate', 'langconfig')))],
                 [parts::html(format_string($entry->title))],
                 [parts::text($entry->directorname)],
-                [parts::html(format_text((string) $entry->reason, FORMAT_PLAIN))],
+            ], $withreason ? [[parts::html(format_text((string) $entry->reason, FORMAT_PLAIN))]] : [], [
                 [$file ? parts::link(moodle_url::make_pluginfile_url(
                     $this->context->id,
                     'mod_these',
@@ -104,7 +109,7 @@ class subject_history implements \renderable, \templatable {
                     $file->get_filename(),
                     true
                 ), $file->get_filename(), '') : parts::text('-')],
-            ];
+            ]);
         }
         return [
             'hasentries' => true,

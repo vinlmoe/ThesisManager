@@ -99,6 +99,58 @@ final class subjectchange_test extends these_testcase {
     }
 
     /**
+     * Changement de sujet sans motif, signalé à la DEVE et à la bibliothèque : le nouveau dépôt remplace
+     * le sujet précédent jusqu'à sa prise en charge par la bibliothèque ; un premier dépôt n'est pas
+     * signalé.
+     */
+    public function test_change_is_flagged_until_taken(): void {
+        global $DB;
+        $this->setup_activity();
+        $dossier = $this->generator->create_dossier($this->these, $this->student->id, [
+            'status' => THESE_STATUS_ACTIVE, 'directorid' => $this->director->id, 'title' => 'Ancien sujet',
+        ]);
+        $first = $this->generator->create_dossier($this->these, $this->getDataGenerator()->create_user()->id, [
+            'status' => THESE_STATUS_SUBJECT_REGISTERED, 'directorid' => $this->director->id, 'title' => 'Premier dépôt',
+        ]);
+        $this->redirectEmails();
+        $this->setUser($this->librarian);
+        $this->assertSame('', \mod_these\local\subjectchange::render_change_notice($this->context, $dossier));
+
+        $data = (object) ['title' => 'Nouveau sujet', 'titleen' => 'New subject', 'keywords' => 'x ; y ; z',
+            'studyyear' => 'A5', 'directorid' => $this->director->id, 'confidential' => 0, 'externaldirector' => 0,
+            'commitguide' => 1, 'commitduplicate' => 1, 'commitethics' => 0];
+        these_change_subject($this->these, $this->cm, $dossier, $data, $this->student->id, '');
+        $dossier = $this->reload($dossier->id);
+        $this->assertSame('', (string) array_values(these_get_subject_history($dossier->id))[0]->reason);
+        $log = $DB->get_record('these_log', ['dossierid' => $dossier->id, 'logaction' => 'subjectchanged']);
+        $this->assertSame(get_string('subjectchangelognoreason', 'mod_these', 'Ancien sujet'), $log->remark);
+
+        $notice = \mod_these\local\subjectchange::render_change_notice($this->context, $dossier);
+        $this->assertStringContainsString('Ancien sujet', $notice);
+        $this->assertStringContainsString(get_string('subjectchangenoticetitle', 'mod_these'), $notice);
+        $this->assertSame('', \mod_these\local\subjectchange::render_change_notice($this->context, $first));
+        $this->assertSame(
+            [(int) $dossier->id],
+            array_map('intval', array_keys(\mod_these\local\subjectchange::changing_dossiers([$dossier, $first])))
+        );
+
+        // Directeur, DEVE, puis prise en charge par la bibliothèque : le dossier est de nouveau actif,
+        // et le changement n'est plus signalé.
+        these_validate_step($this->these, $this->cm, $dossier, $this->director->id);
+        these_validate_step($this->these, $this->cm, $this->reload($dossier->id), $this->deve->id);
+        $dossier = $this->reload($dossier->id);
+        $this->assertStringContainsString(
+            'Ancien sujet',
+            \mod_these\local\subjectchange::render_change_notice($this->context, $dossier)
+        );
+        these_validate_step($this->these, $this->cm, $dossier, $this->librarian->id);
+        $dossier = $this->reload($dossier->id);
+        $this->assertEquals(THESE_STATUS_ACTIVE, $dossier->status);
+        $this->assertSame('', \mod_these\local\subjectchange::render_change_notice($this->context, $dossier));
+        $this->assertSame([], \mod_these\local\subjectchange::changing_dossiers([$dossier, $first]));
+    }
+
+    /**
      * Un dossier abandonné peut changer de sujet : le nouveau sujet le relance en phase 1 et le statut
      * atteint lors de l'abandon ne vaut plus ; tous ses documents signés sont révoqués.
      */

@@ -82,6 +82,8 @@ class dossier_table implements \renderable, \templatable {
         ];
         $dateformat = get_string('strftimedate', 'langconfig');
         $preloaded = $this->todo ? rendering::primary_action_preload($this->dossiers) : null;
+        // Dossiers dont le sujet en cours de validation en remplace un autre (changement de sujet).
+        $changed = \mod_these\local\subjectchange::changing_dossiers($this->dossiers);
         $rows = [];
         foreach ($this->dossiers as $dossier) {
             $student = (object) [];
@@ -110,7 +112,12 @@ class dossier_table implements \renderable, \templatable {
                 [$title],
                 [parts::text($dossier->directorid ? fullname($director) : '-')],
                 [parts::text($dossier->devenumber)],
-                [parts::status((new status_badge($dossier->status))->export_for_template($output))],
+                array_merge(
+                    [parts::status((new status_badge($dossier->status))->export_for_template($output))],
+                    isset($changed[(int) $dossier->id])
+                        ? [parts::text(' '), parts::badge(get_string('subjectchangebadge', 'mod_these'), 'badge badge-warning')]
+                        : []
+                ),
                 [parts::text(userdate($dossier->statustime, $dateformat))],
                 $actions,
             ];

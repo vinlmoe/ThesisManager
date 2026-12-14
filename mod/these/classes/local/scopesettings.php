@@ -58,6 +58,8 @@ class scopesettings {
             'institution' => '',
             'university' => '',
             'hetopurl' => 'https://www.hetop.eu/hetop/',
+            'thesesinprogressurl' => 'https://theses-en-cours.envf.fr/',
+            'thesesdefendedurl' => 'https://portaildoc.vetagro-sup.fr/accueil-portal.aspx',
             'devename' => '',
             'devetitle' => 'Directrice des Etudes et de la Vie Etudiante',
             'dgtitle' => '',
@@ -84,15 +86,17 @@ class scopesettings {
             'ccemagent' => '',
             'ucblagent' => '',
             'defenseduration' => 60,
-            'mindelayweeks' => 4,
+            'mindelayweeks' => 5,
+            'datenoticeweeks' => 8,
             'defenserooms' => '',
             'weeklydigest' => 1,
         ] + self::text_defaults();
     }
 
     /**
-     * Date de soutenance la plus proche que l'étudiant peut proposer : le délai minimal des paramètres
-     * du circuit (en semaines) après le dépôt.
+     * Date de soutenance la plus proche qu'un étudiant dont le dossier est déjà déposé peut proposer
+     * (nouvelle date demandée par la DEVE) : le délai minimal des paramètres du circuit (en semaines)
+     * entre le dépôt et la soutenance.
      *
      * @param \context $context Contexte de l'activité.
      * @param int|null $now Instant du dépôt, maintenant par défaut.
@@ -100,6 +104,19 @@ class scopesettings {
      */
     public static function earliest_defense(\context $context, $now = null) {
         $weeks = max(0, (int) self::for_context($context)['mindelayweeks']);
+        return (int) ($now ?? time()) + $weeks * WEEKSECS;
+    }
+
+    /**
+     * Date de soutenance la plus proche que l'étudiant peut proposer à la DEVE avant de déposer son
+     * dossier : le préavis des paramètres du circuit (en semaines) après la proposition.
+     *
+     * @param \context $context Contexte de l'activité.
+     * @param int|null $now Instant de la proposition, maintenant par défaut.
+     * @return int
+     */
+    public static function earliest_proposal(\context $context, $now = null) {
+        $weeks = max(0, (int) self::for_context($context)['datenoticeweeks']);
         return (int) ($now ?? time()) + $weeks * WEEKSECS;
     }
 
@@ -412,7 +429,7 @@ class scopesettings {
             if ($name === 'defenseduration' && (int) $value < 1) {
                 $value = (string) $defaults[$name];
             }
-            if ($name === 'mindelayweeks' && (int) $value < 0) {
+            if (in_array($name, ['mindelayweeks', 'datenoticeweeks'], true) && (int) $value < 0) {
                 $value = '0';
             }
             $conditions = self::conditions($scope) + ['name' => $name];

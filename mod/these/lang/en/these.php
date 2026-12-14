@@ -168,8 +168,7 @@ $string['subjectsummary_help'] = 'Presentation of the subject: background, objec
 $string['subjectkeywords'] = 'Keywords';
 $string['subjectkeywords_help'] = '3 to 5 keywords separated by semicolons, preferably from the HeTOP terminology.';
 $string['director'] = 'Thesis director';
-$string['director_help'] = 'Teacher directing the thesis. Only teachers enrolled in this course and allowed to direct theses are '
-    . 'listed: if yours is missing, contact the registrar. An external director is declared with the box above.';
+$string['director_help'] = 'Teacher supervising the thesis. Every teacher allowed to supervise a thesis in the institution is listed: if your supervisor\'s name is missing, contact the DEVE, who will add it. A supervisor from outside the institution is declared with the checkbox above.';
 $string['subjectdocs'] = 'Subject attachments';
 $string['savedraft'] = 'Save draft';
 $string['submitsubject'] = 'Submit to the thesis director';
@@ -775,7 +774,7 @@ $string['externaldirector_help'] = 'The external director, without a Moodle acco
     . '(step validations, report, signatures as member).';
 $string['directortitle'] = 'Director title';
 $string['extdirectorname'] = 'External director: title, name';
-$string['extdirectorgrade'] = 'Grade';
+$string['extdirectorgrade'] = 'What is your thesis supervisor\'s grade?';
 $string['extdirectorinstitution'] = 'Institution';
 $string['extdirectoremail'] = 'Email address';
 $string['commitments'] = 'Student commitments';
@@ -1390,9 +1389,7 @@ Sign from "My signatures": {$a->url}';
 
 // Subject change.
 $string['subjectchange'] = 'Change thesis subject';
-$string['subjectchange_desc'] = 'Explain why you are changing subject. The former subject is archived in the file; your former '
-    . 'director, the registrar and the library are notified. The new subject is approved again by the director (you may choose '
-    . 'another one), then registered by the registrar and the library.';
+$string['subjectchange_desc'] = 'Deposit your new subject: it replaces the current subject, which is archived in the file; your former supervisor, the DEVE and the library are notified. The new subject is validated again by the supervisor (you may choose another one), registered by the DEVE then handled by the library.';
 $string['subjectchangereason'] = 'Reason for the change';
 $string['subjectchangesubmit'] = 'Submit the new subject';
 $string['subjectchangecurrent'] = 'Current subject: {$a}';
@@ -1408,13 +1405,12 @@ $string['logsubjectchanged'] = 'Subject changed';
 $string['emailsubjectchangedsubject'] = 'Thesis of {$a->student}: subject changed';
 $string['emailsubjectchangedbody'] = 'Hello,
 
-{$a->student} ({$a->activity}) has changed thesis subject.
+{$a->student} ({$a->activity}) has changed thesis subject. The new subject replaces the previous one.
 
 Former subject: {$a->oldtitle}
 New subject: {$a->title}
-Reason: {$a->reason}
 
-The former subject is archived in the file. The new subject will be approved by the thesis director, then registered by the registrar and the library.
+The former subject is archived in the file. The new subject will be validated by the thesis supervisor, then registered by the DEVE and handled by the library.
 
 Open the file: {$a->url}';
 $string['privacy:metadata:these_subjecthistory'] = 'Previous subjects, archived at each subject change.';
@@ -1553,3 +1549,22 @@ $string['jurymemberstatusph'] = 'Hospital professor (PH), with or without HDR';
 $string['jurymemberstatusir'] = 'Tenured research engineer (IR)';
 $string['jurymemberstatuscr'] = 'Chargé de recherche (CR)';
 $string['jurymemberstatusdr'] = 'Directeur de recherche (DR)';
+
+// Subject deposit: external supervisor grade, subject check, subject change.
+$string['settingsthesesinprogressurl'] = 'Address of the directory of theses in progress';
+$string['settingsthesesdefendedurl'] = 'Address of the catalogue of defended theses';
+$string['thesesinprogressurllink'] = 'theses in progress';
+$string['thesesdefendedurllink'] = 'defended theses (library portal)';
+$string['commitduplicatelinks'] = 'Check your subject in:';
+$string['directormissing'] = 'Your supervisor\'s name is not in the list? Contact the DEVE, who will add it.';
+$string['extgrademc'] = 'Maître de conférences (MC)';
+$string['extgradepr'] = 'Professor';
+$string['extgradeir'] = 'Tenured research engineer (IR)';
+$string['extgradecr'] = 'Chargé de recherche (CR)';
+$string['extgradedr'] = 'Directeur de recherche (DR)';
+$string['extgradeverified'] = 'I have checked my thesis supervisor\'s grade with them. This information is essential to the validation of my jury, as not every grade allows supervising a thesis.';
+$string['extgradeverifiedrequired'] = 'Confirm that you have checked the grade with your thesis supervisor.';
+$string['subjectchangenoticetitle'] = 'Subject change';
+$string['subjectchangenotice'] = 'This is not a first deposit: it replaces the subject "{$a->oldtitle}", archived on {$a->date}. The record of the previous subject is to be replaced.';
+$string['subjectchangebadge'] = 'Subject change';
+$string['subjectchangelognoreason'] = 'Former subject: {$a}';

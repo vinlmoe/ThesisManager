@@ -45,6 +45,79 @@ class subjectchange {
     }
 
     /**
+     * Sujet que remplace le sujet en cours de validation : le dernier sujet archivé d'un dossier dont le
+     * nouveau sujet n'est pas encore enregistré par la bibliothèque. Null pour un premier dépôt, ou une
+     * fois le nouveau sujet enregistré.
+     *
+     * @param stdClass $dossier
+     * @return stdClass|null Entrée de these_subjecthistory.
+     */
+    public static function replaced_subject(stdClass $dossier) {
+        $pending = [THESE_STATUS_SUBJECT_SUBMITTED, THESE_STATUS_SUBJECT_RETURNED, THESE_STATUS_SUBJECT_APPROVED,
+            THESE_STATUS_SUBJECT_REGISTERED];
+        if (!in_array((int) $dossier->status, $pending, true)) {
+            return null;
+        }
+        $history = self::get_subject_history($dossier->id);
+        return $history ? reset($history) : null;
+    }
+
+    /**
+     * Parmi des dossiers, ceux dont le sujet en cours de validation remplace un sujet déjà enregistré
+     * (voir replaced_subject()), en une requête pour toute une liste.
+     *
+     * @param stdClass[] $dossiers
+     * @return array dossierid => true
+     */
+    public static function changing_dossiers(array $dossiers) {
+        global $DB;
+
+        $pending = [THESE_STATUS_SUBJECT_SUBMITTED, THESE_STATUS_SUBJECT_RETURNED, THESE_STATUS_SUBJECT_APPROVED,
+            THESE_STATUS_SUBJECT_REGISTERED];
+        $ids = [];
+        foreach ($dossiers as $dossier) {
+            if (in_array((int) $dossier->status, $pending, true)) {
+                $ids[] = (int) $dossier->id;
+            }
+        }
+        if (!$ids) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
+        $found = $DB->get_fieldset_select('these_subjecthistory', 'DISTINCT dossierid', "dossierid $insql", $params);
+        return array_fill_keys(array_map('intval', $found), true);
+    }
+
+    /**
+     * Avertissement affiché à qui valide ou enregistre le sujet (directeur, DEVE, bibliothèque) quand il
+     * s'agit d'un changement de sujet et non d'un premier dépôt : le sujet enregistré auparavant est à
+     * remplacer par le nouveau. L'ancien titre d'une thèse confidentielle n'est cité qu'à qui le connaît.
+     *
+     * @param context $context
+     * @param stdClass $dossier
+     * @return string HTML, vide pour un premier dépôt.
+     */
+    public static function render_change_notice(context $context, stdClass $dossier) {
+        global $PAGE, $USER;
+
+        $entry = self::replaced_subject($dossier);
+        if (!$entry) {
+            return '';
+        }
+        $known = rights::user_knows_archived_subject($entry, $dossier, $context, $USER->id);
+        $a = (object) [
+            'oldtitle' => $known ? format_string($entry->title, true, ['escape' => false])
+                : get_string('confidentialtitle', 'mod_these'),
+            'date' => userdate($entry->timecreated, get_string('strftimedate', 'langconfig')),
+        ];
+        return $PAGE->get_renderer('mod_these')->render(new output\message([
+            output\parts::strong(get_string('subjectchangenoticetitle', 'mod_these')),
+            output\parts::br(),
+            output\parts::text(get_string('subjectchangenotice', 'mod_these', $a)),
+        ], 'alert alert-warning'));
+    }
+
+    /**
      * Sujets précédents d'un dossier, du plus récent au plus ancien.
      *
      * @param int $dossierid
@@ -67,7 +140,8 @@ class subjectchange {
      * @param stdClass $dossier
      * @param stdClass $data Nouveau sujet (champs du formulaire de sujet).
      * @param int $userid
-     * @param string $reason Motif du changement.
+     * @param string $reason Motif du changement : il n'est plus demandé à l'étudiant (vide), mais reste
+     *                       enregistré s'il est fourni.
      * @param stdClass|null $signature Signature de l'étudiant (voir these_signature_from_form()).
      * @return stdClass Le dossier à jour.
      */
@@ -105,7 +179,13 @@ class subjectchange {
                 THESE_STATUS_SUBJECT_SUBMITTED,
                 $userid,
                 'subjectchanged',
-                get_string('subjectchangelog', 'mod_these', (object) ['old' => $oldtitle, 'reason' => trim((string) $reason)]),
+                trim((string) $reason) === ''
+                    ? get_string('subjectchangelognoreason', 'mod_these', $oldtitle)
+                    : get_string(
+                        'subjectchangelog',
+                        'mod_these',
+                        (object) ['old' => $oldtitle, 'reason' => trim((string) $reason)]
+                    ),
                 array_merge($fields, dossiers::cleared_return_fields())
             );
             if ($signature !== null) {

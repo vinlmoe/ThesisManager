@@ -116,9 +116,15 @@ final class subject_form_test extends form_testcase {
         $form = $this->form();
         $external = ['externaldirector' => 1, 'directorid' => 0, 'examinerid' => $this->director->id,
             'extdirectorname' => 'Jean Dupont', 'extdirectorgrade' => 'Professeur', 'extdirectorinstitution' => 'ENVA',
-            'extdirectoremail' => 'jean.dupont@example.org'] + $this->complete();
+            'extdirectoremail' => 'jean.dupont@example.org', 'extgradeverified' => 1] + $this->complete();
 
         $this->assertSame([], $form->validation($external, []));
+        // Le grade, choisi dans une liste fermée, est vérifié auprès du directeur.
+        $this->assertArrayHasKey('Professeur', \mod_these\local\subjects::external_grade_options());
+        $this->assertSame(
+            ['extgradeverified' => get_string('extgradeverifiedrequired', 'mod_these')],
+            $form->validation(['extgradeverified' => 0] + $external, [])
+        );
         $this->assert_error_fields(['examinerid'], $form->validation(['examinerid' => 0] + $external, []));
         $this->assertSame(
             ['extdirectoremail' => get_string('invalidemail')],
@@ -131,18 +137,12 @@ final class subject_form_test extends form_testcase {
     }
 
     /**
-     * Changement de sujet : le motif est obligatoire à la soumission.
+     * Changement de sujet : aucun motif n'est demandé.
      */
-    public function test_subject_change_reason(): void {
+    public function test_subject_change_without_reason(): void {
         $this->setup_form_page($this->student);
         $form = $this->form(['subjectchange' => 1, 'allowdraft' => false]);
 
-        $this->assertSame(
-            ['changereason' => get_string('required')],
-            $form->validation(['changereason' => ' '] + $this->complete(), [])
-        );
-        $this->assertSame([], $form->validation(['changereason' => 'Nouveau terrain'] + $this->complete(), []));
-        // Hors changement de sujet, pas de motif demandé.
-        $this->assertSame([], $this->form()->validation($this->complete(), []));
+        $this->assertSame([], $form->validation($this->complete(), []));
     }
 }
